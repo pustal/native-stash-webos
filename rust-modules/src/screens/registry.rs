@@ -725,6 +725,8 @@ pub(crate) use crate::stores::ContentArg;
 /// The PIN keypad's argument, named here so Settings' PIN lock page can ask for it (a screen
 /// family names another only through this vocabulary).
 pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
+/// The text editor's argument, named here so a scene's editor can ask for it.
+pub(crate) use crate::screens::text_edit::TextEditArg;
 
 /// Application payload on the container's return state. Focus itself remains engine-owned.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -1398,6 +1400,11 @@ pub(crate) enum LoopReq {
     /// **Settings → PIN lock**: present the PIN keypad over Settings for this step (set, change
     /// or turn off). The style a surface is presented with is the application's to choose.
     PinPad(PinPadArg),
+    /// **A Stash scene page's Edit disc**: present Settings rooted at that scene's editor
+    /// (`SettingsPage::EditScene`).
+    EditScene(u64),
+    /// **A scene editor's text row**: present the text editor over Settings for that field.
+    EditText(TextEditArg),
 }
 
 /// Any host that carries this bundle. The screens under `screens/` are written against it, so the
@@ -1638,6 +1645,9 @@ pub(crate) enum AppArg {
     /// The PIN keypad (`screens::pin_pad`): the lock screen the loop presents while the app is
     /// locked, and the PIN steps of Settings → PIN lock.
     PinPad(PinPadArg),
+    /// The text editor (`screens::text_edit`): one of a Stash scene's text fields, typed on the
+    /// TV's keyboard, presented over a scene's editor.
+    TextEdit(TextEditArg),
     /// The Collection page's summary sheet — the About panel over `collection::current()`. **It
     /// carries nothing**, for `PersonBio`'s reasons.
     CollectionAbout,
@@ -1678,7 +1688,7 @@ pub(crate) enum AppArg {
 pub(crate) const ARG_SHAPE: &str = "AppArg{Login,Profiles,Onboard,Home,Library,Search,Player,Content:{Detail{sid:u32,rk:str},Person{sid:u32,key:str,guid:str,name:str,thumb:str},Collection{sid:u32,rk:str,sec:i64,tag:i64,name:str}},Settings:SettingsPage{Root,Playback,AudioSubtitles,Favourites,Privacy,Legal,About,Document(u8),Preview(u8),ConsentStage(u8),Language,Contribute},FirstRunConsent(u8),LibraryMenu{host:u32,target:{epoch:u32,sid:u32,section:u64},kind:u32,anchor:[u32;4]},\
      PlayerOverlay{Tracks(tab:i32),Info,Chapters,More(quality:bool)},\
      AltSources{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
-     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},PinPad{purpose:u8},CollectionAbout,AccountMenu,\
+     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},PinPad{purpose:u8},TextEdit{scene:u64,field:u8},CollectionAbout,AccountMenu,\
      ItemMenu{sid:u32,rk:str,kind:{Card{from_deck:bool,type:u32},Episode{mark:u32},Season{mark:u32}},\
      host:u32,focus:Option<{entry:u32,elem:u32}>,anchor:[u32;4],loaded_episode:bool,from_home:bool},\
      Versions{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
@@ -1698,6 +1708,7 @@ impl LogicalState for AppArg {
             Self::PersonBio => { c.u32(11); }
             Self::ImageViewer(arg) => { c.u32(39); arg.write(c); }
             Self::PinPad(arg) => { c.u32(40); arg.write(c); }
+            Self::TextEdit(arg) => { c.u32(41); arg.write(c); }
             Self::CollectionAbout => { c.u32(12); }
             Self::Versions(arg) => { c.u32(13); arg.write(c); }
             Self::TrackChoice(arg) => { c.u32(14); arg.write(c); }
@@ -1762,6 +1773,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             | AppArg::PersonBio
             | AppArg::ImageViewer(_)
             | AppArg::PinPad(_)
+            | AppArg::TextEdit(_)
             | AppArg::CollectionAbout => Chrome::None,
         }
     }
@@ -1780,6 +1792,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             AppArg::PersonBio => 22,
             AppArg::ImageViewer(_) => 27,
             AppArg::PinPad(_) => 28,
+            AppArg::TextEdit(_) => 29,
             AppArg::CollectionAbout => 24,
             AppArg::Versions(_) => 25,
             AppArg::TrackChoice(_) => 26,
@@ -1945,6 +1958,7 @@ where
                 crate::screens::image_viewer::ImageViewerScreen::new(entry, *arg),
             ),
             AppArg::PinPad(arg) => Box::new(crate::screens::pin_pad::PinPadScreen::new(entry, *arg)),
+            AppArg::TextEdit(arg) => Box::new(crate::screens::text_edit::TextEditScreen::new(entry, id, *arg)),
             AppArg::CollectionAbout => Box::new(
                 crate::screens::about_panel::AboutPanelScreen::collection(entry),
             ),
@@ -2120,6 +2134,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
         AppArg::PersonBio,
         AppArg::ImageViewer(crate::screens::image_viewer::ImageViewerArg { sid: 1, gallery: 1 }),
         AppArg::PinPad(PinPadArg { purpose: PinPurpose::Unlock }),
+        AppArg::TextEdit(TextEditArg { scene: 1, field: crate::stash::edit::TextField::Title }),
         AppArg::CollectionAbout,
     ];
     // The player's panels are ONE screen with several kinds, and each answers a different
@@ -2140,6 +2155,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
             | AppArg::PersonBio
             | AppArg::ImageViewer(_)
             | AppArg::PinPad(_)
+            | AppArg::TextEdit(_)
             | AppArg::CollectionAbout
             | AppArg::PlayerOverlay(_)
             | AppArg::Settings(_)
@@ -2383,7 +2399,10 @@ pub(crate) const SCREEN_SHAPES: &[&str] = &[
 // The Stash image viewer joined the surfaces (`AppArg::ImageViewer`).
 // Previous pin: 0xda60c36d7b7a12ea.
 // The PIN keypad joined the surfaces (`AppArg::PinPad`), and Settings gained its PIN lock page.
-const SCREEN_SHAPES_PIN: u64 = 0x3b19cf236a9657a8;
+// Previous pin: 0x3b19cf236a9657a8.
+// The text editor joined the surfaces (`AppArg::TextEdit`), and Settings gained a scene's editor
+// and its rating page.
+const SCREEN_SHAPES_PIN: u64 = 0xb1df425bae98f86a;
 
 #[cfg(test)]
 mod arg_tests {

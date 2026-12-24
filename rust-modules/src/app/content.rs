@@ -727,9 +727,31 @@ fn lock_requests(app: &mut App, now: u32) {
     }
 }
 
+/// **A Stash scene was edited** (`stash::edit`): every page of it on the stack is read again once
+/// the editor has closed. Not before: while a surface covers the page, the page's own return state
+/// (which the refetch restores) is not the one `refresh_content` reads.
+fn edit_requests(app: &mut App) {
+    if app.pages.surface_up() {
+        return;
+    }
+    let Some(scene) = crate::stash::edit::take_refresh() else { return };
+    let targets: Vec<crate::stores::viewstate::DetailRefresh> = app.pages.nav.tabs.stack.entries.iter()
+        .filter_map(|e| match &e.arg {
+            AppArg::Content(ContentArg::Detail { sid, rk })
+                if crate::stash::edit::editable_scene_of_key(rk) == Some(scene) =>
+                Some(crate::stores::viewstate::DetailRefresh { sid: *sid, rk: rk.clone(), keep: None }),
+            _ => None,
+        })
+        .collect();
+    for target in targets {
+        refresh_content(&mut app.pages, &mut app.bridge, target);
+    }
+}
+
 pub(crate) fn content_requests(app: &mut App, fr: &Frame) {
     halt_preview_off_its_page(app);
     lock_requests(app, fr.now);
+    edit_requests(app);
     // A gallery's Play, kept back at the playback door, opens the image viewer instead.
     if let Some(request) = crate::stash::galleries::take_request() {
         bridge::open_image_viewer(&mut app.pages,

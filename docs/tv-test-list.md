@@ -106,3 +106,24 @@ TV: · webOS:
 - [ ] **Change PIN**: the current PIN, then the new one twice; the old PIN no
       longer opens the app.
 - [ ] **Turn off**: the current PIN; the app then opens without asking.
+
+## 0.6.0 — editing scenes
+
+TV: · webOS:
+
+- [ ] A scene's page shows the pencil disc after the watched toggle; a gallery's
+      and a marker's pages don't.
+- [ ] The pencil opens *Edit scene* with the scene's title, date, code, director,
+      description, rating, O-count and Organized.
+- [ ] ★ **Title**: the TV's keyboard opens with the title in the field; typing,
+      Left/Right and the keyboard's backspace work; OK (or the keyboard's Enter)
+      saves; Back closes the keyboard, a second Back cancels.
+- [ ] **Date**: `2024-02-30` is refused with a message; `2024-02-29` saves; an
+      empty date clears it.
+- [ ] ★ **Description**: a long text wraps in the box and saves.
+- [ ] **Rating** opens on the current rating; choosing another saves and goes back.
+- [ ] **O-count** adds one; *Take one off* removes one (and is dimmed at 0).
+- [ ] **Organized** turns on and off.
+- [ ] Each change shows in Stash's web interface straight away.
+- [ ] Closing the editor, the scene's page shows the new rating.
+- [ ] The same from a scene opened inside a performer's or tag's page.

@@ -2150,6 +2150,14 @@ fn loop_requests(app: &mut App) {
             crate::screens::registry::LoopReq::PinPad(arg) => {
                 super::bridge::open_pin_pad(&mut app.pages, arg);
             }
+            // A Stash scene page's Edit disc: Settings, rooted at the scene's editor.
+            crate::screens::registry::LoopReq::EditScene(scene) => {
+                super::bridge::open_settings_at(&mut app.pages, crate::screens::family::SettingsPage::EditScene(scene));
+            }
+            // A scene editor's text row: the text editor, over Settings.
+            crate::screens::registry::LoopReq::EditText(arg) => {
+                super::bridge::open_text_edit(&mut app.pages, arg);
+            }
             // The host route does NOT move: Settings is a surface presented over the same page,
             // and its Privacy, Legal and Favourite-libraries children are pages of that surface's
             // own inner stack. The account sheet's dismissal and this presentation are two parked
@@ -2775,6 +2783,7 @@ pub(crate) unsafe fn report(app: &mut App, fr: &mut Frame) {
                 | AppArg::PersonBio
                 | AppArg::ImageViewer(_)
                 | AppArg::PinPad(_)
+                | AppArg::TextEdit(_)
                 | AppArg::CollectionAbout => crate::focusprobe::Screen::Home,
         };
         // The probe reads the OWNER, and answers the resting cursor when no player is mounted —

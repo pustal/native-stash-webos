@@ -467,6 +467,8 @@ fn mount_page(
         SettingsPage::RootBack => Box::new(super::root_back::RootBackPage::new(entry)),
         SettingsPage::StashTasks => Box::new(super::stash_tasks::StashTasksPage::new(entry)),
         SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
+        SettingsPage::EditScene(id) => Box::new(super::stash_edit::EditScenePage::new(entry, id)),
+        SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
     }
 }
 

@@ -1,6 +1,6 @@
 {
   "id": "io.github.pustal.nativestash",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "vendor": "pustal",
   "type": "native",
   "main": "nativestash",

@@ -368,3 +368,39 @@ fn live_galleries_and_the_image_viewer_hand_off() {
     assert!(super::galleries::intercept(1, &g.id), "a gallery's Play is the viewer's");
     assert_eq!(super::galleries::take_request().map(|r| r.gallery), Some(n));
 }
+
+/// Editing a scene: each kind of change is saved and read back as saved, a bad date is refused
+/// before anything is sent, and the scene is put back as it was.
+#[test]
+#[ignore]
+fn live_scene_edits_save_and_read_back() {
+    use super::edit::{self, Change, TextField};
+    let l = need_live!();
+    let c = &l.client;
+    let data = super::graphql::query(c, &c.current_token(), "{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }", serde_json::json!({}))
+        .expect("a scene");
+    let id: u64 = data["findScenes"]["scenes"][0]["id"].as_str().expect("an id").parse().unwrap();
+    let before = edit::read(c, id).expect("the scene reads");
+    let after = edit::save(c, id, &Change::Text(TextField::Title, "  Edited from the TV  ".into())).expect("a title saves");
+    assert_eq!(after.title, "Edited from the TV", "saved trimmed");
+    let after = edit::save(c, id, &Change::Text(TextField::Date, "2021-03-04".into())).expect("a date saves");
+    assert_eq!(after.date, "2021-03-04");
+    let after = edit::save(c, id, &Change::Text(TextField::Date, String::new())).expect("an empty date clears it");
+    assert_eq!(after.date, "");
+    assert!(matches!(edit::save(c, id, &Change::Text(TextField::Date, "2021-02-30".into())), Err(edit::EditError::BadDate)));
+    let after = edit::save(c, id, &Change::Rating(Some(70))).expect("a rating saves");
+    assert_eq!(after.rating100, Some(70));
+    let after = edit::save(c, id, &Change::AddO).expect("an O adds");
+    assert_eq!(after.o_counter, before.o_counter + 1);
+    let after = edit::save(c, id, &Change::RemoveO).expect("an O comes off");
+    assert_eq!(after.o_counter, before.o_counter);
+    let after = edit::save(c, id, &Change::Organized(!before.organized)).expect("organized saves");
+    assert_eq!(after.organized, !before.organized);
+    // Put the scene back as it was.
+    edit::save(c, id, &Change::Text(TextField::Title, before.title.clone())).unwrap();
+    edit::save(c, id, &Change::Text(TextField::Date, before.date.clone())).unwrap();
+    edit::save(c, id, &Change::Rating(before.rating100)).unwrap();
+    let back = edit::save(c, id, &Change::Organized(before.organized)).unwrap();
+    assert_eq!(back, before);
+    assert_eq!(edit::take_refresh(), Some(id), "each save asks for the page to be read again");
+}

@@ -245,6 +245,8 @@ pub enum Icon {
     Star,
     /// The same star's outline — the Favourite control while the item is not a favourite.
     StarOutline,
+    /// A pencil: the Stash scene page's Edit disc.
+    Pencil,
 }
 
 /// **Where a mark's INK sits inside its 24-unit viewBox**, as `(left, right)` fractions — and
@@ -340,6 +342,7 @@ fn src(id: Icon) -> &'static str {
         Icon::LockOpen => include_str!("../../../assets/icons/lock-open.svg"),
         Icon::Star => include_str!("../../../assets/icons/star.svg"),
         Icon::StarOutline => include_str!("../../../assets/icons/star-outline.svg"),
+        Icon::Pencil => include_str!("../../../assets/icons/pencil.svg"),
     }
 }
 

@@ -1,0 +1,9 @@
+<!-- A pencil, drawn at 45° — "edit" (the Stash scene page's Edit disc). One <path> of two
+     subpaths, per ui/icons.rs's authoring contract: the body with its sharpened point, and the
+     eraser cap, separated by a 1.2-unit gap so the cap reads as its own part at the 26px this
+     draws at. Both are wound the same way (nonzero fill). Filled rather than stroked, to sit at
+     the same ink weight as the sibling filled glyphs (More, Plus). -->
+<svg viewBox="0 0 24 24" fill="#ffffff">
+  <path d="M 14.6 6.2 L 17.8 9.4 L 8.6 18.6 L 4.2 19.8 L 5.4 15.4 Z
+           M 15.9 4.9 L 17.4 3.4 Q 18.2 2.6 19.0 3.4 L 20.6 5.0 Q 21.4 5.8 20.6 6.6 L 19.1 8.1 Z"/>
+</svg>

@@ -2771,6 +2771,7 @@ impl DetailScreen {
                         hero::HeroCtl::MarkUnwatched => crate::ui::icons::Icon::Minus,
                         hero::HeroCtl::Favourite if self.favourite.known() == Some(true) => crate::ui::icons::Icon::Star,
                         hero::HeroCtl::Favourite => crate::ui::icons::Icon::StarOutline,
+                        hero::HeroCtl::Edit => crate::ui::icons::Icon::Pencil,
                         _ => unreachable!(),
                     };
                     let mut button = CircleButton::new(c"".as_ptr())
@@ -3881,6 +3882,8 @@ impl DetailScreen {
             favourite: self.favourite_room
                 && self.favourite.known().is_some()
                 && self.detail(meta).is_some_and(|d| matches!(d.kind.as_str(), "movie" | "show" | "episode")),
+            // A Stash scene can be edited from its page (`screens::stash_edit`).
+            edit: crate::stash::active() && crate::stash::edit::editable_scene_of_key(&self.rk).is_some(),
         }
     }
 
@@ -4030,6 +4033,12 @@ impl DetailScreen {
                     if let Some(write) = self.favourite.toggle(self.sid, &self.rk) {
                         fx.push(Fx::App(write));
                     }
+                }
+            }
+            hero::HeroCtl::Edit => {
+                if let Some(scene) = crate::stash::edit::editable_scene_of_key(&self.rk) {
+                    fx.push(Fx::App(crate::screens::registry::AppFx::Loop(
+                        crate::screens::registry::LoopReq::EditScene(scene))));
                 }
             }
             hero::HeroCtl::GoToShow => {

@@ -1404,5 +1404,101 @@
   "settings.pin_lock.pad_failed": {
     "value": "The PIN could not be saved. Try again.",
     "description": "PIN keypad line: the PIN could not be saved"
+  },
+  "settings.stash_edit.title": {
+    "value": "Edit scene",
+    "description": "Scene editor page title"
+  },
+  "settings.stash_edit.details_section": {
+    "value": "Details",
+    "description": "Scene editor section heading"
+  },
+  "settings.stash_edit.title_field": {
+    "value": "Title",
+    "description": "Scene editor row: the scene's title"
+  },
+  "settings.stash_edit.date": {
+    "value": "Date",
+    "description": "Scene editor row: the scene's date"
+  },
+  "settings.stash_edit.date_detail": {
+    "value": "YYYY-MM-DD, or empty for no date.",
+    "description": "Scene editor: how to type a date"
+  },
+  "settings.stash_edit.code": {
+    "value": "Studio code",
+    "description": "Scene editor row: the studio's code for the scene"
+  },
+  "settings.stash_edit.director": {
+    "value": "Director",
+    "description": "Scene editor row"
+  },
+  "settings.stash_edit.description": {
+    "value": "Description",
+    "description": "Scene editor row: the scene's description"
+  },
+  "settings.stash_edit.empty": {
+    "value": "None",
+    "description": "Scene editor row value: the field is empty"
+  },
+  "settings.stash_edit.rating_section": {
+    "value": "Rating",
+    "description": "Scene editor section heading"
+  },
+  "settings.stash_edit.rating": {
+    "value": "Rating",
+    "description": "Scene editor row and page title: the scene's rating"
+  },
+  "settings.stash_edit.no_rating": {
+    "value": "No rating",
+    "description": "Rating choice: no rating"
+  },
+  "settings.stash_edit.o_count": {
+    "value": "O-count",
+    "description": "Scene editor row: Stash's O-count"
+  },
+  "settings.stash_edit.o_count_detail": {
+    "value": "OK adds one.",
+    "description": "Scene editor row detail for the O-count"
+  },
+  "settings.stash_edit.o_remove": {
+    "value": "Take one off the O-count",
+    "description": "Scene editor row: one fewer O"
+  },
+  "settings.stash_edit.organized": {
+    "value": "Organized",
+    "description": "Scene editor row: Stash's Organized flag"
+  },
+  "settings.stash_edit.organized_detail": {
+    "value": "Marked as organized in Stash.",
+    "description": "Scene editor row detail for Organized"
+  },
+  "settings.stash_edit.copy": {
+    "value": "Changes are saved to Stash as soon as you make them.",
+    "description": "Scene editor page text"
+  },
+  "settings.stash_edit.copy_loading": {
+    "value": "Reading the scene from Stash…",
+    "description": "Scene editor page text while the scene is read"
+  },
+  "settings.stash_edit.copy_read_failed": {
+    "value": "The scene could not be read. Check that Stash is running, then open the editor again.",
+    "description": "Scene editor page text when the scene could not be read"
+  },
+  "settings.stash_edit.copy_save_failed": {
+    "value": "That change could not be saved. Check that Stash is running, then try again.",
+    "description": "Scene editor text when a change could not be saved"
+  },
+  "settings.stash_edit.text_hint": {
+    "value": "Type with the TV's keyboard. OK saves, BACK cancels.",
+    "description": "Text editor line: how to type and save"
+  },
+  "settings.stash_edit.saving": {
+    "value": "Saving…",
+    "description": "Text editor line while saving"
+  },
+  "settings.stash_edit.bad_date": {
+    "value": "Type the date as YYYY-MM-DD, or leave it empty.",
+    "description": "Text editor line: the typed date is not a date"
   }
 }

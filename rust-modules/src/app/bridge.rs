@@ -2534,6 +2534,15 @@ pub(crate) fn open_lock_screen(d: &mut Dispatcher<AppHost>) {
     d.request(MachineId::Nav, NavOp::Present(AppArg::PinPad(unlock)));
 }
 
+/// Present the text editor (`screens::text_edit`) over Settings (idempotent while one is up).
+pub(crate) fn open_text_edit(d: &mut Dispatcher<AppHost>, arg: crate::screens::registry::TextEditArg) {
+    if surface_up(d, |a| matches!(a, AppArg::TextEdit(_))) {
+        return;
+    }
+    d.nav.next_style = Style::Opaque { snapshot: true };
+    d.request(MachineId::Nav, NavOp::Present(AppArg::TextEdit(arg)));
+}
+
 /// Is the PIN keypad up (any phase but hidden)?
 pub(crate) fn pin_pad_up(d: &Dispatcher<AppHost>) -> bool {
     surface_up(d, |a| matches!(a, AppArg::PinPad(_)))
@@ -3197,7 +3206,8 @@ pub(crate) fn text_field_owns_input(d: &Dispatcher<AppHost>) -> bool {
                 .is_some_and(|screen| screen.is::<crate::screens::jf_login::JfLoginScreen>()))
         // A family page answers to the surface, which has no way to name its type from here.
         || (!d.surface_up() && matches!(d.top_arg(), Some(AppArg::Playlists { item: None, .. })))
-        || matches!(d.top_surface_name(), Some(crate::screens::root_back::NAME | crate::screens::playlists::ADD_NAME))
+        || matches!(d.top_surface_name(), Some(crate::screens::root_back::NAME | crate::screens::playlists::ADD_NAME
+            | crate::screens::text_edit::NAME))
 }
 
 /// **Does the page under the pointer glide at the screen's edges?** No surface is up and the top

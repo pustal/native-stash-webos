@@ -94,6 +94,11 @@ pub(crate) enum SettingsPage {
     StashTasks,
     /// The PIN lock: set, change or turn off the PIN (`screens::pin_lock_page`).
     PinLock,
+    /// A Stash scene's editor, by Stash scene id (`screens::stash_edit`). The surface is rooted
+    /// here when a scene page's Edit disc opens it.
+    EditScene(u64),
+    /// That scene's rating choices (`screens::stash_edit`), pushed from its editor.
+    EditRating(u64),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -167,6 +172,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::RootBack => 113,
             SettingsPage::StashTasks => 114,
             SettingsPage::PinLock => 115,
+            SettingsPage::EditScene(_) => 116,
+            SettingsPage::EditRating(_) => 117,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -208,7 +215,12 @@ impl LogicalState for SettingsPage {
             | SettingsPage::PinLock => 0,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
+            SettingsPage::EditScene(_) | SettingsPage::EditRating(_) => 0,
         });
+        // The scene is the page's identity: two scenes' editors are two documents.
+        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) = self {
+            w.u64(*id);
+        }
     }
     fn probe(&self, out: &mut String) {
         out.push_str(match self {
@@ -228,7 +240,12 @@ impl LogicalState for SettingsPage {
             SettingsPage::RootBack => "root-back",
             SettingsPage::StashTasks => "stash-tasks",
             SettingsPage::PinLock => "pin-lock",
+            SettingsPage::EditScene(_) => "edit-scene",
+            SettingsPage::EditRating(_) => "edit-rating",
         });
+        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) = self {
+            out.push_str(&format!("[{id}]"));
+        }
         if let SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) = self {
             out.push_str(&format!("[{i}]"));
         }
@@ -389,6 +406,8 @@ mod tests {
             SettingsPage::RootBack,
             SettingsPage::StashTasks,
             SettingsPage::PinLock,
+            SettingsPage::EditScene(1),
+            SettingsPage::EditRating(1),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();
