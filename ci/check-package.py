@@ -75,7 +75,7 @@ def parse_release_line(content: str) -> "tuple[int, int] | None":
 
 
 def expected_dev_version(appinfo_version: str, release_line_content: "str | None") -> "tuple[str | None, str | None]":
-    """The `X.Y.Z-dev` string (no `nativejelly@` prefix) `rust-modules/build.rs::emit_version`
+    """The `X.Y.Z-dev` string (no `nativestash@` prefix) `rust-modules/build.rs::emit_version`
     reports for a build that is not `RELEASE=1`, derived by the SAME rule build.rs documents —
     the two must never drift, which is exactly what going and re-deriving it separately here
     would risk. The arithmetic itself lives in `ci/version_rule.py::next_version_triplet`, shared
@@ -122,7 +122,7 @@ def nightly_stamp_date(stamp: str) -> "str | None":
     built with `FLAVOR=nightly` — `None` when the field is absent or is not exactly 8 digits.
 
     THE DATE IS GRADED BY VALUE, not by shape. An earlier version of this gate accepted any
-    `[0-9]{8}` in the binary's own `nativejelly@X.Y.Z-nightly-YYYYMMDD` string, first with a
+    `[0-9]{8}` in the binary's own `nativestash@X.Y.Z-nightly-YYYYMMDD` string, first with a
     trailing `\\b` and then with `(?![0-9])` in its place — and BOTH failed against a real nightly
     build (`0.7.0-nightly-202609192m4m6m8m10m12m14m1`), because `concat!`'s output in `.rodata` is
     packed back to back with no NUL separator: the very next packed string literal in that build
@@ -143,10 +143,10 @@ def nightly_stamp_date(stamp: str) -> "str | None":
 #
 # #138 taught a RELEASE build to fold every `/tmp` trigger away at compile time (`devtrig::flag`/
 # `devtrig::read` are `false`/`None` without `devtriggers`, so the branches behind them vanish), and
-# gave `ci/check-package.py` ONE witness of that: `DEV_WITNESS = b"nativejelly-noidle"`, a name
-# `dev.rs`'s own `DIAG` array carries as a full, literal `"nativejelly-noidle"` string. That witness
+# gave `ci/check-package.py` ONE witness of that: `DEV_WITNESS = b"nativestash-noidle"`, a name
+# `dev.rs`'s own `DIAG` array carries as a full, literal `"nativestash-noidle"` string. That witness
 # proves DIAG-as-a-whole is gated — but it names only one member of it, and every OTHER
-# `nativejelly-*` name `dev.rs` (or a sibling module) treats as part of the trigger surface could
+# `nativestash-*` name `dev.rs` (or a sibling module) treats as part of the trigger surface could
 # still leak into a release binary with nothing here to notice. `dev_trigger_catalog` generalises
 # the single witness to the WHOLE vocabulary those two arrays actually declare:
 #
@@ -168,28 +168,28 @@ DEV_RS = ROOT / "rust-modules/src/dev.rs"
 # layer, so the catalog's two arrays now live in two files: `DIAG` in `dev.rs`, `CONTROLLED` here.
 DEVTRIG_RS = ROOT / "rust-modules/base/src/devtrig.rs"
 
-# Names that are real `nativejelly-*` bytes in every configuration ON PURPOSE, so a hit here is not a
+# Names that are real `nativestash-*` bytes in every configuration ON PURPOSE, so a hit here is not a
 # leak — allowlisted once, with the reason, rather than excluded from the catalog silently.
 RELEASE_LEGITIMATE_TRIGGER_NAMES = {
     # The unconditional runtime sinks `dev.rs`'s own module doc calls out: they are CREATES, never
     # READS, so nothing can arm them as a behaviour switch by writing one. The first three are the
-    # C shim's private logs; `nativejelly-diag.log` is the storage worker's group-readable snapshot.
-    "nativejelly-events.log", "nativejelly-crash.log", "nativejelly-stderr.log",
-    "nativejelly-diag.log",
+    # C shim's private logs; `nativestash-diag.log` is the storage worker's group-readable snapshot.
+    "nativestash-events.log", "nativestash-crash.log", "nativestash-stderr.log",
+    "nativestash-diag.log",
     # The remote-key FIFO (`remote.rs`) is a shipped PRODUCTION feature, not a dev trigger, even
     # though `DIAG` also lists it (so that its presence does not suppress the who's-watching
     # picker the way an actual trigger file would).
-    "nativejelly-remote",
+    "nativestash-remote",
     # `ui/rec.rs:65`'s erasure list — a STABLE/nightly install deletes these leftovers from a
     # devtriggers install that shared the same system `/tmp` (AGENTS.md: `/tmp` is shared across
     # installs in both jail profiles). Deleting a name is not carrying its trigger surface.
-    "nativejelly-rec", "nativejelly-recplay", "nativejelly-app-init", "nativejelly-recordings",
+    "nativestash-rec", "nativestash-recplay", "nativestash-app-init", "nativestash-recordings",
     # `app/input.rs`'s `delete_all_local_data` erasure list — the SAME rationale as rec.rs's, for
     # the diagnostic sinks a coexisting devtriggers install could have left in the shared `/tmp`:
     # a "delete all my data" action has to clean these up regardless of which build wrote them, so
     # release code names them on purpose.
-    "nativejelly-gputime.jsonl", "nativejelly-gst.log", "nativejelly-hwcnt.jsonl",
-    "nativejelly-anim.log",
+    "nativestash-gputime.jsonl", "nativestash-gst.log", "nativestash-hwcnt.jsonl",
+    "nativestash-anim.log",
 }
 
 
@@ -202,13 +202,13 @@ def _catalog_name_in_binary(
     Rust `&str` constants are fat pointers (data + length), not NUL-terminated C strings, so the
     compiler is free to lay adjacent literals back to back with no separator at all — and it does:
     a real ARM release build was observed to contain literally
-    `...jsonlnativejelly-hwcnt.jsonlloginonboardli...` as one contiguous byte run, no gap anywhere.
+    `...jsonlnativestash-hwcnt.jsonlloginonboardli...` as one contiguous byte run, no gap anywhere.
     A plain `name.encode() in blob` substring test cannot tell "the bare trigger name
-    `nativejelly-hwcnt` is compiled in" from "the ALWAYS-legitimate log filename
-    `nativejelly-hwcnt.jsonl` (allowlisted above) happens to start with those same bytes" — every
+    `nativestash-hwcnt` is compiled in" from "the ALWAYS-legitimate log filename
+    `nativestash-hwcnt.jsonl` (allowlisted above) happens to start with those same bytes" — every
     catalog name that is a string-prefix of an allowlisted longer name would misgrade as a leak
-    forever, with no source change able to turn the check green. `nativejelly-anim` /
-    `nativejelly-anim.log` is the same trap in the other direction.
+    forever, with no source change able to turn the check green. `nativestash-anim` /
+    `nativestash-anim.log` is the same trap in the other direction.
 
     A trailing word-boundary check (reject the match if the next byte looks like an identifier
     character) does NOT work here, because the packing above proves the byte right after a
@@ -233,17 +233,17 @@ def _catalog_name_in_binary(
 
 
 def parse_dev_trigger_catalog(dev_rs_text: str) -> "set[str]":
-    """Every full `nativejelly-<name>` string the `CONTROLLED` (devtrig.rs) and `DIAG` (dev.rs) arrays declare,
+    """Every full `nativestash-<name>` string the `CONTROLLED` (devtrig.rs) and `DIAG` (dev.rs) arrays declare,
     parsed out of the given source text (a parameter, not a file read, so this can be pinned
     against a fixture independently of whatever `dev.rs` says today — see `_selftest`).
     """
     names: "set[str]" = set()
     controlled = re.search(r"const CONTROLLED: &\[&str\] = &\[(.*?)\];", dev_rs_text, re.S)
     if controlled:
-        names.update(f'nativejelly-{n}' for n in re.findall(r'"([a-z0-9_.-]+)"', controlled.group(1)))
+        names.update(f'nativestash-{n}' for n in re.findall(r'"([a-z0-9_.-]+)"', controlled.group(1)))
     diag = re.search(r"const DIAG: \[&str; \d+\] = \[(.*?)\];", dev_rs_text, re.S)
     if diag:
-        names.update(re.findall(r'"(nativejelly-[a-z0-9_.-]+)"', diag.group(1)))
+        names.update(re.findall(r'"(nativestash-[a-z0-9_.-]+)"', diag.group(1)))
     return names
 
 
@@ -266,6 +266,7 @@ def _selftest() -> int:
     variables that no Python test can otherwise see. `make check` runs it, beside `flavor.py`'s.
     """
     maintainer_cases = {
+        "pustal <pustal@users.noreply.github.com>": True,
         "sostk <sostk@users.noreply.github.com>": True,
         "Gleb Linnik <support@nativejelly.com>": True,
         "Gleb Linnik <GLinnik21@users.noreply.github.com>": True,
@@ -383,22 +384,22 @@ def _selftest() -> int:
     print(f"check-package: --print-nightly-date CLI {2 - cli_bad}/2 cases correct")
 
     # ...and the actual grade, once a date is in hand: an EXACT substring, the same shape stable's
-    # own `nativejelly@X.Y.Z` check already uses, no boundary assumed on either side. This is the
+    # own `nativestash@X.Y.Z` check already uses, no boundary assumed on either side. This is the
     # case that defeated both earlier shape rules (`\b`, then `(?![0-9])`): a real nightly binary's
-    # own bytes, `nativejelly@0.7.0-nightly-20260919` immediately followed by more digits from the
+    # own bytes, `nativestash@0.7.0-nightly-20260919` immediately followed by more digits from the
     # next packed literal with no separator at all. Graded by VALUE, that adjacency is no longer
     # ambiguous — it either is that exact string, or it reports some other date, which must fail.
-    nightly_blob = b"nativejelly@0.7.0-nightly-202609192m4m6m8m10m12m14m1"
+    nightly_blob = b"nativestash@0.7.0-nightly-202609192m4m6m8m10m12m14m1"
     nightly_blob_cases = {
         ("0.7.0", "20260919"): True,   # the adjacent-literal case above, graded by the real date
         ("0.7.0", "20260920"): False,  # a date one day off must not pass
     }
     nightly_blob_bad = 0
     for (version, date), want in nightly_blob_cases.items():
-        got = f"nativejelly@{version}-nightly-{date}".encode() in nightly_blob
+        got = f"nativestash@{version}-nightly-{date}".encode() in nightly_blob
         if got != want:
             nightly_blob_bad += 1
-            print(f"  FAIL — nativejelly@{version}-nightly-{date} in nightly_blob = {got!r}, want {want!r}")
+            print(f"  FAIL — nativestash@{version}-nightly-{date} in nightly_blob = {got!r}, want {want!r}")
     print(f"check-package: nightly exact-substring grading "
           f"{len(nightly_blob_cases) - nightly_blob_bad}/{len(nightly_blob_cases)} cases correct")
 
@@ -414,19 +415,19 @@ const CONTROLLED: &[&str] = &[
 ];
 
 const DIAG: [&str; 6] = [
-    "nativejelly-events.log",
-    "nativejelly-diag.log",
-    "nativejelly-remote",
-    "nativejelly-noidle",
-    "nativejelly-overdraw",
-    "nativejelly-rec",
+    "nativestash-events.log",
+    "nativestash-diag.log",
+    "nativestash-remote",
+    "nativestash-noidle",
+    "nativestash-overdraw",
+    "nativestash-rec",
 ];
 '''
     got_catalog = parse_dev_trigger_catalog(catalog_fixture)
     want_catalog = {
-        "nativejelly-rec", "nativejelly-recplay", "nativejelly-focus", "nativejelly-noidle",
-        "nativejelly-token", "nativejelly-events.log", "nativejelly-diag.log", "nativejelly-remote",
-        "nativejelly-overdraw",
+        "nativestash-rec", "nativestash-recplay", "nativestash-focus", "nativestash-noidle",
+        "nativestash-token", "nativestash-events.log", "nativestash-diag.log", "nativestash-remote",
+        "nativestash-overdraw",
     }
     catalog_bad = 0 if got_catalog == want_catalog else 1
     if catalog_bad:
@@ -436,8 +437,8 @@ const DIAG: [&str; 6] = [
           f"{'1/1' if not catalog_bad else '0/1'} correct")
 
     unconditional_sinks = {
-        "nativejelly-events.log", "nativejelly-crash.log", "nativejelly-stderr.log",
-        "nativejelly-diag.log",
+        "nativestash-events.log", "nativestash-crash.log", "nativestash-stderr.log",
+        "nativestash-diag.log",
     }
     missing_sinks = unconditional_sinks - RELEASE_LEGITIMATE_TRIGGER_NAMES
     sinks_bad = int(bool(missing_sinks))
@@ -456,42 +457,42 @@ const DIAG: [&str; 6] = [
     real_catalog = dev_trigger_catalog()
     diag_part = parse_dev_trigger_catalog(DEV_RS.read_text())
     controlled_part = parse_dev_trigger_catalog(DEVTRIG_RS.read_text())
-    catalog_vacuous = (not real_catalog or "nativejelly-noidle" not in real_catalog
+    catalog_vacuous = (not real_catalog or "nativestash-noidle" not in real_catalog
                        or not diag_part or not controlled_part)
     if catalog_vacuous:
         print(f"  FAIL — dev_trigger_catalog() against the real dev.rs/devtrig.rs is "
-              f"{sorted(real_catalog) or 'EMPTY'} (wants nativejelly-noidle, and names from BOTH "
+              f"{sorted(real_catalog) or 'EMPTY'} (wants nativestash-noidle, and names from BOTH "
               f"dev.rs's DIAG ({len(diag_part)}) and devtrig.rs's CONTROLLED ({len(controlled_part)}))")
     print(f"check-package: dev_trigger_catalog() against the real dev.rs and devtrig.rs "
           f"{'is non-vacuous' if not catalog_vacuous else 'WENT VACUOUS'}")
 
     # `_catalog_name_in_binary` against the exact adjacency a real ARM release build produced
-    # (2026-09-19): `...jsonlnativejelly-hwcnt.jsonlloginonboardli...`, `nativejelly-hwcnt.jsonl`
+    # (2026-09-19): `...jsonlnativestash-hwcnt.jsonlloginonboardli...`, `nativestash-hwcnt.jsonl`
     # (allowlisted, legitimate) packed with NO separator on either side — the next byte after its
     # own end is `l` from an unrelated `login`, not a boundary. A plain substring test grades the
-    # bare name `nativejelly-hwcnt` "found" forever with no source change able to turn it green; a
+    # bare name `nativestash-hwcnt` "found" forever with no source change able to turn it green; a
     # trailing-boundary-character test rejects the legitimate occurrence too, for the same reason.
     # This fixture is that literal adjacency, using a small legitimate-name set independent of the
     # real allowlist so the case pins the ALGORITHM rather than today's contents of `dev.rs`.
-    boundary_blob = b"...jsonlnativejelly-hwcnt.jsonlloginonboardli..." \
-                    b"...r.lognativejelly-anim.lognativejelly-gst.logplx..." \
-                    b"...standalonenativejelly-hwcnt!bare-occurrence-with-no-extension..."
-    boundary_legit = {"nativejelly-hwcnt.jsonl", "nativejelly-anim.log", "nativejelly-gst.log"}
+    boundary_blob = b"...jsonlnativestash-hwcnt.jsonlloginonboardli..." \
+                    b"...r.lognativestash-anim.lognativestash-gst.logplx..." \
+                    b"...standalonenativestash-hwcnt!bare-occurrence-with-no-extension..."
+    boundary_legit = {"nativestash-hwcnt.jsonl", "nativestash-anim.log", "nativestash-gst.log"}
     boundary_cases = {
         # every occurrence of the bare name is fully explained by an allowlisted longer name at
         # that exact position: not a hit, even though the byte-run is present in the blob.
-        "nativejelly-anim": False,
+        "nativestash-anim": False,
         # one occurrence is explained (inside `.jsonl`) but a SECOND, later one is not (it is
         # followed by `!bare-occurrence…`, not any allowlisted extension) — that second one must
         # still be caught: a name is not safe just because it ALSO appears as someone else's
         # prefix somewhere else in the binary.
-        "nativejelly-hwcnt": True,
+        "nativestash-hwcnt": True,
         # the allowlisted longer names themselves really are present.
-        "nativejelly-hwcnt.jsonl": True,
-        "nativejelly-anim.log": True,
-        "nativejelly-gst.log": True,
+        "nativestash-hwcnt.jsonl": True,
+        "nativestash-anim.log": True,
+        "nativestash-gst.log": True,
         # absent from the fixture entirely.
-        "nativejelly-noidle": False,
+        "nativestash-noidle": False,
     }
     boundary_bad = 0
     for name, want in boundary_cases.items():
@@ -830,8 +831,8 @@ def check_tracked_resources(expect_title: str) -> list:
         # The English sentence is a trademark disclaimer. A translation that transliterated the
         # mark ("젤리핀") would both lose the disclaimer's force and misuse it, and no reader of
         # this repository is placed to catch that by eye in twelve languages.
-        check("Jellyfin" in desc,
-              f"{loc}/appinfo.json names Jellyfin verbatim (the disclaimer's subject)")
+        check("Stash" in desc,
+              f"{loc}/appinfo.json names Stash verbatim (the disclaimer's subject)")
     return locales
 
 
@@ -1018,7 +1019,7 @@ else:
 # This exists because it happened: v0.2.1 went out with the maintainer's working directory baked
 # into all three bundled FFmpeg libraries — FFmpeg records its whole configure invocation in
 # libavutil — and with it the reproducibility claim in the release notes, on the one number a user
-# has to check an unsigned download. `ci/check-elf.sh` only ever scanned `pkg/nativejelly`, so
+# has to check an unsigned download. `ci/check-elf.sh` only ever scanned `pkg/nativestash`, so
 # nothing looked at the libraries beside it.
 #
 # The pattern is ANCHORED on a non-path character so ordinary URL fragments do not trip it: the
@@ -1130,33 +1131,33 @@ if shipped:
 # the bytes rather than trusting the command line that produced them.
 #
 # The witness has to be a string only a `devtriggers` build emits, and almost none are: `dev.rs`
-# composes every trigger path as `paths::in_runtime_dir(format!("nativejelly-{name}"))` — a bare name
+# composes every trigger path as `paths::in_runtime_dir(format!("nativestash-{name}"))` — a bare name
 # joined to a root resolved at RUNTIME, which since the flavour split is not even always `/tmp` — so
 # no full trigger path is a literal anywhere BY THAT ROUTE. The previous witness here was
-# b"nativejelly-autoplay" and it matched NOTHING — in EITHER configuration — so from the day it was
+# b"nativestash-autoplay" and it matched NOTHING — in EITHER configuration — so from the day it was
 # written this printed "ok — the packaged binary is a RELEASE build" over CI's dev build on every
 # run, while release.yml's stamp grep carried the property alone. `dev.rs`'s DIAG list is the one
-# place the full names are literals, it is `#[cfg(feature = "devtriggers")]`, and `nativejelly-noidle`
+# place the full names are literals, it is `#[cfg(feature = "devtriggers")]`, and `nativestash-noidle`
 # is not one of the unconditional create-only sinks allowlisted above. Measured on the two shipped
 # artifacts — published v0.3.0 .ipk: 0 occurrences; CI's dev .ipk for 8827d32c: 2.
 #
-# ONE WITNESS NAMES ONLY ITSELF, though: every OTHER `nativejelly-*` name `CONTROLLED`/`DIAG` declare
+# ONE WITNESS NAMES ONLY ITSELF, though: every OTHER `nativestash-*` name `CONTROLLED`/`DIAG` declare
 # could leak by a route the `format!` argument never takes — a literal spelled directly in code
 # that sits outside the `devtriggers` gate. Two shipped that way before this check existed to catch
-# it: `ui/anim.rs`'s log sink hard-coded `"nativejelly-anim.log"` in a function gated only by a
+# it: `ui/anim.rs`'s log sink hard-coded `"nativestash-anim.log"` in a function gated only by a
 # runtime flag (always `false` without the feature, but still COMPILED, still IN THE BYTES), and
-# `dev/scenarios.rs`'s disabled-both diagnostic spelled `nativejelly-profile`/`nativejelly-hwcnt` in an
+# `dev/scenarios.rs`'s disabled-both diagnostic spelled `nativestash-profile`/`nativestash-hwcnt` in an
 # ungated function for the same reason. `dev_trigger_catalog()` (above) generalises the single
 # witness to the whole vocabulary `CONTROLLED`/`DIAG` name, so a THIRD leak like those two fails
 # here instead of shipping.
-binary = PAYLOAD / "nativejelly"
+binary = PAYLOAD / "nativestash"
 check(binary.exists(), f"the staged payload carries the binary ({binary.name})")
 
 # THE ID IS THE RULE, and it is graded whatever the stamp says — note the `if IS_STABLE`
 # below sits BESIDE the `BUILD` branch, never inside it.
 #
-# `com.sostk.nativejelly` is what a user installs, so a dev-featured binary under it ships the whole
-# /tmp trigger surface, the world-writable `nativejelly-remote` FIFO and the `:8910` listener to the
+# `io.github.pustal.nativestash` is what a user installs, so a dev-featured binary under it ships the whole
+# /tmp trigger surface, the world-writable `nativestash-remote` FIFO and the `:8910` listener to the
 # public. The Makefile's `release-guard` refuses to BUILD that; this is the same rule on the bytes,
 # which is the half that survives someone reaching for the documented `ALLOW_DEV_ON_STABLE=1`
 # hatch and forgetting.
@@ -1170,7 +1171,7 @@ check(binary.exists(), f"the staged payload carries the binary ({binary.name})")
 # THE GNU BUILD ID, which nothing else in this repo would notice the loss of.
 #
 # It is the only identifier that survives `strip` into the binary a user runs, and therefore the
-# only thing that can match a separated `pkg/nativejelly.debug` back to a crash reported from a
+# only thing that can match a separated `pkg/nativestash.debug` back to a crash reported from a
 # television. Dropping `-Wl,--build-id=sha1` from the link would break every future symbolication
 # silently: the package builds, installs, runs and crashes exactly as before, and the failure
 # surfaces months later as a debug file that matches nothing — by which time the build that
@@ -1232,11 +1233,11 @@ if binary.exists():
     # applies, so this gate and the binary it grades can never quietly diverge on which arithmetic
     # applies to this checkout.
     #
-    # MATCHED WITH THE `nativejelly@` PREFIX, not as a bare number, and that is the difference
+    # MATCHED WITH THE `nativestash@` PREFIX, not as a bare number, and that is the difference
     # between grading `NJ_VERSION` and grading whatever digits happen to be in .rodata: the About
     # page and any release note text carry the version too, so a bare-number search was satisfiable
     # by a page the version mechanism never touched. `telemetry::{crashreport,native,playback}`
-    # compose `concat!("nativejelly@", env!("NJ_VERSION"))` in every configuration — telemetry is
+    # compose `concat!("nativestash@", env!("NJ_VERSION"))` in every configuration — telemetry is
     # ungated on purpose — so this witnesses the emitted value itself.
     #
     # NIGHTLY IS GRADED SEPARATELY. Its package version (`appinfo["version"]`, already checked
@@ -1264,17 +1265,17 @@ if binary.exists():
               "pkg/.build-config carries a +nightly:<8 digit date> field "
               f"(stamp was {STAMP_TEXT.strip()!r})")
         if nightly_date is not None:
-            nightly_expect = f"nativejelly@{appinfo['version']}-nightly-{nightly_date}".encode()
+            nightly_expect = f"nativestash@{appinfo['version']}-nightly-{nightly_date}".encode()
             nightly_found = nightly_expect in blob
             nightly_msg = (f"the {PACKAGED_ID} binary reports {nightly_expect.decode()} "
                             "(build.rs's NJ_CHANNEL=nightly arm, dated by the pkg/.build-config "
                             "+nightly: stamp)")
             if not nightly_found:
-                # Self-explaining on failure: list what the binary DOES carry after `nativejelly@`,
+                # Self-explaining on failure: list what the binary DOES carry after `nativestash@`,
                 # rather than leaving the next person to go re-derive it from a raw `strings` dump.
                 seen = [m.decode("utf-8", errors="replace")
-                        for m in re.findall(rb"nativejelly@[0-9A-Za-z.\-]{1,40}", blob)[:5]]
-                nightly_msg += f" — nativejelly@ strings actually present: {seen}"
+                        for m in re.findall(rb"nativestash@[0-9A-Za-z.\-]{1,40}", blob)[:5]]
+                nightly_msg += f" — nativestash@ strings actually present: {seen}"
             check(nightly_found, nightly_msg)
         # Nightly is always RELEASE=1 (release-guard refuses otherwise) — grade that on the stamp
         # too, the same way the dev-trigger witness above grades it on the bytes.
@@ -1291,7 +1292,7 @@ if binary.exists():
             # already reported as broken.
             _major, _minor, _ = (int(x) for x in appinfo["version"].split("."))
             _dev_version_str = f"{_major}.{_minor + 1}.0-dev"
-        DEV_VERSION = f"nativejelly@{_dev_version_str}".encode()
+        DEV_VERSION = f"nativestash@{_dev_version_str}".encode()
         #
         # The id is a rule of its own here too, so it sits BESIDE the stamp branch rather than
         # inside it: whatever configuration produced it, the package users install may not claim a
@@ -1301,7 +1302,7 @@ if binary.exists():
             check(not says_dev,
                   f"the {PACKAGED_ID} binary reports a released version, not {DEV_VERSION.decode()}"
                   " (build.rs adds the suffix unless NJ_RELEASE is set — RELEASE=1 exports it)")
-            check(f'nativejelly@{appinfo["version"]}'.encode() in blob,
+            check(f'nativestash@{appinfo["version"]}'.encode() in blob,
                   f'the {PACKAGED_ID} binary reports the packaged version ({appinfo["version"]})')
         # ...and the configuration is the other half. A `RELEASE=1` build of ANY flavour reports
         # the exact version — `make FLAVOR=debug RELEASE=1 ipk` is a real combination, the
@@ -1326,8 +1327,8 @@ elif sha_file.exists():
 
 # The Makefile derives IPK_VERSION from appinfo.json, so the built filename is the fourth witness.
 # Scoped to THIS flavour's id: two flavours' artifacts can sit in pkg/ side by side, and the
-# `_arm.ipk` suffix in the pattern is what keeps `com.sostk.nativejelly_*` from also matching
-# `com.sostk.nativejelly.debug_*` (the dot is not a `_`, but a bare prefix test would still match).
+# `_arm.ipk` suffix in the pattern is what keeps `io.github.pustal.nativestash_*` from also matching
+# `io.github.pustal.nativestash.debug_*` (the dot is not a `_`, but a bare prefix test would still match).
 built = sorted((ROOT / "pkg").glob(f"{PACKAGED_ID}_*_arm.ipk"))
 if built:
     check(len(built) == 1, f"exactly one built {PACKAGED_ID} ipk in pkg/ (saw {[p.name for p in built]})")
@@ -1528,7 +1529,7 @@ for loc in staged_locales:
 
 print("== ipk payload ==")
 expected = {
-    "nativejelly", "sentry-crash", "libass-plx.so.0", "appinfo.json", "icon.png", "largeIcon.png", "splash.png",
+    "nativestash", "sentry-crash", "libass-plx.so.0", "appinfo.json", "icon.png", "largeIcon.png", "splash.png",
     # appfont-cjk.ttc is the fallback collection. Its absence is not a cosmetic loss: every Korean,
     # Japanese and Chinese title in the library becomes tofu, which is LG checklist #6 and #48.
     "appfont.ttf", "appfont-bold.ttf", "appfont-cjk.ttc", "OFL.txt",
@@ -1566,7 +1567,7 @@ if data_blob is not None:
     check(all(_hashlib.sha256(_shipped_subs[f["file"]]).hexdigest() == f["sha256"] for f in _subs_manifest["faces"]
               if f["file"] in _shipped_subs),
           "the ipk's subtitle faces are byte-identical to pkg/fonts/subs (same SHA-256)")
-    check(modes.get("nativejelly") == 0o755,
+    check(modes.get("nativestash") == 0o755,
           "native app is executable by its jailed runtime uid")
     check(modes.get("sentry-crash") == 0o755,
           "native crash handler is executable in the archive")
@@ -1595,7 +1596,7 @@ if data_blob is not None:
     # STABLE ID AT ALL.** `pkg/lab.json` carries a live bearer secret and an endpoint on the
     # developer's own router (`docs/lab-diagnostics.md`); it reaches the payload only through
     # `make LAB=1`, whose `LAB_FILES` adds it. The failure this catches is a leftover: the file is
-    # written by `tools/nativejelly-lab start` and is not removed by anything, so the NEXT ordinary
+    # written by `tools/nativestash-lab start` and is not removed by anything, so the NEXT ordinary
     # `make ipk` in that tree would ship it if the Makefile's condition were ever loosened — and
     # the artifact would look completely normal. `LAB` is read from the environment because that
     # is how `make` was invoked; the assertion is one-directional on purpose (a lab build MAY
@@ -1607,11 +1608,11 @@ if data_blob is not None:
     check(not (has_lab and IS_STABLE),
           "the stable id never carries a lab session file")
     # A recording (restructure spec §5.3, `ui/rec.rs`) is the household's every keypress and every
-    # server answer; it lives in the runtime root's nativejelly-recordings/ and nothing stages it — but a
+    # server answer; it lives in the runtime root's nativestash-recordings/ and nothing stages it — but a
     # package that carried one would look completely normal, so the absence is asserted.
-    rec_paths = [p for p in paths if "nativejelly-recordings" in p or p.endswith(".jsonl")]
+    rec_paths = [p for p in paths if "nativestash-recordings" in p or p.endswith(".jsonl")]
     check(not rec_paths,
-          "payload carries no recorder artefacts (nativejelly-recordings/, *.jsonl): %s" % rec_paths[:3])
+          "payload carries no recorder artefacts (nativestash-recordings/, *.jsonl): %s" % rec_paths[:3])
     missing = [loc for loc in tracked_locales
                if f'usr/palm/applications/{appinfo["id"]}/resources/{loc}/appinfo.json' not in paths]
     check(not missing,

@@ -51,16 +51,16 @@ def rule(target):
 # Each cargo gate, as a regex over a target's whole (comment-free) recipe, and the one target that
 # owns it. `lint` is a prerequisite rather than a recipe line, handled separately.
 GATES = {
-    "check-cargo-lint": [r"cargo \+\$\(RUST_NIGHTLY\) check --lib --tests -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features lab-diagnostics"],
+    "check-cargo-lint": [r"cargo \+\$\(RUST_NIGHTLY\) check --lib --tests -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features lab-diagnostics"],
     "check-cargo-unit-default": [
-        r"cargo \+\$\(RUST_NIGHTLY\) test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net\n",
+        r"cargo \+\$\(RUST_NIGHTLY\) test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net\n",
         r"ci/test_storage_service_package\.py",
-        r"test -p nativejelly-storage --bin nativejelly-storage",
+        r"test -p nativestash-storage --bin nativestash-storage",
         r"ci/test_storage_package_isolated\.py",
         r"ci/test_no_host_staticlib\.py",
         r"ci/test_build_not_always_dirty\.py",
     ],
-    "check-cargo-unit-hostsim": [r"cargo \+\$\(RUST_NIGHTLY\) test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features hostsim"],
+    "check-cargo-unit-hostsim": [r"cargo \+\$\(RUST_NIGHTLY\) test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features hostsim"],
 }
 
 

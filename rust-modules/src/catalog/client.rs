@@ -650,6 +650,15 @@ impl Client {
         if !self.may_send() {
             return ArtFetch::NoResponse;
         }
+        // Stash: a poster path the app built for Jellyfin becomes the Stash image it names, with the
+        // key in Stash's own parameter (this path has no header to carry it).
+        let stash_path;
+        let path_with_token = if crate::stash::active() {
+            stash_path = crate::stash::media::with_key(&crate::stash::media::rewrite(path_with_token), &self.current_token());
+            stash_path.as_str()
+        } else {
+            path_with_token
+        };
         // NOT `body_2xx`, for the same reason this method exists at all: that helper appends the
         // token, and this path already ends in one. `request_image`, not `request_bulk`: a server
         // may answer artwork with a redirect to its public source (AIOStreams does by default),
@@ -746,7 +755,15 @@ impl Client {
     /// A bounded binary GET with the caller's `Authorization` header.
     pub(crate) fn jf_file_get(&self, path: &str, headers: &[&str], max: usize, timeout_s: i32) -> ArtFetch {
         if !self.may_send() { return ArtFetch::NoResponse; }
-        match http::request_probe(&self.origin, &self.origin.api(path), Method::Get, headers, max, timeout_s, self.resolve_pin.as_ref()) {
+        // Stash: the artwork's own path, with the API key as Stash's header.
+        let stash_key;
+        let (path, headers): (String, Vec<&str>) = if crate::stash::active() {
+            stash_key = crate::stash::credential(&self.current_token()).map(|k| format!("ApiKey: {k}"));
+            (crate::stash::media::rewrite(path), stash_key.as_deref().into_iter().collect())
+        } else {
+            (path.to_string(), headers.to_vec())
+        };
+        match http::request_probe(&self.origin, &self.origin.api(&path), Method::Get, &headers, max, timeout_s, self.resolve_pin.as_ref()) {
             Ok(r) if r.ok() => ArtFetch::Bytes(r.body),
             Ok(r) => ArtFetch::Status(r.status),
             Err(_) => ArtFetch::NoResponse,
@@ -769,6 +786,10 @@ impl Client {
         body: Option<&[u8]>,
     ) -> Option<http::Reply> {
         if !self.may_send() { return None; }
+        // Native Stash: the request is answered from Stash's GraphQL API (`crate::stash`).
+        if crate::stash::active() {
+            return crate::stash::gateway::answer(self, path, method, body);
+        }
         let mut headers = headers.to_vec();
         // Read per request, so a change applies to the next one.
         if method == Method::Get && super::session::peek().compress_library_data() {
@@ -781,7 +802,20 @@ impl Client {
     /// request and timeouts, never compressed.
     pub(crate) fn jf_get_file(&self, path: &str, headers: &[&str]) -> Option<http::Reply> {
         if !self.may_send() { return None; }
+        if crate::stash::active() {
+            let key = crate::stash::credential(&self.current_token()).map(|k| format!("ApiKey: {k}"));
+            let headers: Vec<&str> = key.as_deref().into_iter().collect();
+            return http::request_bulk(&self.origin, &self.origin.api(&crate::stash::media::rewrite(path)), Method::Get, &headers, self.resolve_pin.as_ref());
+        }
         http::request_bulk(&self.origin, &self.origin.api(path), Method::Get, headers, self.resolve_pin.as_ref())
+    }
+
+    /// One request to a Stash server's own endpoints (`/graphql`, its sign-in page), through the
+    /// same transport, resolve pin and send gate as every other request. `crate::stash` is its
+    /// only caller; `headers` carry the credential when there is one.
+    pub(crate) fn stash_send(&self, path: &str, method: Method, headers: &[&str], body: Option<&[u8]>) -> Option<http::Reply> {
+        if !self.may_send() { return None; }
+        http::request_with_body(&self.origin, &self.origin.api(path), method, headers, body.unwrap_or(&[]), self.resolve_pin.as_ref())
     }
 }
 
@@ -903,7 +937,7 @@ impl StreamUrl {
         format!("{}{}", self.origin.base(), self.path)
     }
 
-    /// Parse an EXTERNAL full URL (the `/tmp/nativejelly-url` override) back into parts —
+    /// Parse an EXTERNAL full URL (the `/tmp/nativestash-url` override) back into parts —
     /// replaces `player::engine::parse_stream_url`.
     ///
     /// **Total**, because its caller has no failure path: a garbage override has to come back as
@@ -1214,7 +1248,7 @@ mod tests {
 
     /// The defaults `player::engine::parse_stream_url` had and this inherited: no scheme means
     /// http, no port means 32400, and no path at all means `/` — a bare host is a request for the
-    /// server's root, not for the empty string. The `/tmp/nativejelly-url` override is written by
+    /// server's root, not for the empty string. The `/tmp/nativestash-url` override is written by
     /// hand, so all three are reachable.
     #[test]
     fn a_stream_url_keeps_the_defaults_the_override_trigger_relies_on() {

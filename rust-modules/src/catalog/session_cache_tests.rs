@@ -122,7 +122,7 @@ struct TempCanonicalRoot {
 impl TempCanonicalRoot {
     fn new(tag: &str) -> TempCanonicalRoot {
         let dir = std::env::temp_dir().join(format!(
-            "nativejelly-session-cache-canonical-{}-{tag}",
+            "nativestash-session-cache-canonical-{}-{tag}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

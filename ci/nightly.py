@@ -197,8 +197,8 @@ def render_notes(*, label: str, sha: str, prev_tag: "str | None", ipk: str, sha2
 
     return "\n\n".join([
         f"Automatic build of `main` at [`{short_sha}`]({commit_link}). It installs beside "
-        "Native Jelly as a separate app, \"Native Jelly Nightly\", with its own launcher tile and "
-        "its own sign-in — your regular Native Jelly install is untouched.",
+        "Native Stash as a separate app, \"Native Stash Nightly\", with its own launcher tile and "
+        "its own sign-in — your regular Native Stash install is untouched.",
 
         "**This build has not been tested on a television.** It passed the same automated checks "
         "a release does — the ARM cross-build, the packaging gates, and the firmware loader "
@@ -380,11 +380,11 @@ def _selftest() -> int:
     # notes rendering
     body = render_notes(
         label="0.7.0-nightly-20260919", sha="abc1234def5678900000000000000000000000",
-        prev_tag="nightly/v0.7.0-nightly-20260918", ipk="nativejelly-v0.7.0-nightly-20260919.ipk",
-        sha256="deadbeef" * 8, repo="sostk/native-jelly",
+        prev_tag="nightly/v0.7.0-nightly-20260918", ipk="nativestash-v0.7.0-nightly-20260919.ipk",
+        sha256="deadbeef" * 8, repo="pustal/native-stash-webos",
         changes=["- session: one in-memory cache owned by the session module (#136)"],
     )
-    check("Native Jelly Nightly" in body, "notes name the nightly tile")
+    check("Native Stash Nightly" in body, "notes name the nightly tile")
     check("PlxNative" not in body and "Plex" not in body,
           "notes name this app, not the PlxNative app it was forked from")
     check("**This build has not been tested on a television.**" in body,
@@ -394,7 +394,7 @@ def _selftest() -> int:
     check("session: one in-memory cache" in body, "notes carry the passed-in change lines")
     check("compare/nightly/v0.7.0-nightly-20260918...nightly/v0.7.0-nightly-20260919" in body,
           "notes link the compare view between the two tags")
-    check(f"deadbeef{'deadbeef' * 7}  nativejelly-v0.7.0-nightly-20260919.ipk" in body,
+    check(f"deadbeef{'deadbeef' * 7}  nativestash-v0.7.0-nightly-20260919.ipk" in body,
           "notes carry the sha256 code block with the exact ipk name")
     check("LGPL-2.1-or-later" in body and "deleted after 30 days" in body,
           "notes carry the LGPL notice and the retention promise")
@@ -402,7 +402,7 @@ def _selftest() -> int:
           "the first paragraph is not internally hard-wrapped")
     first_notes = render_notes(
         label="0.7.0-nightly-20260919", sha="0" * 40, prev_tag=None,
-        ipk="nativejelly-v0.7.0-nightly-20260919.ipk", sha256="0" * 64, repo="sostk/native-jelly",
+        ipk="nativestash-v0.7.0-nightly-20260919.ipk", sha256="0" * 64, repo="pustal/native-stash-webos",
         changes=[],
     )
     check("First nightly." in first_notes, "no prev_tag -> 'First nightly.'")
@@ -414,14 +414,14 @@ def _selftest() -> int:
     fake_release = {
         "tag_name": "nightly/v0.7.0-nightly-20260919",
         "target_commitish": "abc1234def5678900000000000000000000000",
-        "html_url": "https://github.com/sostk/native-jelly/releases/tag/nightly%2Fv0.7.0-nightly-20260919",
+        "html_url": "https://github.com/pustal/native-stash-webos/releases/tag/nightly%2Fv0.7.0-nightly-20260919",
         "assets": [
-            {"name": "nativejelly-v0.7.0-nightly-20260919.ipk",
+            {"name": "nativestash-v0.7.0-nightly-20260919.ipk",
              "browser_download_url": "https://example.invalid/ipk"},
             {"name": "nightly.sha256", "browser_download_url": "https://example.invalid/sha256"},
         ],
     }
-    payload = latest_json_payload(fake_release, "deadbeef  nativejelly-v0.7.0-nightly-20260919.ipk\n")
+    payload = latest_json_payload(fake_release, "deadbeef  nativestash-v0.7.0-nightly-20260919.ipk\n")
     check(payload["version"] == "0.7.0-nightly-20260919", "latest.json version is the bare label")
     check(payload["tag"] == "nightly/v0.7.0-nightly-20260919", "latest.json tag is the full ref")
     check(payload["date"] == "20260919", "latest.json date is pulled from the label")

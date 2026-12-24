@@ -1,105 +1,116 @@
-# Native Jelly
+<p align="center"><img src="pkg/icon160.png" width="128" alt="Native Stash icon"></p>
 
-A fast, unofficial **Jellyfin client for LG webOS TVs**. Its interface is drawn natively on the TV's
-GPU, not in a web page, and video goes straight to the TV's own hardware decoder.
+# Native Stash
 
-Native Jelly is built on [PlxNative](https://github.com/GLinnik21/plx-native), the native Plex client
-by Gleb Linnik ([GLinnik21](https://github.com/GLinnik21)), and adapted for Jellyfin. Its player,
-interface and architecture are his work; see [credits](docs/credits.md).
+An unofficial, **native** [Stash](https://github.com/stashapp/stash) client for LG webOS TVs. Its interface is drawn directly on the TV's GPU instead of in a web page, and video goes straight to the TV's own hardware decoder, the same one the built-in apps use.
 
-![Native Jelly's home screen](docs/screenshots/home.jpg)
+It is the native sibling of [Stash for webOS](https://github.com/pustal/StashWebOS), the web-app client, and is built on [Native Jelly](https://github.com/sostk/native-jelly), sostk's native Jellyfin client, which is itself built on [PlxNative](https://github.com/GLinnik21/plx-native) by Gleb Linnik. Their player and interface do the heavy lifting; Native Stash teaches them to talk to Stash.
 
-[Website](https://sostk.github.io/native-jelly/) · [Install](docs/install-and-verify.md) ·
-[Latest release](https://github.com/sostk/native-jelly/releases/latest) ·
-[Troubleshooting](docs/troubleshooting.md) · [Support on Ko-fi](https://ko-fi.com/swastikpoudel)
+If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
+
+## Status
+
+Native Stash is **early**. Version 0.1.0 signs in, browses and plays; the rest of Stash for webOS's features are being ported in stages:
+
+| Stage | What | State |
+| --- | --- | --- |
+| 1 | Sign-in with an API key, Home rows, the Scenes and Groups libraries, scene pages, performers, search, playback with resume, play count and markers | **0.1.0** |
+| 2 | Studio, tag and marker pages, Play all and Shuffle, Stash's saved filters and the full filter panel, username and password sign-in | next |
+| 3 | Galleries and the image viewer, editing and scraping, the PIN lock, colour-button shortcuts, library tasks and Stash server settings | after that |
+
+It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
 ## Features
 
-- Sign in to your Jellyfin server; several users on one TV, each with their own picture
-- Home, Continue Watching, your libraries (movies, shows, mixed and home videos) and Search
-- Plays files directly when the TV can decode them; your server converts the rest
-- Turn on **Settings → Cinema Mode** to play intros and trailers supplied by your Jellyfin
-  server when starting a movie from its details page. Use Next to skip a clip or Back to leave
-  playback. Resuming a movie skips the intros. Cinema Mode is off by default.
-- Lists and details arrive compressed from your server; video, images and subtitles are not
-  affected. **Settings → Compress library data** is on by default and can be turned off.
-- Audio the TV cannot decode (TrueHD, FLAC, LPCM) converted to Dolby Digital on the TV
-- DTS and Dolby TrueHD sent unchanged to an AV receiver or soundbar —
-  [lossless audio](docs/lossless-audio.md)
-- Dolby Vision, HDR10, audio and subtitle track choice, styled subtitles, scrub previews, Up Next
-- Search your server's subtitle providers from **Audio & Subtitles** on a title or **Subtitles**
-  during playback. Search starts in your Jellyfin subtitle language, or English if you haven't set
-  one. Change the language for an individual search. Choose **Use subtitle** when the app finds
-  the downloaded track and can select it. If Jellyfin adds several tracks together, open the
-  track list to see which ones you can use. For direct playback, pick a text subtitle such as SRT.
-  Your account needs subtitle management permission and your server needs an enabled provider.
-- On a movie’s details page, choose **+ Add to playlist** to pick a custom playlist or create one.
-- Open **Playlists** in the main navigation to browse custom video playlists by cover. Select a
-  playlist to see its titles in order, then highlight a poster for the year, runtime, rating,
-  genres and synopsis supplied by Jellyfin. Press OK to open the individual title.
-- Create and edit playlists on the TV. Hold OK on a movie or episode and choose **Add to
-  playlist**. Inside a playlist, hold OK on a poster to remove that entry. Open **Edit
-  playlist** to rename the playlist or reorder its entries.
-- Open **Favourites** in the main navigation for the movies, shows, episodes and people marked
-  as favourites in Jellyfin; select one to open it. Mark or unmark a movie, show or episode with
-  the star after its details page's buttons (shown when the button row has room for it, so a title
-  with Version, Audio & Subtitles and Also available may go without it), and a person with **Add
-  to Favourites**. Live TV channels are marked by holding OK in the channel
-  list.
-- Type, Sort and Filter stay visible as you scroll through a library grid. Click a control
-  with the pointer, or press Left from the first column to reach Filter. Down returns to the grid.
-- Open an item, as a chosen user, from a launcher ([deep link](docs/deep-link.md))
-- English, Spanish, Belarusian, Russian, Simplified Chinese, Traditional Chinese, Portuguese (Brazil) and Czech
+- **Home**: Continue watching (scenes with a resume point, last played first) and Recently added.
+- **Libraries**: **Scenes**, with sorting (title, date added, date, rating, last played, length), the letter strip, an Unwatched filter and a tag filter; and **Groups**, whose pages list their scenes in running order.
+- **Scene page**: cover, details, date, rating, studio, performers, tags, markers as chapters, and More like this (scenes with the same performers, else the same studio or tags).
+- **Performers**: a performer's page shows their details, birth date and country, and every scene they are in.
+- **Search** covers scenes, groups and performers.
+- **Player** (Native Jelly's, unchanged):
+  - plays the original file whenever the TV can decode it, so Stash doesn't have to transcode; otherwise it plays one of Stash's transcodes (H.264/AAC), sized to the quality limit in Settings
+  - markers appear as chapters
+  - saves your resume point and play count back to Stash (see [Progress tracking](#progress-tracking))
+- **Magic Remote**: point and click works alongside the D-pad.
 
-## Install
+## Requirements
 
-No root is needed. Install the `.ipk` from the
-[latest release](https://github.com/sostk/native-jelly/releases/latest) with the
-[Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) or with Developer Mode and
-[dev-manager-desktop](https://github.com/webosbrew/dev-manager-desktop). Step by step, including how
-to check the download: [docs/install-and-verify.md](docs/install-and-verify.md).
+- An LG TV on **webOS 4.0 (2018) or newer**. Playback has been verified on Native Jelly's development TV (an LG C1, webOS 6); on other models Native Stash is only known to start. Please [report how it goes](https://github.com/pustal/native-stash-webos/issues) on yours.
+- A Stash server on your network, v0.27 or newer.
 
-**Homebrew Channel:** Native Jelly is in the official catalogue. Open Homebrew Channel, find
-**Native Jelly** in the app list and install it; updates come through the same entry.
-[Step by step](docs/install-and-verify.md#already-have-homebrew-channel).
+## Install on the TV
 
-## Will it work on my TV?
+No root is needed.
 
-Native Jelly starts on **webOS 4.0 and newer**. Video playback is verified on an LG C1 (2021,
-webOS 6) and reported by users on other 2021 sets and on a 2018 LG 49UK6470PLC (webOS 4.4, browsing
-and playback smooth, [#120](https://github.com/sostk/native-jelly/issues/120)); on other models it
-is only known to start. The
-[compatibility table](docs/compatibility.md) lists every set people have reported on. If you try it
-on another TV, please
-[send a compatibility report](https://github.com/sostk/native-jelly/issues/new?template=compatibility-report.yml),
-whether it worked or not. Current limits are listed in each
-[release note](https://github.com/sostk/native-jelly/releases/latest).
+- **Homebrew Channel**: add the repository `https://pustal.github.io/webos-repo/api/apps.json` (Homebrew Channel → Settings → Add repository), then install **Native Stash** from the list. Updates come through the same entry.
+- **By hand**: download the `.ipk` from the [latest release](https://github.com/pustal/native-stash-webos/releases/latest) and install it with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) or [dev-manager-desktop](https://github.com/webosbrew/dev-manager-desktop) (Developer Mode).
 
-## Documentation
+## Signing in
 
-| | |
-|---|---|
-| [Install and verify](docs/install-and-verify.md) | Installing, updating, checking the download, Developer Mode |
-| [Troubleshooting](docs/troubleshooting.md) | Common problems, and what to include in a report |
-| [TV compatibility](docs/compatibility.md) | Which TVs people have tried it on, and how it went |
-| [Lossless audio](docs/lossless-audio.md) | DTS and TrueHD to a receiver, and HBR on rooted TVs |
-| [Privacy](PRIVACY.md) | What the app sends, and to whom (crash reports and analytics are opt-in) |
-| [Building](docs/building.md) | Development environment, build and tests |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to contribute, and how to report a vulnerability |
-| [Release notes](docs/release-notes/) | What changed in each version |
-| [Credits](docs/credits.md) | PlxNative, third-party components, licence and trademarks |
+1. Enter your Stash server's address, as you open it in a web browser (for example `192.168.1.20:9999`; without a port, 9999 is tried first).
+2. Leave **Username** empty and paste your **API key** (Stash → Settings → Security → API Key) into the API key field. If your Stash has no password, leave both empty.
+
+Native Stash keeps only the API key, never a password. Signing in with a username and password comes in stage 2: Stash only accepts those on its sign-in page, as a session cookie, which the app's network layer cannot read yet.
+
+## Progress tracking
+
+These rules match Stash for webOS and the other Stash TV clients:
+
+- Nothing is saved until you have watched 5 seconds.
+- The resume point is saved when you pause, at most every 30 seconds while playing, and when you stop.
+- Stopping within the last 30 seconds clears the resume point.
+- The play count goes up once per viewing, after Stash's *Minimum play percent* (Stash → Settings → Interface) of the scene has been watched.
+
+## How it works
+
+Native Jelly's screens, stores and player speak Jellyfin: `/Items` queries, `PlaybackInfo` negotiations and `/Sessions` reports, all through one request door (`catalog::Client::jf_send`). Native Stash puts a Stash adapter behind that door ([`rust-modules/src/stash/`](rust-modules/src/stash/)): each request is answered from Stash's GraphQL API in the shape a Jellyfin server would send, and artwork and stream paths are rewritten to Stash's own URLs. Everything above the door keeps working, and keeps its tests, unchanged.
+
+| Stash | Shown in the app as |
+| --- | --- |
+| scene | a title in the Scenes library |
+| performer | a person (cast) |
+| tag | a genre and a tag |
+| group | a collection, its scenes in running order |
+| scene marker | a chapter |
+
+## Building
+
+The build, the simulator and the test tiers are Native Jelly's, renamed; [docs/building.md](docs/building.md) has the whole story. In short:
+
+```sh
+make setup-env                                  # the webOS NDK (on x86_64 Linux it is built from source)
+rustup toolchain install nightly --component rust-src --component clippy
+make FLAVOR=stable RELEASE=1 ipk                # pkg/io.github.pustal.nativestash_<version>_arm.ipk
+make check                                      # the host test suite
+```
+
+The Stash adapter has its own tests, and contract tests against a real Stash server:
+
+```sh
+cd rust-modules
+cargo +nightly test --lib stash
+STASH_URL=http://<server>:9999 STASH_KEY=<api key> cargo +nightly test --lib stash::live_tests -- --ignored --test-threads=1
+```
+
+## Project layout
+
+```
+rust-modules/src/stash/   the Stash adapter: GraphQL transport, queries, conversion, the request
+                          gateway, media paths and playback reporting (see its mod.rs)
+rust-modules/src/         the application, from Native Jelly: screens, stores, player, UI framework
+src/                      the C boot shim and the Starfish media seam
+locales/                  the interface's text, per language
+assets/                   the logo and splash masters, drawn by tools/mkbrand.py
+pkg/                      what goes into the .ipk: appinfo.json, icons and splash (tools/mkicons.py), fonts
+docs/                     Native Jelly's engineering documents, plus this project's release notes
+```
+
+## Licence
+
+Native Stash is licensed under [GPL-3.0-or-later](LICENSE), like Native Jelly and PlxNative it is built on; see [LICENSING.md](LICENSING.md), [TRADEMARKS.md](TRADEMARKS.md) and the [credits](docs/credits.md). Third-party components and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Native Stash is not affiliated with, endorsed by, or sponsored by the Stash project, the Native Jelly or PlxNative developers, or LG Electronics.
 
 ## Support
 
-Native Jelly is free and open source. If it is useful to you, you can
-[support it on Ko-fi](https://ko-fi.com/swastikpoudel).
-
-## Credits and licence
-
-Native Jelly is built on [PlxNative](https://github.com/GLinnik21/plx-native) by Gleb Linnik, adapted
-for Jellyfin. It is licensed under [GPL-3.0-or-later](LICENSE); third-party notices are in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), and the full credits in
-[docs/credits.md](docs/credits.md).
-
-Native Jelly is not affiliated with, endorsed by, or sponsored by Jellyfin, LG Electronics, or the
-PlxNative project.
+Native Stash is free and open source ([github.com/pustal/native-stash-webos](https://github.com/pustal/native-stash-webos)). If it's useful to you, please consider [buying me a Ko-fi](https://ko-fi.com/pustal). Thank you!

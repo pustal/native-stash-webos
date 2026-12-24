@@ -462,7 +462,7 @@
     }
   },
   "widgets.reason.jail_help": {
-    "value": "Repair requires a rooted TV and Homebrew Channel access. For help, see docs/troubleshooting.md at github.com/sostk/native-jelly.",
+    "value": "Repair requires a rooted TV and Homebrew Channel access. For help, see docs/troubleshooting.md at github.com/pustal/native-stash-webos.",
     "description": "reason jail_help"
   },
   "widgets.tracks.empty": {
@@ -501,7 +501,7 @@
     }
   },
   "widgets.panel.jail": {
-    "value": "this install's sandbox blocks access to /dev/rtkmem; Native Jelly can offer a confirmed repair through rooted Homebrew Channel access",
+    "value": "this install's sandbox blocks access to /dev/rtkmem; Native Stash can offer a confirmed repair through rooted Homebrew Channel access",
     "description": "panel jail"
   },
   "widgets.panel.refused": {
@@ -550,7 +550,7 @@
   },
   "widgets.failure.playback_info": {
     "value": "Playback failed — the server did not answer the playback request",
-    "description": "failure playback_info: the Jellyfin server gave no usable answer when asked how to play the item"
+    "description": "failure playback_info: the Stash server gave no usable answer when asked how to play the item"
   },
   "widgets.panel.playback_info": {
     "value": "the server gave no usable answer to the PlaybackInfo request",
@@ -558,7 +558,7 @@
   },
   "widgets.reason.playback_info": {
     "value": "The server did not answer the playback request",
-    "description": "reason playback_info: the Jellyfin server gave no usable answer when asked how to play the item"
+    "description": "reason playback_info: the Stash server gave no usable answer when asked how to play the item"
   },
   "widgets.failure.forced_playback": {
     "value": "Playback failed — Force Direct Play could not play this stream",
@@ -577,11 +577,11 @@
     "description": "reason forced_playback_help"
   },
   "widgets.repair.question": {
-    "value": "Repair Native Jelly’s sandbox?",
+    "value": "Repair Native Stash’s sandbox?",
     "description": "repair question"
   },
   "widgets.repair.body": {
-    "value": "Use Homebrew Channel’s root access to update Native Jelly’s sandbox with LG’s native profile. This requires a rooted TV. Close and reopen Native Jelly afterward.",
+    "value": "Use Homebrew Channel’s root access to update Native Stash’s sandbox with LG’s native profile. This requires a rooted TV. Close and reopen Native Stash afterward.",
     "description": "repair body"
   },
   "widgets.repair.action": {
@@ -601,7 +601,7 @@
     "description": "repair completed"
   },
   "widgets.repair.reopen": {
-    "value": "Close and reopen Native Jelly before playing video.",
+    "value": "Close and reopen Native Stash before playing video.",
     "description": "repair reopen"
   },
   "widgets.repair.failed": {
@@ -609,7 +609,7 @@
     "description": "repair failed"
   },
   "widgets.repair.start_failed": {
-    "value": "Could not start the repair. Close and reopen Native Jelly to try again.",
+    "value": "Could not start the repair. Close and reopen Native Stash to try again.",
     "description": "repair start_failed"
   },
   "widgets.repair.hbc_unavailable": {
@@ -767,7 +767,7 @@
   },
   "widgets.verdict.forced_unauthorized": {
     "value": "Force Direct Play is on, and the server didn’t allow the original file to play.",
-    "description": "Playback failure detail while Force Direct Play is on: the Jellyfin server did not allow playing the original file."
+    "description": "Playback failure detail while Force Direct Play is on: the Stash server did not allow playing the original file."
   },
   "widgets.verdict.forced_open": {
     "value": "Force Direct Play is on, and the original file couldn’t be opened.",
@@ -778,28 +778,28 @@
     "description": "Playback failure detail while Force Direct Play is on: the selected audio track would need server conversion."
   },
   "widgets.verdict.server_not_allowed": {
-    "value": "Your Jellyfin account isn’t allowed to play this item.",
-    "description": "Playback failure detail: the Jellyfin server answered that the signed-in user's policy does not allow this playback."
+    "value": "Your Stash account isn’t allowed to play this item.",
+    "description": "Playback failure detail: the Stash server answered that the signed-in user's policy does not allow this playback."
   },
   "widgets.verdict.server_no_compatible_stream": {
     "value": "The server found no way to play this item on this TV.",
-    "description": "Playback failure detail: the Jellyfin server found no direct play or conversion that suits this television."
+    "description": "Playback failure detail: the Stash server found no direct play or conversion that suits this television."
   },
   "widgets.verdict.server_rate_limited": {
     "value": "The server is limiting playback right now. Try again later.",
-    "description": "Playback failure detail: the Jellyfin server refused because it is limiting the number or rate of streams."
+    "description": "Playback failure detail: the Stash server refused because it is limiting the number or rate of streams."
   },
   "widgets.verdict.server_no_media_source": {
     "value": "The server has no playable file for this item.",
-    "description": "Playback failure detail: the Jellyfin server answered with no file (media source) for the item."
+    "description": "Playback failure detail: the Stash server answered with no file (media source) for the item."
   },
   "widgets.verdict.server_no_delivery": {
     "value": "The server can neither send this file as it is nor convert it.",
-    "description": "Playback failure detail: the Jellyfin server offered neither the original file nor a conversion."
+    "description": "Playback failure detail: the Stash server offered neither the original file nor a conversion."
   },
   "widgets.verdict.server_refused": {
     "value": "The server refused to play this item.",
-    "description": "Playback failure detail: the Jellyfin server refused for a reason this app does not recognise."
+    "description": "Playback failure detail: the Stash server refused for a reason this app does not recognise."
   },
   "widgets.quality.original": {
     "value": "Original",

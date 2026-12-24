@@ -212,7 +212,7 @@
     "description": "browse home continue"
   },
   "browse.home.failed": {
-    "value": "Can’t reach your Jellyfin server",
+    "value": "Can’t reach your Stash server",
     "description": "browse home failed"
   },
   "browse.home.empty": {
@@ -655,15 +655,15 @@
     "description": "browse auth timeout"
   },
   "browse.auth.no_servers": {
-    "value": "This Jellyfin account has no server yet.",
+    "value": "This Stash account has no server yet.",
     "description": "browse auth no_servers"
   },
   "browse.auth.refused": {
-    "value": "Your Jellyfin server refused the connection — check its network access settings.",
+    "value": "Your Stash server refused the connection — check its network access settings.",
     "description": "browse auth refused"
   },
   "browse.auth.plex_unreachable": {
-    "value": "Couldn’t reach Jellyfin. Check your internet connection. An internet connection is needed to sign in.",
+    "value": "Couldn’t reach Stash. Check your internet connection. An internet connection is needed to sign in.",
     "description": "browse auth plex_unreachable"
   },
   "browse.auth.switch_failed": {
@@ -675,7 +675,7 @@
     "description": "browse auth offline_profile"
   },
   "browse.auth.insecure": {
-    "value": "Found your Jellyfin server, but couldn't connect to it securely (HTTPS). Check that your server allows secure connections, then try again.",
+    "value": "Found your Stash server, but couldn't connect to it securely (HTTPS). Check that your server allows secure connections, then try again.",
     "description": "browse auth insecure"
   },
   "browse.auth.no_access": {
@@ -989,7 +989,7 @@
     "description": "Diagnostics panel: decision pending"
   },
   "browse.diagnostics.original_rejected": {
-    "value": "Jellyfin rejected Original source",
+    "value": "Stash rejected Original source",
     "description": "Diagnostics panel: original rejected"
   },
   "browse.diagnostics.original_timeout": {
@@ -1057,7 +1057,7 @@
     "description": "Diagnostics panel: deadline rollback"
   },
   "browse.diagnostics.response_limited": {
-    "value": "Jellyfin output below request",
+    "value": "Stash output below request",
     "description": "Diagnostics panel: response limited"
   },
   "browse.diagnostics.switch_hold": {
@@ -1368,21 +1368,21 @@
     "description": "Diagnostics panel: original check failed"
   },
   "browse.diagnostics.http_refused": {
-    "value": "Jellyfin refused Original source · HTTP {status}",
+    "value": "Stash refused Original source · HTTP {status}",
     "args": {
       "status": "str"
     },
     "description": "Diagnostics panel: http refused"
   },
   "browse.diagnostics.http_failed": {
-    "value": "Jellyfin failed Original source · HTTP {status}",
+    "value": "Stash failed Original source · HTTP {status}",
     "args": {
       "status": "str"
     },
     "description": "Diagnostics panel: http failed"
   },
   "browse.diagnostics.http_rejected": {
-    "value": "Jellyfin rejected Original source · HTTP {status}",
+    "value": "Stash rejected Original source · HTTP {status}",
     "args": {
       "status": "str"
     },
@@ -1445,23 +1445,23 @@
     }
   },
   "browse.auth.discovery_trouble": {
-    "value": "Jellyfin isn't responding. Still trying…",
+    "value": "Stash isn't responding. Still trying…",
     "description": "browse auth discovery_trouble"
   },
   "browse.auth.signin_refused": {
-    "value": "Jellyfin didn't accept this sign-in. Try again.",
+    "value": "Stash didn't accept this sign-in. Try again.",
     "description": "browse auth signin_refused"
   },
   "browse.auth.servers_unreachable": {
-    "value": "The directory listed your servers, but none of them answered. Make sure your Jellyfin server is on and online, then try again.",
+    "value": "The directory listed your servers, but none of them answered. Make sure your Stash server is on and online, then try again.",
     "description": "browse auth servers_unreachable"
   },
   "browse.auth.plex_tls": {
-    "value": "This TV couldn't make a secure connection to the Jellyfin server. Check the TV's date and time, then try again.",
+    "value": "This TV couldn't make a secure connection to the Stash server. Check the TV's date and time, then try again.",
     "description": "browse auth plex_tls"
   },
   "browse.auth.plex_unavailable": {
-    "value": "The Jellyfin server is having trouble right now, so it wasn't checked. Try again in a few minutes.",
+    "value": "The Stash server is having trouble right now, so it wasn't checked. Try again in a few minutes.",
     "description": "browse auth plex_unavailable"
   },
   "browse.auth.profile_signin_refused": {
@@ -1485,8 +1485,8 @@
   },
   "browse.auth.plex_dns_retry": {
     "value": {
-      "one": "This TV couldn't find the Jellyfin server, so it wasn't checked. We tried once. Check the TV's internet connection, then try again.",
-      "other": "This TV couldn't find the Jellyfin server, so it wasn't checked. We tried {count} times. Check the TV's internet connection, then try again."
+      "one": "This TV couldn't find the Stash server, so it wasn't checked. We tried once. Check the TV's internet connection, then try again.",
+      "other": "This TV couldn't find the Stash server, so it wasn't checked. We tried {count} times. Check the TV's internet connection, then try again."
     },
     "description": "Discovery failed after this many attempts; complete retry explanation and remedy",
     "args": {
@@ -1495,8 +1495,8 @@
   },
   "browse.auth.plex_connect_retry": {
     "value": {
-      "one": "This TV couldn't reach the Jellyfin server, so it wasn't checked. We tried once. Check the TV's internet connection, then try again.",
-      "other": "This TV couldn't reach the Jellyfin server, so it wasn't checked. We tried {count} times. Check the TV's internet connection, then try again."
+      "one": "This TV couldn't reach the Stash server, so it wasn't checked. We tried once. Check the TV's internet connection, then try again.",
+      "other": "This TV couldn't reach the Stash server, so it wasn't checked. We tried {count} times. Check the TV's internet connection, then try again."
     },
     "description": "Discovery failed after this many attempts; complete retry explanation and remedy",
     "args": {
@@ -1504,27 +1504,27 @@
     }
   },
   "browse.auth.plaintext_offer": {
-    "value": "Your Jellyfin server is on this network but can’t be reached securely. Select Connect to connect without encryption.",
+    "value": "Your Stash server is on this network but can’t be reached securely. Select Connect to connect without encryption.",
     "description": "browse auth plaintext_offer"
   },
   "browse.auth.plaintext_allowed": {
-    "value": "Your Jellyfin server is on this network but can’t be reached securely. Select Try again to connect without encryption.",
+    "value": "Your Stash server is on this network but can’t be reached securely. Select Try again to connect without encryption.",
     "description": "browse auth plaintext_allowed"
   },
   "browse.auth.plaintext_declined_signin": {
-    "value": "You chose not to connect to your Jellyfin server without encryption. Select Try again to be asked again.",
+    "value": "You chose not to connect to your Stash server without encryption. Select Try again to be asked again.",
     "description": "browse auth plaintext_declined_signin"
   },
   "browse.auth.plaintext_revoked_signin": {
-    "value": "Unencrypted connections to your Jellyfin server are off. Select Try again to be asked again.",
+    "value": "Unencrypted connections to your Stash server are off. Select Try again to be asked again.",
     "description": "browse auth plaintext_revoked_signin"
   },
   "browse.auth.plaintext_declined_signed_in": {
-    "value": "You chose not to connect to your Jellyfin server without encryption. Allow it in Settings → Unencrypted connections.",
+    "value": "You chose not to connect to your Stash server without encryption. Allow it in Settings → Unencrypted connections.",
     "description": "browse auth plaintext_declined_signed_in"
   },
   "browse.auth.plaintext_revoked_signed_in": {
-    "value": "Unencrypted connections to your Jellyfin server are off. Turn them on in Settings → Unencrypted connections.",
+    "value": "Unencrypted connections to your Stash server are off. Turn them on in Settings → Unencrypted connections.",
     "description": "browse auth plaintext_revoked_signed_in"
   },
   "browse.auth.plaintext_shared_offer": {
@@ -1570,7 +1570,7 @@
     }
   },
   "browse.auth.plaintext_remote": {
-    "value": "Your Jellyfin server answered only without encryption, from outside this network. Check Remote Access in its settings.",
+    "value": "Your Stash server answered only without encryption, from outside this network. Check Remote Access in its settings.",
     "description": "browse auth plaintext_remote"
   },
   "browse.auth.plaintext_shared_remote": {
@@ -1637,7 +1637,7 @@
   },
   "browse.auth.rediscover_failed": {
     "value": "Couldn't restart server discovery. Try again.",
-    "description": "Sign-in error when the search for Jellyfin servers could not be restarted."
+    "description": "Sign-in error when the search for Stash servers could not be restarted."
   },
   "browse.auth.signed_out": {
     "value": "You're signed out — sign in to use profiles.",
@@ -1689,7 +1689,7 @@
   },
   "browse.diagnostics.field.server": {
     "value": "Server",
-    "description": "Row label in the playback diagnostics read-out (the Jellyfin server version). It is right-aligned into a narrow gutter at the dense diagnostic size, so it must stay short (about 12 characters)."
+    "description": "Row label in the playback diagnostics read-out (the Stash server version). It is right-aligned into a narrow gutter at the dense diagnostic size, so it must stay short (about 12 characters)."
   },
   "browse.diagnostics.field.connection": {
     "value": "Connection",

@@ -3737,7 +3737,7 @@ mod repair_confirmation_tests {
                 else { std::fs::remove_file(&self.0).unwrap(); }
             }
         }
-        let path = nj_base::paths::in_runtime_dir("nativejelly-failtest");
+        let path = nj_base::paths::in_runtime_dir("nativestash-failtest");
         let previous = match std::fs::read(&path) {
             Ok(bytes) => Some(bytes),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,

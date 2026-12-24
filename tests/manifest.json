@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "_comment": "On-device regression matrix for the webOS Plex player. Each case drives the app headless via nativejelly-* triggers inside that install's runtime root (make -s print-rundir FLAVOR=<f>; see README) and asserts on nativejelly-events.log there. This file is INSTALLATION-INDEPENDENT: a case names the SHAPE of the item it needs (`item`, a symbolic key) and never a ratingKey. tests/manifest.local.json — gitignored, copy it from manifest.local.json.example — maps those keys to items on YOUR server and carries the pms host, tv address and test_user with them; run.py merges it over this file at load and refuses to run without it, naming any key it cannot resolve. The X-Plex-Token is read from src/config.local.h at runtime — it is NEVER stored in either file. Cases are derived from a survey of one real library; see library_gaps for combos no item in it could cover.",
-  "_shared_server_comment": "A case or fps scene that needs the app to hold TWO servers' credentials (a friend's SHARED server beside your own — its own machineIdentifier, its own access token, a 401 for anybody else's) declares `\"needs_shared_server\": true` here. That is installation-INDEPENDENT: WHICH server is named in manifest.local.json's optional `shared_server` block, and its access token is resolved from plex.tv at run time (nothing is stored). run.py then writes nativejelly-servers beside nativejelly-token in that install's runtime root — the app parses it in dev::servers() and logs `servers: <n> extra server(s) injected, <n> usable`, never a token. An installation with no `shared_server` SKIPS these entries with the reason printed; it never fails them. `./tests/run.py --shared-server` injects the second server into every case of one run, for bringing a screen up by hand.",
-  "_fps_comment": "On-device UI framerate regression scenes (./tests/run.py --fps, or --fps-player to add the player tier). Each sets its nativejelly-* triggers, runs profiler-OFF, parses the once/sec `loop=<n> route=<r> fps=<n>` heartbeat for its route(+overlay), skips warmup_s samples, and requires the 2nd-lowest loop= >= loop_floor plus whichever of fps_floor / fps_ceiling the scene declares. loop= counts LOOP ITERATIONS (liveness only — a settled screen reads ~62 while swapping nothing); fps= counts FRAMES ACTUALLY SWAPPED and is the only real frame rate here. RENAMED 2026-08-01 with the old name REUSED: a pre-rename log's FPS= is this loop=, and its pres= is this fps=. `item` keys resolve through manifest.local.json exactly like the cases below; detail-transition needs an in-home-catalog (recently-added/on-deck) movie or it FAILs with 'never entered route=detail'. NOTE (who's-watching): a multi-user Plex Home roster boots to the who's-watching PICKER (route=profiles), so any home/detail scene MUST set at least one non-diagnostic nativejelly-* trigger — that marks the boot automated and skips the picker to land on route=home. home-hero continuously pages the carousel with nativejelly-heroosc; home-fold alternates Hero and the first shelf with nativejelly-homefoldosc; home-grid starts in the grid and sweeps its rows. A scene with empty triggers stalls on the picker and FAILs with 'never entered route=home'.",
+  "_comment": "On-device regression matrix for the webOS Plex player. Each case drives the app headless via nativestash-* triggers inside that install's runtime root (make -s print-rundir FLAVOR=<f>; see README) and asserts on nativestash-events.log there. This file is INSTALLATION-INDEPENDENT: a case names the SHAPE of the item it needs (`item`, a symbolic key) and never a ratingKey. tests/manifest.local.json — gitignored, copy it from manifest.local.json.example — maps those keys to items on YOUR server and carries the pms host, tv address and test_user with them; run.py merges it over this file at load and refuses to run without it, naming any key it cannot resolve. The X-Plex-Token is read from src/config.local.h at runtime — it is NEVER stored in either file. Cases are derived from a survey of one real library; see library_gaps for combos no item in it could cover.",
+  "_shared_server_comment": "A case or fps scene that needs the app to hold TWO servers' credentials (a friend's SHARED server beside your own — its own machineIdentifier, its own access token, a 401 for anybody else's) declares `\"needs_shared_server\": true` here. That is installation-INDEPENDENT: WHICH server is named in manifest.local.json's optional `shared_server` block, and its access token is resolved from plex.tv at run time (nothing is stored). run.py then writes nativestash-servers beside nativestash-token in that install's runtime root — the app parses it in dev::servers() and logs `servers: <n> extra server(s) injected, <n> usable`, never a token. An installation with no `shared_server` SKIPS these entries with the reason printed; it never fails them. `./tests/run.py --shared-server` injects the second server into every case of one run, for bringing a screen up by hand.",
+  "_fps_comment": "On-device UI framerate regression scenes (./tests/run.py --fps, or --fps-player to add the player tier). Each sets its nativestash-* triggers, runs profiler-OFF, parses the once/sec `loop=<n> route=<r> fps=<n>` heartbeat for its route(+overlay), skips warmup_s samples, and requires the 2nd-lowest loop= >= loop_floor plus whichever of fps_floor / fps_ceiling the scene declares. loop= counts LOOP ITERATIONS (liveness only — a settled screen reads ~62 while swapping nothing); fps= counts FRAMES ACTUALLY SWAPPED and is the only real frame rate here. RENAMED 2026-08-01 with the old name REUSED: a pre-rename log's FPS= is this loop=, and its pres= is this fps=. `item` keys resolve through manifest.local.json exactly like the cases below; detail-transition needs an in-home-catalog (recently-added/on-deck) movie or it FAILs with 'never entered route=detail'. NOTE (who's-watching): a multi-user Plex Home roster boots to the who's-watching PICKER (route=profiles), so any home/detail scene MUST set at least one non-diagnostic nativestash-* trigger — that marks the boot automated and skips the picker to land on route=home. home-hero continuously pages the carousel with nativestash-heroosc; home-fold alternates Hero and the first shelf with nativestash-homefoldosc; home-grid starts in the grid and sweeps its rows. A scene with empty triggers stalls on the picker and FAILs with 'never entered route=home'.",
   "fps_scenes": [
     {
       "name": "poster-scroll-settle",
@@ -16,10 +16,10 @@
         "moving_fps_floor": 55
       },
       "triggers": {
-        "nativejelly-postergate": "settle",
-        "nativejelly-cardspeed": "120",
-        "nativejelly-lookahead": "0",
-        "nativejelly-library": true
+        "nativestash-postergate": "settle",
+        "nativestash-cardspeed": "120",
+        "nativestash-lookahead": "0",
+        "nativestash-library": true
       },
       "comment": "Finite fast scroll from the grid head to its deepest row (row 18 at most), followed by a complete art window. The scene sizes the sweep to the Library grid it boots into and logs the plan (`poster-gate: ... phase=planned`); the settled row must lie beyond the head's screenful, so it needs a grid of rows_per_screen+1 rows (4 rows = 19+ items at six columns, 1080p) with reachable artwork, and a smaller one fails as UNFIT CATALOG rather than as a regression. Motion FPS and zero new admissions for fast-moving cards are graded separately from the settled request/upload/render proof. No activation or viewing-history writes."
     },
@@ -35,10 +35,10 @@
         "moving_fps_floor": 55
       },
       "triggers": {
-        "nativejelly-postergate": "eviction",
-        "nativejelly-cardspeed": "120",
-        "nativejelly-lookahead": "0",
-        "nativejelly-library": true
+        "nativestash-postergate": "eviction",
+        "nativestash-cardspeed": "120",
+        "nativestash-lookahead": "0",
+        "nativestash-library": true
       },
       "comment": "Warm the grid head, a middle row and the deepest row (rows 0, 6 and 12 at most; sized to the booted Library grid) under an explicit texture ceiling of 2x the measured warm window, never above 12 MiB (`phase=ceiling`), reverse quickly across the actually evicted rows, then require them to rearm and render fully. The source retains 64 slots; this scene exercises real byte-LRU eviction before source identity recycling, and the grade requires real evictions, evicted refusals in the reversal and rearms at rest. Needs 2x rows_per_screen grid rows (6 rows = 31+ items at six columns, 1080p); a smaller grid fails as UNFIT CATALOG. No activation or viewing-history writes."
     },
@@ -54,9 +54,9 @@
         "moving_fps_floor": 55
       },
       "triggers": {
-        "nativejelly-postergate": "dive",
-        "nativejelly-cardspeed": "120",
-        "nativejelly-lookahead": "0"
+        "nativestash-postergate": "dive",
+        "nativestash-cardspeed": "120",
+        "nativestash-lookahead": "0"
       },
       "comment": "Warm Home shelf 0 at its deepest card (column 11 at most), return to the hero, then dive back through the retained horizontal offset. Shelf 0 is the only one the hero's DOWN door lands on, so the column, not the shelf, is sized to the catalog. The explicit 12 MiB texture ceiling makes hero art evict shelf art, so the dive must refuse actual demand and refill it at rest. Needs Home shelf 0 to retain the graded 1000 px offset, i.e. >=10 cards; a shorter shelf fails as UNFIT CATALOG. Seeding focus onto a card activates nothing: no OK, no play, no viewing-history writes."
     },
@@ -68,8 +68,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-heroidx": 0,
-        "nativejelly-heroosc": true
+        "nativestash-heroidx": 0,
+        "nativestash-heroosc": true
       },
       "fps_floor": 50,
       "comment": "Pages the real rotating Hero every 700ms, faster than the slide can become an idle screen. Both loop= and actual swapped fps= must therefore remain at least 50/s; a frozen carousel cannot pass through the idle keepalive."
@@ -83,7 +83,7 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-homefoldosc": true
+        "nativestash-homefoldosc": true
       },
       "comment": "Alternates the product's real Hero↔first-shelf snap every 700ms. This is the DOWN-to-cards motion the row-sweeping home-grid scene starts after and therefore could never grade."
     },
@@ -95,8 +95,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-grid": true,
-        "nativejelly-homeosc": true
+        "nativestash-grid": true,
+        "nativestash-homeosc": true
       },
       "_floor_note": "homeosc is load-bearing since ui::idle landed: a STILL grid now presents ~0 frames/s by design, so an fps floor taken on one would grade the idle gate, not the grid's fill rate. Sweeping focus keeps the shelf rendering, which is what this scene is for. The still case is gated by fps:home-idle instead.",
       "fps_floor": 20,
@@ -111,7 +111,7 @@
       "run_secs": 22,
       "warmup_s": 8,
       "triggers": {
-        "nativejelly-grid": true
+        "nativestash-grid": true
       },
       "comment": "The inverse of every other fps scene: it asserts the app STOPS presenting. A settled Home grid must fall to at most fps_ceiling swaps/sec (ui::idle's KEEPALIVE_MS backstop is 2s, i.e. 0.5/s, so 3 leaves room for a late poster landing without letting a regression through). `loop_floor` still applies to loop=, which counts LOOP iterations, not presents: the loop must stay alive and responsive at >=30Hz while presenting nothing. A regression that re-armed the 60Hz repaint would blow the ceiling; one that wedged the loop would blow the loop_floor. warmup_s is 8, longer than the others, because the grid keeps presenting until the last poster has landed and its reveal spring has settled."
     },
@@ -124,9 +124,9 @@
       "run_secs": 20,
       "warmup_s": 6,
       "triggers": {
-        "nativejelly-login": true
+        "nativestash-login": true
       },
-      "comment": "The purest animator test the app has. login.rs's entire Scene is {spin_ms, qr_tex} and the module contains ZERO springs, so every pixel is static except a phase-driven spinner that ui::idle cannot see structurally — before Spinner::draw was made to report, this screen drew a STOPPED spinner at 0.5 presents/s. fps_floor 30 asserts it still animates; loop_floor 30 asserts the loop is alive. nativejelly-login is not in the DIAG list (app.rs), so it suppresses the boot picker on its own and no token is needed — this screen is where a user with no session lands."
+      "comment": "The purest animator test the app has. login.rs's entire Scene is {spin_ms, qr_tex} and the module contains ZERO springs, so every pixel is static except a phase-driven spinner that ui::idle cannot see structurally — before Spinner::draw was made to report, this screen drew a STOPPED spinner at 0.5 presents/s. fps_floor 30 asserts it still animates; loop_floor 30 asserts the loop is alive. nativestash-login is not in the DIAG list (app.rs), so it suppresses the boot picker on its own and no token is needed — this screen is where a user with no session lands."
     },
     {
       "name": "detail-transition",
@@ -137,8 +137,8 @@
       "warmup_s": 6,
       "item": "movie_in_home_catalog",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailosc": true
+        "nativestash-detail": "$rk",
+        "nativestash-detailosc": true
       },
       "fps_floor": 45,
       "_fps_floor_note": "The scene's oscillator drives motion every frame, so presents should track the panel. This — not `loop_floor` — is what a fill-rate regression now shows up in: `loop_floor` grades loop=, which counts loop iterations and reads ~60 even with every present skipped."
@@ -152,8 +152,8 @@
       "warmup_s": 6,
       "item": "show_detail",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailosc": true
+        "nativestash-detail": "$rk",
+        "nativestash-detailosc": true
       },
       "fps_floor": 45,
       "comment": "detail-transition on a SHOW: the same oscillator over a page that also carries the season strip and the episode shelf, which a movie has neither of. Issue 18: every show detail held 27 fps where a movie held 60, with identical GPU work — the page's walk re-hashed every episode's text once per registered stop (O(episodes^2) per walk, and the frame walks the page for backdrop discovery as well as the visible pass). Named without 'detail-transition' because --only is a substring match."
@@ -163,13 +163,13 @@
       "tier": "ui",
       "route": "home",
       "overlay": "itemmenu",
-      "_route_note": "`route: home` + `overlay: itemmenu` since UI-restructure phase 10, and `route: home` is the HOST rather than a rename: the card menu WAS a route of its own (`Route::ItemMenu { over: MenuHost }`) whose heartbeat word was `itemmenu`, and it is a `Style::Compact` surface on the shared ModalStack now, so the heartbeat prints the page under it as `route=` and the surface's own `Screen::name` as ` overlay=`. The trigger (`nativejelly-itemmenu`) opens it on a HOME grid card, which is what makes `home` the right host word here. tests/run.py\u0027s LOOP_RE matches the two groups independently, so a scene left keyed on the retired word would match zero samples and fail as \"never entered this screen\" — the same re-key `home-acct-glass` took in the commit before this one.",
+      "_route_note": "`route: home` + `overlay: itemmenu` since UI-restructure phase 10, and `route: home` is the HOST rather than a rename: the card menu WAS a route of its own (`Route::ItemMenu { over: MenuHost }`) whose heartbeat word was `itemmenu`, and it is a `Style::Compact` surface on the shared ModalStack now, so the heartbeat prints the page under it as `route=` and the surface's own `Screen::name` as ` overlay=`. The trigger (`nativestash-itemmenu`) opens it on a HOME grid card, which is what makes `home` the right host word here. tests/run.py\u0027s LOOP_RE matches the two groups independently, so a scene left keyed on the retired word would match zero samples and fail as \"never entered this screen\" — the same re-key `home-acct-glass` took in the commit before this one.",
       "_floor_note": "45 like the other scrim'd-popover scenes (track-menu, library-switch): this one draws a full-screen scrim plus a panel OVER the live home grid, which is strictly more fill than home-grid's 50.",
       "loop_floor": 45,
       "run_secs": 18,
       "warmup_s": 6,
       "triggers": {
-        "nativejelly-itemmenu": true
+        "nativestash-itemmenu": true
       },
       "fps_ceiling": 5,
       "_fps_ceiling_note": "This screen SETTLES, so once its appear/condense springs are done it must fall to the keepalive (0.5/s). 5 leaves room for a late poster landing. Guards the over-reporting direction: an animator that reports when it should not costs the whole feature and trips no floor anywhere."
@@ -184,9 +184,9 @@
       "item": "movie_cast0_in_both_libraries",
       "comment": "cast[0] of this movie must be a person with titles in BOTH libraries, so the page draws two poster shelves — that is what the item key asks for. detailsec=1 walks the hero focus down to the credits row (a movie's second section); detailok presses OK on it.",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailsec": 1,
-        "nativejelly-detailok": true
+        "nativestash-detail": "$rk",
+        "nativestash-detailsec": 1,
+        "nativestash-detailok": true
       },
       "fps_ceiling": 5,
       "_fps_ceiling_note": "This screen SETTLES, so once its appear springs, its shelf scroll and the ambient wash's twelve corner springs are done it must fall to the keepalive (0.5/s). 5 leaves room for a late poster landing. (It used to name a band CONDENSE spring too; that band stopped condensing, so anything debugging a ceiling failure here should not go looking for one.) Guards the over-reporting direction: an animator that reports when it should not costs the whole feature and trips no floor anywhere."
@@ -201,7 +201,7 @@
       "item": "collection",
       "comment": "Direct Collection-page boot on the `collection` item (a MOVIE collection with at least two members that have posters), resolved through manifest.local.json like every other `item`: `$rk` below becomes that collection's ratingKey. The screen loads its header and ordered children through the real collection store and settles after artwork and scroll motion. An installation that maps no collection SKIPS this scene rather than opening a ratingKey its server does not hold, which would settle on the failure read-out and pass the ceiling vacuously. By hand in the simulator against tests/mock_pms.py, the trigger's value is that mock's collection ratingKey, 50001. MEASURED on the dev set 2026-09-28 (main c468aaf8, panel off): loop/s robust_min 61, median 61 (n=13, two runs); fps robust_max 1, median 0 once the page settles.",
       "triggers": {
-        "nativejelly-collection": "$rk"
+        "nativestash-collection": "$rk"
       },
       "fps_ceiling": 3,
       "_fps_ceiling_note": "The page settles; this guards a retry/spinner/scroll path reporting frames forever. MEASURED on the dev set 2026-09-28: robust_max 1, median 0 after settle. Ceiling moved 5 -> 3 to match home-idle/library-idle's settled-scene ceiling (ui::idle's KEEPALIVE_MS backstop is 2s, i.e. 0.5/s, so 3 leaves room for a late poster landing without letting a regression through)."
@@ -216,8 +216,8 @@
       "item": "collection_member_movie",
       "comment": "Detail page of a movie that belongs to a collection with at least two members, so /related carries a collection.related hub and the page draws the collection shelf under its linked heading above Related. detailsec=3 walks focus from the hero to that shelf (hero, cast, the shelf's heading, the shelf: the item needs cast and NO extras, which would add a stop before the heading), which scrolls the page and lifts the heading label with the shelf's focus. On the simulator, mock_pms movie 1041 (a member of collection 50001) has that shape. MEASURED on the dev set 2026-09-28 (main c468aaf8, panel off): loop/s robust_min 60-61, median 61; fps robust_max 1, median 0 once the page settles.",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailsec": 3
+        "nativestash-detail": "$rk",
+        "nativestash-detailsec": 3
       },
       "fps_ceiling": 3,
       "_fps_ceiling_note": "The page settles once the section scroll, the shelf's label lift and the poster landings are done; this guards the new shelf or its heading reporting frames forever. MEASURED on the dev set 2026-09-28: robust_max 1, median 0 after settle. Ceiling moved 5 -> 3 to match home-idle/library-idle's settled-scene ceiling (ui::idle's KEEPALIVE_MS backstop is 2s, i.e. 0.5/s, so 3 leaves room for a late poster landing without letting a regression through)."
@@ -230,14 +230,14 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-library": true,
-        "nativejelly-libosc": true
+        "nativestash-library": true,
+        "nativestash-libosc": true
       },
       "fps_floor": 30,
       "upload_late_share_max": 0.35,
       "upload_per_frame_min": 1.25,
       "upload_frames_min": 15,
-      "_upload_late_share_note": "PROVISIONAL for Native Jelly; target-TV measurements are pending. Thresholds imported from PlxNative #563, measured on its television 2026-10-09 (mock server, every-frame FRAMEDROP lines), 8 base runs (`warm_tex` drawing to framebuffer 0) against 22 runs of the fix, read from the heartbeat's `pupf=`/`pupf_ge22=`/`pup=` tally (`diag::heartbeat`) summed over the whole run. `upload_per_frame_min` is the gate that separates them: uploads per poster-upload frame were exactly 1.00 in every base run and 1.41-1.85 in every fix run; 1.25 sits between. The single-run late share does not separate (fix 0-30 %, base 30-51 %), so `upload_late_share_max` 0.35 is only a backstop (the fix never failed it). `upload_frames_min` keeps a scene that loaded nothing from passing.",
+      "_upload_late_share_note": "PROVISIONAL for Native Stash; target-TV measurements are pending. Thresholds imported from PlxNative #563, measured on its television 2026-10-09 (mock server, every-frame FRAMEDROP lines), 8 base runs (`warm_tex` drawing to framebuffer 0) against 22 runs of the fix, read from the heartbeat's `pupf=`/`pupf_ge22=`/`pup=` tally (`diag::heartbeat`) summed over the whole run. `upload_per_frame_min` is the gate that separates them: uploads per poster-upload frame were exactly 1.00 in every base run and 1.41-1.85 in every fix run; 1.25 sits between. The single-run late share does not separate (fix 0-30 %, base 30-51 %), so `upload_late_share_max` 0.35 is only a backstop (the fix never failed it). `upload_frames_min` keeps a scene that loaded nothing from passing.",
       "_rebaseline_note": "REBASELINED on device 2026-09-05, after the one-scroll rewrite. Measured median 60 fps (min 60, max 60, n=12) against the July poster-wall number of 49, and the reason is the sweep rather than the fill rate: `libosc` reverses at the document's own ends now (`ui::library::osc_step`) instead of on a 3s clock, which at 350ms could not reach the grid of a twelve-shelf library at all — so something is in motion on every frame and the scene never falls into the idle gate between steps. The floor moves 25 → 30, which keeps the same ratio to the healthy median the old pair had; a FROZEN animator still reads ~0.5/s, so the margin is unchanged. Measured on a one-shelf library: a library with twelve shelves spends more of the leg in the shelf run, so treat 60 as this library's number and the floor as the frozen/alive separator it is meant to be.",
       "_fps_floor_note": "SUPERSEDED by _rebaseline_note above; kept for its reasoning. Measured healthy median 49 fps on device 2026-07-31 (this scene's oscillator steps focus every 350ms and the spring now settles inside that period, so the gaps are real idle — the drop from ~60 is the settle predicate working, not a regression). A FROZEN animator reads ~0.5/s, the keepalive alone, so 25 separates them by a wide margin without gating on the exact duty cycle. Fill-rate regressions stay on `loop_floor`, which grades loop= and falls with the render rate while presenting."
     },
@@ -249,11 +249,11 @@
       "run_secs": 18,
       "warmup_s": 6,
       "item": "collection",
-      "comment": "The Movies library listed as its collections (TYPE menu > Collections, `all?type=18`): `libtype` switches the listing through the TYPE menu's own edit, then `libosc` sweeps the collection grid, whose cards mix posters and the neutral glyph-and-name tile. `nativejelly-library` enters the server's preferred MOVIES library and no trigger names a section, so the scene declares the `collection` item for its REQUIREMENT, not its ratingKey (no trigger reads `$rk`): an installation that maps no collection skips it instead of sweeping an empty grid, and the mapped collection must live in that same Movies library. MEASURED on the dev set 2026-09-28 (main c468aaf8, panel off): loop/s median 60; fps median 60, min 58-59, max 61, over a 3-card collections grid.",
+      "comment": "The Movies library listed as its collections (TYPE menu > Collections, `all?type=18`): `libtype` switches the listing through the TYPE menu's own edit, then `libosc` sweeps the collection grid, whose cards mix posters and the neutral glyph-and-name tile. `nativestash-library` enters the server's preferred MOVIES library and no trigger names a section, so the scene declares the `collection` item for its REQUIREMENT, not its ratingKey (no trigger reads `$rk`): an installation that maps no collection skips it instead of sweeping an empty grid, and the mapped collection must live in that same Movies library. MEASURED on the dev set 2026-09-28 (main c468aaf8, panel off): loop/s median 60; fps median 60, min 58-59, max 61, over a 3-card collections grid.",
       "triggers": {
-        "nativejelly-library": true,
-        "nativejelly-libtype": "collections",
-        "nativejelly-libosc": true
+        "nativestash-library": true,
+        "nativestash-libtype": "collections",
+        "nativestash-libosc": true
       },
       "fps_floor": 30,
       "_fps_floor_note": "MEASURED on the dev set 2026-09-28: flat ~60 fps (median 60, min 58-59, max 61) against this floor of 30, the same frozen/alive separator library-scroll keeps for its own flat 60. Kept at 30 rather than raised: the test identity's mapped collection is a tiny 3-card grid, well short of library-scroll's twelve-shelf library, and a bigger collections grid may spend more of the sweep filling tiles the way library-scroll's larger library does — so 30 stays the frozen/alive line here rather than a tight bound on this one grid's size."
@@ -266,8 +266,8 @@
       "run_secs": 22,
       "warmup_s": 6,
       "triggers": {
-        "nativejelly-library": true,
-        "nativejelly-libswitch": true
+        "nativestash-library": true,
+        "nativestash-libswitch": true
       },
       "fps_floor": 8,
       "_fps_floor_note": "Measured healthy median 18 fps on device 2026-07-31 (this scene's oscillator steps focus every 350ms and the spring now settles inside that period, so the gaps are real idle — the drop from ~60 is the settle predicate working, not a regression). A FROZEN animator reads ~0.5/s, the keepalive alone, so 8 separates them by a wide margin without gating on the exact duty cycle. Fill-rate regressions stay on `loop_floor`, which grades loop= and falls with the render rate while presenting."
@@ -281,7 +281,7 @@
       "run_secs": 22,
       "warmup_s": 10,
       "triggers": {
-        "nativejelly-library": true
+        "nativestash-library": true
       },
       "comment": "The Library's half of home-idle, and it did not exist before the one-scroll rewrite: a settled library must STOP presenting. It is the only scene that can catch either of this screen's two new perpetual animators — the page/grid fade coordinator and the A–Z rail's alpha spring — repainting forever, because every other library scene drives motion on purpose and an fps FLOOR is blind to a frame rate that is too high. loop_floor still grades loop=, which counts loop iterations: the loop must stay responsive at >=30Hz while presenting nothing. warmup_s is 10, longer than home-idle's 8, because this page settles last: its posters, its section hubs and the shelf reveal springs those land into all have to finish."
     },
@@ -293,13 +293,13 @@
       "run_secs": 22,
       "warmup_s": 8,
       "triggers": {
-        "nativejelly-search": "th",
-        "nativejelly-searchosc": true
+        "nativestash-search": "th",
+        "nativestash-searchosc": true
       },
       "fps_floor": 20,
-      "comment": "The Search screen while it is being USED: a query in the field and focus travelling the result shelves, which is the shape the screen spends its whole life in. nativejelly-search seeds the field (nothing here can type — the harness has no keyboard, and the TV's own panel is raised by the user, not by a trigger), nativejelly-searchosc then steps focus every 350ms and reverses every 3s, exactly as homeosc does (libosc shares the cadence but reverses at the Library document's own ends, since a clock could not cross that screen's shelf/grid seam). The pairing is required: searchosc alone does not reach route=search, and the sample-count guard would fail the scene as 'never entered this screen' rather than passing it vacuously.",
-      "_fps_floor_note": "MEASURED on the dev set 2026-08-14: median 44 fps (min 14, max 60, n=14) with nativejelly-searchosc stepping focus every 350ms. 20 is under half that median, the same margin fps:library-scroll takes (floor 25 against a 49 median) — a real regression has to halve the frame rate before this fires, and a STOPPED animator reads ~0.5/s from ui::idle's keepalive alone, so it cannot pass by freezing.\n\nIt replaced a 10 chosen as a frozen-vs-running discriminator while the screen was still being built, back when this scene was expected to FAIL by design. Both that note and its landing check are gone: the screen has landed, and the check it named (plex/mod.rs's 'no callers yet' admission) had rotted anyway.",
-      "_caret_note": "THE CARET BLINKS — this note said the opposite, quoting a ui/search/field.rs paragraph ('solid by design', 'a blinking caret would hold the GL loop awake forever') that the module itself has since retracted: BLINK_MS is 530ms and step_blink reports to ui::idle on the phase FLIP alone, so the cost is two presents a second while the panel is up and nothing while it is not. ui/search/mod.rs's the_caret_blinks_and_reports_only_on_the_flip grades both halves on the host.\n\nWhat this scene grades is still not the caret, and no fps scene can: the caret is drawn only while `editing`, i.e. with the television's own keyboard raised. nativejelly-search seeds the field but leaves EDITING false (search::enter calls leave() first), raising the panel takes a real OK press on the field, and run_fps_scene has no key-injection path at all — only the playback cases do, via stream_case's inject=. So a caret scene needs a harness change AND would then measure a screen with a system panel over its bottom third, which is a different measurement; the blink's gate is the host test named above.\n\nWhat the fps_floor here does grade is the motion that exists while searching: the field's focus-ink fade as focus enters and leaves it, and the shelves scrolling under the sweep. A frozen shelf spring or a field that stopped reporting to ui::idle::invalidate lands here.",
+      "comment": "The Search screen while it is being USED: a query in the field and focus travelling the result shelves, which is the shape the screen spends its whole life in. nativestash-search seeds the field (nothing here can type — the harness has no keyboard, and the TV's own panel is raised by the user, not by a trigger), nativestash-searchosc then steps focus every 350ms and reverses every 3s, exactly as homeosc does (libosc shares the cadence but reverses at the Library document's own ends, since a clock could not cross that screen's shelf/grid seam). The pairing is required: searchosc alone does not reach route=search, and the sample-count guard would fail the scene as 'never entered this screen' rather than passing it vacuously.",
+      "_fps_floor_note": "MEASURED on the dev set 2026-08-14: median 44 fps (min 14, max 60, n=14) with nativestash-searchosc stepping focus every 350ms. 20 is under half that median, the same margin fps:library-scroll takes (floor 25 against a 49 median) — a real regression has to halve the frame rate before this fires, and a STOPPED animator reads ~0.5/s from ui::idle's keepalive alone, so it cannot pass by freezing.\n\nIt replaced a 10 chosen as a frozen-vs-running discriminator while the screen was still being built, back when this scene was expected to FAIL by design. Both that note and its landing check are gone: the screen has landed, and the check it named (plex/mod.rs's 'no callers yet' admission) had rotted anyway.",
+      "_caret_note": "THE CARET BLINKS — this note said the opposite, quoting a ui/search/field.rs paragraph ('solid by design', 'a blinking caret would hold the GL loop awake forever') that the module itself has since retracted: BLINK_MS is 530ms and step_blink reports to ui::idle on the phase FLIP alone, so the cost is two presents a second while the panel is up and nothing while it is not. ui/search/mod.rs's the_caret_blinks_and_reports_only_on_the_flip grades both halves on the host.\n\nWhat this scene grades is still not the caret, and no fps scene can: the caret is drawn only while `editing`, i.e. with the television's own keyboard raised. nativestash-search seeds the field but leaves EDITING false (search::enter calls leave() first), raising the panel takes a real OK press on the field, and run_fps_scene has no key-injection path at all — only the playback cases do, via stream_case's inject=. So a caret scene needs a harness change AND would then measure a screen with a system panel over its bottom third, which is a different measurement; the blink's gate is the host test named above.\n\nWhat the fps_floor here does grade is the motion that exists while searching: the field's focus-ink fade as focus enters and leaves it, and the shelves scrolling under the sweep. A frozen shelf spring or a field that stopped reporting to ui::idle::invalidate lands here.",
       "_query_note": "'th' is the one installation-DEPENDENT value in this scene, and it is a literal rather than a symbolic key because run.py resolves items, not queries. Two characters is deliberate — search::MIN_QUERY is 2, so this is also the shortest query the server answers at all (a one-character query returns every hub empty, measured against PMS 1.43.3). It matches any library holding titles that begin with 'The'. If YOUR library returns nothing for it the shelves are empty, the sweep has nothing to travel, and this scene degrades to grading the tab strip's focus springs — change the literal to a term your library matches rather than lowering the floor."
     },
     {
@@ -311,7 +311,7 @@
       "run_secs": 22,
       "warmup_s": 8,
       "triggers": {
-        "nativejelly-search": "th"
+        "nativestash-search": "th"
       },
       "comment": "search-type's inverse, and the pair only means something together: the same screen with the oscillator taken away must STOP presenting. A settled result set — query landed, shelves built, posters in — is a still screen, so ui::idle's present gate has to take it to the keepalive. loop_floor still grades loop=, which counts LOOP iterations and not swaps, so a wedged loop cannot pass by presenting nothing. This is the only guard on the over-reporting direction, and over-reporting gives back the whole ~38-points-of-a-core saving while every floor in the suite still passes.",
       "_fps_ceiling_note": "5, not home-idle's 3, because a search result set lands ASYNCHRONOUSLY across up to five shelves and — with a second source installed — one fan-out per server, so late poster arrivals waking the gate are likelier here than on a Home grid that has settled once. Graded on the 2nd-highest sample, so one such wake is tolerated and a sustained repaint is not. warmup_s is 8 for the same reason home-idle's is: the screen keeps presenting until the last poster has landed and its reveal spring has settled, and here that is behind a query round trip as well. MEASURED 2026-08-14: robust_max 1 fps (median 1, n=14) against the ceiling of 5 — the gate takes a settled result set to the keepalive with four shelves of posters and two sources landing asynchronously, which is the case the 5 was widened for.",
@@ -325,12 +325,12 @@
       "run_secs": 18,
       "warmup_s": 6,
       "triggers": {
-        "nativejelly-playlists": true,
-        "nativejelly-keyosc": "down"
+        "nativestash-playlists": true,
+        "nativestash-keyosc": "down"
       },
       "comment": "The Playlists tab's grid of the current server's playlists, swept down and up by `keyosc=down` (one row every 350 ms, forward for 3 s from the first row, then back), so the frames sampled are the grid scrolling under a moving focus: the grid scrolls one row pitch per row of focus. A leg is eight or nine presses, so every press moves only when the server holds at least ten rows of six, i.e. at least 60 playlists. With fewer the leg reaches the last row early and its remaining presses are no-ops, so the fps median reads the idle seconds between legs rather than the scroll: on the television with 12 playlists (two rows) it read 12-14/s on both the parent and this change, peaking at 32-43/s once per leg. Added with the Playlists grid's stable element keys.",
       "fps_floor": 20,
-      "_fps_floor_note": "PROVISIONAL until measured on a television session signed in through Jellyfin (`jf::store::current()`) against a server with at least 60 playlists: `SignedIn::capture` (`jf/signed_in.rs:25`) refuses the bare `nativejelly-token` + `nativejelly-jf` dev injection (`app/boot.rs:965-971`), so under dev-token boot `PlaylistsScreen` loads 0 playlists and `keyosc=down` toggles only `STRIP <-> TOOLS` (one ~34-frame `K_APPEAR` fade per 3 s leg, median 13-15 fps on the dev set 2026-12-22, identical to a 0-playlist run). On the host with 60 playlists and a `FocusEngine` + `WithStrip` harness driving the same 350 ms `keyosc=down` cadence across all 10 rows, the grid scrolls smoothly at 60 fps (secs 2-17)."
+      "_fps_floor_note": "PROVISIONAL until measured on a television session signed in through Jellyfin (`jf::store::current()`) against a server with at least 60 playlists: `SignedIn::capture` (`jf/signed_in.rs:25`) refuses the bare `nativestash-token` + `nativestash-jf` dev injection (`app/boot.rs:965-971`), so under dev-token boot `PlaylistsScreen` loads 0 playlists and `keyosc=down` toggles only `STRIP <-> TOOLS` (one ~34-frame `K_APPEAR` fade per 3 s leg, median 13-15 fps on the dev set 2026-12-22, identical to a 0-playlist run). On the host with 60 playlists and a `FocusEngine` + `WithStrip` harness driving the same 350 ms `keyosc=down` cadence across all 10 rows, the grid scrolls smoothly at 60 fps (secs 2-17)."
     },
     {
       "name": "playlists-idle",
@@ -341,7 +341,7 @@
       "run_secs": 22,
       "warmup_s": 8,
       "triggers": {
-        "nativejelly-playlists": true
+        "nativestash-playlists": true
       },
       "comment": "playlists-scroll's inverse: the same grid with the oscillator taken away must STOP presenting once its posters have landed (ui::idle's 2 s keepalive is 0.5/s; 3 leaves room for a late poster). `loop_floor` keeps the loop itself alive. MEASURED on the dev set 2026-12-17 (Jellyfin, panel off): loop/s robust_min 61, median 62; fps robust_max 1 (max 1, median 1, n=12) against ceiling 3 (same under the 60-playlist setup; note `SignedIn::capture` requires a `jf::store` sign-in to populate playlists)."
     },
@@ -354,10 +354,10 @@
       "warmup_s": 6,
       "item": "movie_cast_over_24",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailsec": 1,
-        "nativejelly-detailcol": 20,
-        "nativejelly-keyosc": "right"
+        "nativestash-detail": "$rk",
+        "nativestash-detailsec": 1,
+        "nativestash-detailcol": 20,
+        "nativestash-keyosc": "right"
       },
       "comment": "Detail page of a movie whose Cast & Crew row holds at least 30 people, so the walk crosses the 24th cell, the last a card row used to animate with a spring of its own. detailsec=1 seats focus on the cast row, a movie's first section below the hero (Cast & Crew comes before Extras, so the item may have extras or none); detailcol=20 then steps it to the 21st card. keyosc=right starts once that walk is done and walks right for 3 s (eight or nine cells) and back, one cell every 350 ms, so cells on both sides of the 24th are sampled with their focus pop crossfading. `movie_cast_over_24` is resolved through manifest.local.json like every other `item`; an installation that maps none SKIPS the scene.",
       "fps_floor": 20,
@@ -373,9 +373,9 @@
       "warmup_s": 8,
       "item": "movie_cast_over_24",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailsec": 1,
-        "nativejelly-detailcol": 25
+        "nativestash-detail": "$rk",
+        "nativestash-detailsec": 1,
+        "nativestash-detailcol": 25
       },
       "comment": "detail-cast-scroll's inverse: the same page with focus seated on the 26th cast card, inside the stretch detail-cast-scroll walks and past the 24th, and no oscillator. Once the seat's scroll and pop and the poster landings are done the page must STOP presenting (ui::idle's 2 s keepalive is 0.5/s; 3 leaves room for a late poster, as in home-idle and detail-collection-shelf). It tells the two readings of detail-cast-scroll's steady 60/s apart: a card row animating through every 350 ms step passes here, while a page that never settles (a pop that never comes to rest past the 24th card) fails. `loop_floor` keeps the loop itself alive. MEASURED on the dev set 2026-12-22 (Jellyfin, movie whose tagged cast portraits all return HTTP 200, panel off): loop/s robust_min 61 (min 61, median 62, n=12); fps robust_max 1 (max 1, median 1, n=12) against ceiling 3."
     },
@@ -390,7 +390,7 @@
       "_run_secs_note": "36, not the 22 every single-route scene uses, because a ROUTE-CHANGING scene splits its samples. The FPS heartbeat is once/sec and navosc bounces every 1400ms, so each route sees only about HALF the post-warmup samples — 22s gave route=home 4, one under the harness' >=5 minimum, and the scene failed for want of evidence rather than for want of frames. 36s leaves ~30 post-warmup seconds, ~15 per route: margin enough that an uneven bounce phase cannot starve either side. Any future two-route scene needs this same doubling.",
       "comment": "One of the two scenes that change ROUTE. navosc bounces Home<->the first library TAB every 1400ms through the real nav_to path, so the page cross-fade (ui::nav) is perf-gated. It is a tab and no longer 'the first section': the strip is a projection of the section table (browse::tabs), so several libraries can share one pill and the two index spaces are not one addition apart. route=home samples the settled hero, the fade-OUT and the fade-IN on the way back; the Library half is covered by library-scroll/library-switch.",
       "triggers": {
-        "nativejelly-navosc": true
+        "nativestash-navosc": true
       },
       "fps_floor": 8,
       "_fps_floor_note": "Graded on the MEDIAN, not the min: navosc reverses every 1400ms of which only the 70+140ms dip is motion, so a 1s heartbeat window can land wholly inside the settled gap and read 0 with a perfectly healthy fade (measured: min=0, median=15). A FROZEN fade reads ~1/s — the keepalive alone — so 8 separates them by a wide margin. This is the scene that proves ui/xfade.rs reports at all: navosc calls nav_open/nav_back DIRECTLY, with no SDL event and no press spring to accidentally cover the ramp."
@@ -407,7 +407,7 @@
       "item": "movie_in_home_catalog",
       "comment": "The Home<->DETAIL arm of the route transition (phase 2), the half home-library-nav cannot reach: no shared tab bar (so the top band fades WITH the page instead of holding still), a hero backdrop and an ambient ground on the far side, and a real teardown at the fade floor. navosc with a ratingKey bounces nav_open out and nav_back home every 1400ms through the same calls a grid-card OK and the BACK key raise. route=detail samples the arrival ramp, the settled page and the fade-OUT; the Home side is covered by home-hero/home-grid/home-library-nav.",
       "triggers": {
-        "nativejelly-navosc": "$rk"
+        "nativestash-navosc": "$rk"
       },
       "fps_floor": 8,
       "_fps_floor_note": "Graded on the MEDIAN, not the min: navosc reverses every 1400ms of which only the 70+140ms dip is motion, so a 1s heartbeat window can land wholly inside the settled gap and read 0 with a perfectly healthy fade (measured: min=0, median=15). A FROZEN fade reads ~1/s — the keepalive alone — so 8 separates them by a wide margin. This is the scene that proves ui/xfade.rs reports at all: navosc calls nav_open/nav_back DIRECTLY, with no SDL event and no press spring to accidentally cover the ramp."
@@ -425,10 +425,10 @@
       "bench_drift_ms": 2.0,
       "bench_rss_growth_kb": 8192,
       "triggers": {
-        "nativejelly-pushbench": "100,$rk",
-        "nativejelly-framedrop": true
+        "nativestash-pushbench": "100,$rk",
+        "nativestash-framedrop": true
       },
-      "comment": "100 push->settle->pop cycles through the real nav path (app::bridge::nav_push/nav_pop/nav_tab), rotating Detail, Person and the Library tab — see dev::scenarios::bench's module doc for why Person opportunistically refreshes from the live cast row rather than being supplied up front, and falls back to Library (logged once) until the first Detail cycle lands cast data. nativejelly-framedrop is required: bench's own worst_ms/frames accounting reads the SAME Instruments stamps frame_drop_line does, which read 0 unarmed. Each `bench:` line carries, per half (open, close), the first frame's cost, the worst Top->Swap and the missed display refreshes; the harness (tests/run.py grade_bench) fails on missed refreshes summed over the run past bench_missed_max, on the last-10-vs-first-10 worst_ms mean drifting past bench_drift_ms, on RSS growing past bench_rss_growth_kb from cycle 10 onward, or on the run stopping short of the `done` line.",
+      "comment": "100 push->settle->pop cycles through the real nav path (app::bridge::nav_push/nav_pop/nav_tab), rotating Detail, Person and the Library tab — see dev::scenarios::bench's module doc for why Person opportunistically refreshes from the live cast row rather than being supplied up front, and falls back to Library (logged once) until the first Detail cycle lands cast data. nativestash-framedrop is required: bench's own worst_ms/frames accounting reads the SAME Instruments stamps frame_drop_line does, which read 0 unarmed. Each `bench:` line carries, per half (open, close), the first frame's cost, the worst Top->Swap and the missed display refreshes; the harness (tests/run.py grade_bench) fails on missed refreshes summed over the run past bench_missed_max, on the last-10-vs-first-10 worst_ms mean drifting past bench_drift_ms, on RSS growing past bench_rss_growth_kb from cycle 10 onward, or on the run stopping short of the `done` line.",
       "_ceiling_note": "bench_missed_max=0 is the frame budget itself: a frame is a visible drop once its present interval spans 1.5 refreshes (25 ms), and none is tolerated. worst_ms is reported, not graded: Top->Swap includes the vsync wait, so a 19 ms worst frame (p50 of the settled cycles) is not a drop, while the former bench_worst_ms=20.0 failed it. MEASURED 2026-09-28 on the television, panel off: 28 missed refreshes in the first 17 cycles before the held-page text prewarm and idle font warming (cycle 1 alone: 7, an 82 ms cold Detail capture frame); 12 in 8 of 100 cycles after (cycle 1: 4). The rest are single frames whose own CPU work is 1-2 ms and which wait 22-39 ms in their first framebuffer command during a held-image phase — GPU/compositor backlog, attributed in docs/backdrop-blur-profiling.md, unfixed, and left failing on purpose rather than hidden by a tolerance."
     },
     {
@@ -440,8 +440,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-firstrun": true,
-        "nativejelly-onboardosc": true
+        "nativestash-firstrun": true,
+        "nativestash-onboardosc": true
       },
       "comment": "The source picker as the first-run route, using every source the test identity can reach. onboardosc moves the real focus between the bottom action and source list and keeps the present gate continuously awake; both loop and presented frames must remain at or above 50/s. A configured second server may be injected with --shared-server for a heavier local run, but the baseline gate must not disappear when that private fixture is absent."
     },
@@ -455,8 +455,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-consent": "crash",
-        "nativejelly-consentosc": true
+        "nativestash-consent": "crash",
+        "nativestash-consentosc": true
       },
       "comment": "The first independent first-run reporting decision. consentosc walks focus between the answer band and the two readable rows beside it, which keeps the present gate awake across both focus grounds; the trigger changes display state only and records no consent."
     },
@@ -470,8 +470,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-consent": "product",
-        "nativejelly-consentosc": true
+        "nativestash-consent": "product",
+        "nativestash-consentosc": true
       },
       "comment": "The second first-run reporting decision, booted without answering or persisting the first. It has its own strict 50 FPS scene so Product analytics copy and wrapping cannot hide behind the Crash reports measurement."
     },
@@ -485,8 +485,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "root",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "root",
+        "nativestash-settingsosc": true
       },
       "comment": "The Settings root over its frozen, host-keyed ambient wash. settingsosc alternates the first two real rows and keeps the present gate continuously awake, so fps= measures the modal composition's render throughput rather than the brief duty cycle of one focus spring. Both loop= liveness and actual presented fps= must stay at or above 50/s."
     },
@@ -500,8 +500,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "playback",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "playback",
+        "nativestash-settingsosc": true
       },
       "comment": "The Playback page (Default Quality / Direct Play) opened through Settings: a form page whose field rows are Nav items onto the picker pages. settingsosc feeds UP/DOWN to whichever Settings page is on top, so it alternates the page's two real rows and keeps the present gate awake; the heartbeat word is the page's own (`playback`), so a boot target that stayed on the root cannot satisfy it."
     },
@@ -515,8 +515,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "picker-quality",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "picker-quality",
+        "nativestash-settingsosc": true
       },
       "comment": "The Default Quality picker: a stack page pushed over Playback over the Settings root (`SettingsPage::boot_trail`), so BACK from it behaves as in an interactive visit. settingsosc sweeps UP/DOWN through the checked-option list, grading the picker's table and the page beneath as the family's one push spring leaves them; the word is the picker's own (`picker`)."
     },
@@ -530,8 +530,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "privacy",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "privacy",
+        "nativestash-settingsosc": true
       },
       "comment": "The Privacy editor opened through Settings, with the Settings root still beneath it exactly as in the interactive modal stack. The continuous test oscillator grades the full composition at a strict 50 presented frames/s floor."
     },
@@ -545,10 +545,10 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "home",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "home",
+        "nativestash-settingsosc": true
       },
-      "comment": "The shared Home-source picker opened as a Settings editor. Filters on route=home overlay=onboard rather than the old route=onboard: the picker is now a PAGE of the Settings family surface (`SettingsPage::Favourites`), not its own route, so `app.route` never leaves Home. Until 2026-09-07 this scene selected on overlay=settings — the family's ROOT word — because `bridge::overlay_word` prints whatever the topmost page's `Screen::name` answers, and the Home-sources editor answered the SAME `settings` word the root page does; the scene's heartbeat was therefore BYTE-IDENTICAL to settings-root/settings-idle, so a boot-target regression that left this run stuck on the root (a renamed `nativejelly-settings=home` value, or a future bug in the boot-target match in `app/run.rs`) still produced >=5 matching samples and PASSED, at the wrong screen. `OnboardScreen::name` now answers its own `onboard` word while mounted inside the family (word chosen to match the FIRST-RUN mounting of the identical screen, which already prints route=onboard with no overlay — one screen, two positions, one name) and `bridge::overlay_word` maps it, so this scene can no longer be satisfied by any other page of the family. settingsosc moves the real source TableView and grades the clean BACK composition over Settings rather than treating the visually similar first-run route as sufficient coverage; the dirty Done replacement is a pure state contract covered by the onboard unit suite."
+      "comment": "The shared Home-source picker opened as a Settings editor. Filters on route=home overlay=onboard rather than the old route=onboard: the picker is now a PAGE of the Settings family surface (`SettingsPage::Favourites`), not its own route, so `app.route` never leaves Home. Until 2026-09-07 this scene selected on overlay=settings — the family's ROOT word — because `bridge::overlay_word` prints whatever the topmost page's `Screen::name` answers, and the Home-sources editor answered the SAME `settings` word the root page does; the scene's heartbeat was therefore BYTE-IDENTICAL to settings-root/settings-idle, so a boot-target regression that left this run stuck on the root (a renamed `nativestash-settings=home` value, or a future bug in the boot-target match in `app/run.rs`) still produced >=5 matching samples and PASSED, at the wrong screen. `OnboardScreen::name` now answers its own `onboard` word while mounted inside the family (word chosen to match the FIRST-RUN mounting of the identical screen, which already prints route=onboard with no overlay — one screen, two positions, one name) and `bridge::overlay_word` maps it, so this scene can no longer be satisfied by any other page of the family. settingsosc moves the real source TableView and grades the clean BACK composition over Settings rather than treating the visually similar first-run route as sufficient coverage; the dirty Done replacement is a pure state contract covered by the onboard unit suite."
     },
     {
       "name": "settings-legal",
@@ -560,8 +560,8 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-settings": "legal",
-        "nativejelly-settingsosc": true
+        "nativestash-settings": "legal",
+        "nativestash-settingsosc": true
       },
       "comment": "The Legal index route opened through Settings. Focus alternates in the real document list while continuous invalidation exposes the cost of the shared route composition and frozen ambient underlay; actual fps=, not merely loop=, is required to remain at least 50/s."
     },
@@ -575,7 +575,7 @@
       "run_secs": 22,
       "warmup_s": 8,
       "triggers": {
-        "nativejelly-settings": "root"
+        "nativestash-settings": "root"
       },
       "comment": "The inverse guard for settings-root. With no oscillator, the modal's appear and focus springs must settle and ui::idle must reduce swaps to the keepalive (allowing one late Home artwork wake), while the event loop remains responsive at 50/s. Together the active and idle scenes prevent passing the 50 fps gate by either freezing the screen or repainting forever."
     },
@@ -589,8 +589,8 @@
       "warmup_s": 9,
       "item": "movie_hevc_4k_hdr10_truehd",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-info": true
+        "nativestash-play": "$rk",
+        "nativestash-info": true
       }
     },
     {
@@ -603,10 +603,10 @@
       "warmup_s": 9,
       "item": "movie_hevc_4k_hdr10_truehd",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-menu": "0"
+        "nativestash-play": "$rk",
+        "nativestash-menu": "0"
       },
-      "_more_note": "overlay=more (the \"...\" options popover; it IS one of OVERLAY_WORDS, see app/mod.rs) has a headless boot trigger, nativejelly-more=1, and its device frame-time scene is more-quality-osc below (nativejelly-moreosc drives the Quality drill-in push/pop). This scene stays on the track menu."
+      "_more_note": "overlay=more (the \"...\" options popover; it IS one of OVERLAY_WORDS, see app/mod.rs) has a headless boot trigger, nativestash-more=1, and its device frame-time scene is more-quality-osc below (nativestash-moreosc drives the Quality drill-in push/pop). This scene stays on the track menu."
     },
     {
       "name": "track-menu-subs",
@@ -619,8 +619,8 @@
       "item": "movie_h264_ac3_1080p",
       "comment": "track-menu's own item (movie_hevc_4k_hdr10_truehd) has no subs (make_fixtures.py), so its Subtitles tab measures only the Off row. This variant opens tab 1 on movie_h264_ac3_1080p, which carries embedded subrip, so the grouped Subtitles panel (plan `subtitle-menu-capsule`) is actually measured with rows in it.",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-menu": "1"
+        "nativestash-play": "$rk",
+        "nativestash-menu": "1"
       }
     },
     {
@@ -633,13 +633,13 @@
       "warmup_s": 9,
       "item": "movie_h264_ac3_1080p",
       "worst_ceiling_ms": 25,
-      "comment": "The Tracks popover's drill-in animation under load: with the Subtitles menu open (nativejelly-menu=1), nativejelly-submenuosc=900 presses one REAL key every 900 ms through the dispatcher (dev::scenarios::submenuosc_next): RIGHT into Style, RIGHT into the Size picker, LEFT, LEFT back to the root, RIGHT into Other languages and LEFT back when the item has more than one subtitle language, LEFT to the Audio tab and RIGHT back. Every key is a push, pop or tab switch, so the sampled frames are the panel RESIZE spring and the page SLIDE (two table layers under one animated clip, text at partial alpha), not a settled menu; a 900 ms period lets each transition settle (~0.5 s) before the next one starts. No fps_floor: the present gate is open for the whole scene (the hardware video plane is bound), so fps= is neither an animator nor an idle grade; loop= and worstframe= are the signals.",
+      "comment": "The Tracks popover's drill-in animation under load: with the Subtitles menu open (nativestash-menu=1), nativestash-submenuosc=900 presses one REAL key every 900 ms through the dispatcher (dev::scenarios::submenuosc_next): RIGHT into Style, RIGHT into the Size picker, LEFT, LEFT back to the root, RIGHT into Other languages and LEFT back when the item has more than one subtitle language, LEFT to the Audio tab and RIGHT back. Every key is a push, pop or tab switch, so the sampled frames are the panel RESIZE spring and the page SLIDE (two table layers under one animated clip, text at partial alpha), not a settled menu; a 900 ms period lets each transition settle (~0.5 s) before the next one starts. No fps_floor: the present gate is open for the whole scene (the hardware video plane is bound), so fps= is neither an animator nor an idle grade; loop= and worstframe= are the signals.",
       "_ceiling_note": "25 ms: a frame inside the slide may cost more than a settled one (two layers of rows, the clip, text relayout of both) but no more than 1.5 refreshes at 60 Hz. It passes a 16.7 ms frame and the 20 ms frames of the 50 Hz TV state (docs/agent-reference: tv-fps-50hz), and fails any two-refresh frame (33 ms at 60 Hz), which is a visible hitch in a 300 ms slide. The gate reads the 2nd-highest post-warmup worstframe= (>=5 samples), so one cold glyph-cache frame at the first Style open does not fail it. MEASURED 2026-10-01 (screen on, 90 s legs, guest + mock) across commits 60bf990cc -> 929e28e9a, only the final M_osc leg at 929e28e9a: 25.3-29.5 ms on most legs, 42.0 ms on one; the menu-closed control on the same clip graded 25.5-27.2 ms. The frames over budget are mostly back-buffer waits in glClear that show up with no menu at all, plus the open frame's underlay latch. docs/player-submenus.md 'Device frame-time check' has the breakdown. The ceiling stays a budget the TV does not yet meet.",
       "_account_free_note": "Runs without any Plex account: tools/tv-session.sh up --guest --mock --screen player=<rk> --arm menu=1 --arm submenuosc=900 --arm framedrop=25, against tests/mock_pms.py started with --media <mockverify dir> (tests/fixtures/make_fixtures.py --only mockverify; its second movie carries an embedded subrip track and a sidecar) or --extra-media <file.mkv> (printed rk=; give it two subtitle languages to include the Other languages leg). The `item` above is the manifest.local.json mapping used by tests/run.py; the mock needs none. docs/player-submenus.md 'Device frame-time check' has the whole sequence.",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-menu": "1",
-        "nativejelly-submenuosc": "900"
+        "nativestash-play": "$rk",
+        "nativestash-menu": "1",
+        "nativestash-submenuosc": "900"
       }
     },
     {
@@ -652,13 +652,13 @@
       "warmup_s": 9,
       "item": "movie_h264_ac3_1080p",
       "worst_ceiling_ms": 25,
-      "comment": "The More popover's Quality drill-in under load: with More open (nativejelly-more=1), nativejelly-moreosc=900 presses one REAL key every 900 ms through the dispatcher (dev::scenarios::moreosc_next): RIGHT on the Quality row pushes the rung page, LEFT pops it. Every key is a push or pop, so the sampled frames are the panel RESIZE spring and the page SLIDE, not a settled menu; 900 ms lets each transition settle before the next. No fps_floor (the hardware video plane is bound, so fps= is neither an animator nor an idle grade); loop= and worstframe= are the signals.",
+      "comment": "The More popover's Quality drill-in under load: with More open (nativestash-more=1), nativestash-moreosc=900 presses one REAL key every 900 ms through the dispatcher (dev::scenarios::moreosc_next): RIGHT on the Quality row pushes the rung page, LEFT pops it. Every key is a push or pop, so the sampled frames are the panel RESIZE spring and the page SLIDE, not a settled menu; 900 ms lets each transition settle before the next. No fps_floor (the hardware video plane is bound, so fps= is neither an animator nor an idle grade); loop= and worstframe= are the signals.",
       "_ceiling_note": "25 ms, the same budget and the same 2nd-highest post-warmup worstframe= reading as track-menu-submenu-osc. NOT YET MEASURED ON THE DEVICE: the number is the budget, not a baseline.",
       "_account_free_note": "Runs without any Plex account: tools/tv-session.sh up --guest --mock --screen player=<rk> --arm more=1 --arm moreosc=900 --arm framedrop=25, against tests/mock_pms.py started with --media <mockverify dir>. The Quality row is absent ONLY under Force Direct Play (the ladder is never empty and does not depend on the item), so the setting must be off; require_log below fails the scene if the page was never pushed. docs/player-submenus.md 'Device frame-time check' has the sequence.",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-more": "1",
-        "nativejelly-moreosc": "900"
+        "nativestash-play": "$rk",
+        "nativestash-more": "1",
+        "nativestash-moreosc": "900"
       },
       "require_log": ["moreosc: depth=1"]
     },
@@ -671,11 +671,11 @@
       "run_secs": 36,
       "warmup_s": 9,
       "item": "movie_h264_ac3_1080p",
-      "comment": "The Timing capsule (plan `subtitle-menu-capsule` §4): opened by the self-contained nativejelly-subtiming trigger, which selects the item's first embedded English subtitle and then opens the capsule directly, never through nativejelly-menupick (that one fires at 7000ms and would stack a Tracks panel underneath). movie_h264_ac3_1080p is used rather than track-menu's 4K HDR item because it has embedded subrip and plays direct, so committing a subtitle track does not reload the pipeline mid-scene.",
+      "comment": "The Timing capsule (plan `subtitle-menu-capsule` §4): opened by the self-contained nativestash-subtiming trigger, which selects the item's first embedded English subtitle and then opens the capsule directly, never through nativestash-menupick (that one fires at 7000ms and would stack a Tracks panel underneath). movie_h264_ac3_1080p is used rather than track-menu's 4K HDR item because it has embedded subrip and plays direct, so committing a subtitle track does not reload the pipeline mid-scene.",
       "_run_secs_note": "26 was too short on real hardware: on this item playback does not reach its first decoded frame (pos=0) until ~13s into the run, so warmup_s=9 left only ~4s of settled measurement before the scene ended -- a device run once needed 13 real seconds just to reach pos=0, one sample short of loop_floor's post-warmup minimum. 36 gives the same warmup plus a real post-warmup window after this item's own start latency, not just after the trigger fires.",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-subtiming": "1"
+        "nativestash-play": "$rk",
+        "nativestash-subtiming": "1"
       }
     },
     {
@@ -687,11 +687,11 @@
       "run_secs": 26,
       "warmup_s": 9,
       "item": "movie_hevc_4k_hdr10_truehd",
-      "comment": "The Chapters strip: the third glass overlay the player can raise, and the last one with a boot trigger of its own (nativejelly-chapters, app.rs). It sat outside the suite while info-panel and track-menu were gated, which is the gap this closes -- the strip carries a horizontal row of chapter THUMBNAILS over live video, so it is the only player overlay whose cost scales with artwork rather than with rows of text.",
+      "comment": "The Chapters strip: the third glass overlay the player can raise, and the last one with a boot trigger of its own (nativestash-chapters, app.rs). It sat outside the suite while info-panel and track-menu were gated, which is the gap this closes -- the strip carries a horizontal row of chapter THUMBNAILS over live video, so it is the only player overlay whose cost scales with artwork rather than with rows of text.",
       "_floor_note": "45, the player-overlay tier, exactly as info-panel and track-menu: same route, same live decode underneath, same cached-glass popover over it. No fps_floor and no fps_ceiling, and that is the tier's shape rather than an omission -- the present gate answers true while the hardware video plane stays bound (Player::set_video_plane_bound), which is this whole scene, so fps= on a player scene grades neither an animator nor an idle screen. loop= is the signal that exists here.",
       "triggers": {
-        "nativejelly-play": "$rk",
-        "nativejelly-chapters": true
+        "nativestash-play": "$rk",
+        "nativestash-chapters": true
       }
     },
     {
@@ -703,9 +703,9 @@
       "run_secs": 18,
       "warmup_s": 5,
       "triggers": {
-        "nativejelly-acct": true,
-        "nativejelly-acctosc": true,
-        "nativejelly-heroidx": 0
+        "nativestash-acct": true,
+        "nativestash-acctosc": true,
+        "nativestash-heroidx": 0
       },
       "_floor_note": "The Account menu now freezes its host page and takes one cached glass snapshot per open. The old scene deliberately animated Home under a dynamic backdrop and measured 42–43 loop/s; that was the hidden work visible as navigation lag. acctosc moves only the real menu TableView at a human D-pad cadence, so both the event loop and presented animation are held to the same strict 50/s floor as the Settings/onboarding surfaces.",
       "_trigger_note": "acctosc is load-bearing: the frozen host is supposed to remain still, so the former homeosc trigger would correctly produce no motion and grade only the idle keepalive. heroidx pins the stationary host image so an unrelated hero auto-rotation cannot change the sample.",
@@ -721,10 +721,10 @@
       "run_secs": 18,
       "warmup_s": 5,
       "worst_ceiling_ms": 75,
-      "comment": "Settings opened and dismissed every 1.5 s through the real open/on_back (nativejelly-modalosc), so the samples are the appear/disappear RAMP — host snapshot, scrim, ground — rather than a settled modal. No fps_floor: the ramp is ~200 ms of a 1500 ms period, so the median is legitimately low; the frame-TIME gate is the point. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=66.8 ms, max=67.4 — a Settings ramp frame costs ~67 ms today; the ceiling HOLDS that cost (fps floors are held, not raised, during the migration) and phase 11 is what brings it down. BIMODAL (TV session 2, 2026-09-06, phase 1b-ii): the same scene reads EITHER ~65 ms OR ~94 ms, on main's build AND the branch's, in one session (main: 96/94/67; branch: 93/93/65/84/96; a rebuild is byte-identical, so it is not the binary). In the slow mode the Settings-open frame charges ~52 ms to tick_drain (the update phase, where the host snapshot is taken) and ~41 ms to draw; in the fast mode ~10 ms and ~74 ms — the same work, differently placed, plus ~25 ms. Which mode a run lands in is not understood; the ceiling stays at the fast mode so the slow one is VISIBLE, and a single FAIL here is not evidence about a change until it is A/B'd against main in the same session.",
+      "comment": "Settings opened and dismissed every 1.5 s through the real open/on_back (nativestash-modalosc), so the samples are the appear/disappear RAMP — host snapshot, scrim, ground — rather than a settled modal. No fps_floor: the ramp is ~200 ms of a 1500 ms period, so the median is legitimately low; the frame-TIME gate is the point. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=66.8 ms, max=67.4 — a Settings ramp frame costs ~67 ms today; the ceiling HOLDS that cost (fps floors are held, not raised, during the migration) and phase 11 is what brings it down. BIMODAL (TV session 2, 2026-09-06, phase 1b-ii): the same scene reads EITHER ~65 ms OR ~94 ms, on main's build AND the branch's, in one session (main: 96/94/67; branch: 93/93/65/84/96; a rebuild is byte-identical, so it is not the binary). In the slow mode the Settings-open frame charges ~52 ms to tick_drain (the update phase, where the host snapshot is taken) and ~41 ms to draw; in the fast mode ~10 ms and ~74 ms — the same work, differently placed, plus ~25 ms. Which mode a run lands in is not understood; the ceiling stays at the fast mode so the slow one is VISIBLE, and a single FAIL here is not evidence about a change until it is A/B'd against main in the same session.",
       "triggers": {
-        "nativejelly-settings": "root",
-        "nativejelly-modalosc": true
+        "nativestash-settings": "root",
+        "nativestash-modalosc": true
       }
     },
     {
@@ -740,10 +740,10 @@
       "bench_drift_ms": 2.0,
       "bench_rss_growth_kb": 8192,
       "triggers": {
-        "nativejelly-modalbench": "100,$rk",
-        "nativejelly-framedrop": true
+        "nativestash-modalbench": "100,$rk",
+        "nativestash-framedrop": true
       },
-      "comment": "100 present->settle->dismiss cycles through the real modal bridge calls (open_settings/open_account_menu/open_item_menu/open_content_panel, dismiss_surfaces), rotating every Style reachable without a TV-only gesture: Settings (Opaque), the account menu (Sheet), the item menu (Compact, built from a synthetic PmsMovie row through open_item_menu exactly as nav_osc supplies identity directly rather than deriving it from focus) and the About panel (Alert). `nativejelly-modalbench=<n>,<rk>` carries its own ratingKey — deliberately NOT reusing nativejelly-navosc's trigger here, because setting that file also arms navosc's own independent Home<->tab/Detail bounce (`nav_osc = nav_osc_rk.is_some()`), which would race this bench's own nav stack use. The Library menu is NOT in the rotation: it needs a live, already-mounted Library page instance (its SectionAddress/InstanceId) that only push navigation produces, which push-100 already exercises separately — see ModalBench::new's doc for the full reasoning. nativejelly-framedrop is required for the same reason as push-100.",
+      "comment": "100 present->settle->dismiss cycles through the real modal bridge calls (open_settings/open_account_menu/open_item_menu/open_content_panel, dismiss_surfaces), rotating every Style reachable without a TV-only gesture: Settings (Opaque), the account menu (Sheet), the item menu (Compact, built from a synthetic PmsMovie row through open_item_menu exactly as nav_osc supplies identity directly rather than deriving it from focus) and the About panel (Alert). `nativestash-modalbench=<n>,<rk>` carries its own ratingKey — deliberately NOT reusing nativestash-navosc's trigger here, because setting that file also arms navosc's own independent Home<->tab/Detail bounce (`nav_osc = nav_osc_rk.is_some()`), which would race this bench's own nav stack use. The Library menu is NOT in the rotation: it needs a live, already-mounted Library page instance (its SectionAddress/InstanceId) that only push navigation produces, which push-100 already exercises separately — see ModalBench::new's doc for the full reasoning. nativestash-framedrop is required for the same reason as push-100.",
       "_ceiling_note": "bench_missed_max=0 for push-100's reason: a missed refresh is a visible drop. MEASURED 2026-09-28 on the television, panel off: 16 missed refreshes in 9 of 100 cycles (worst_ms p50 19.4, p95 28.5). Cycle 1's Settings open is cold (a 34.5 ms surface frame) and its fade then runs GPU-bound at ~25 ms a frame over live Home. The steady misses are single close frames whose draw waits 25-31 ms outside every named span. docs/backdrop-blur-profiling.md has the attribution. Unfixed, and left failing rather than tolerated."
     },
     {
@@ -760,10 +760,10 @@
       "bench_depth_rss_kb": 16384,
       "bench_root_rss_kb": 98304,
       "triggers": {
-        "nativejelly-deepbench": "100,$rk",
-        "nativejelly-framedrop": true
+        "nativestash-deepbench": "100,$rk",
+        "nativestash-framedrop": true
       },
-      "comment": "100 pages pushed with NO pop in between (rotating Detail/Person through the real nav_push, opportunistically refreshing Person from the live cast row exactly as push-100 does, falling back to re-pushing Detail — never Library — until cast data lands), then 100 pops back to the root one page at a time — 200 `bench:` lines total, each ONE nav op (`dir=push|pop`) rather than push-100's open+close round trip. Library is NOT in the rotation: its only entry point (app::bridge::nav_tab -> NavOp::SelectTab) retires every entry above the root and mints at most one new one over it, so rotating it in would collapse the very depth this scene exists to build rather than deepen it — see dev::scenarios::bench::DeepBench's module doc. Found while building this scene: NavStack (ui/containers/stack.rs) bounds only the MOUNTED body count at CAP=16 (the oldest body below the top is evicted — Screen torn down, Unmount delivered — once more than 15 stay live below a new top), never the logical stack depth itself, which is unbounded; every Entry (id, arg, ReturnState) is retained regardless, so depth=100 pushes 100 real entries but only ever mounts <=16 of them at once, and a Pop past CAP remounts from the retained ReturnState. bench_depth_rss_kb grades exactly that: the deepest point minus the unwound root is the retained per-level state, which must stay small once eviction is doing its job. nativejelly-framedrop is required for the same reason as push-100/modal-100.",
+      "comment": "100 pages pushed with NO pop in between (rotating Detail/Person through the real nav_push, opportunistically refreshing Person from the live cast row exactly as push-100 does, falling back to re-pushing Detail — never Library — until cast data lands), then 100 pops back to the root one page at a time — 200 `bench:` lines total, each ONE nav op (`dir=push|pop`) rather than push-100's open+close round trip. Library is NOT in the rotation: its only entry point (app::bridge::nav_tab -> NavOp::SelectTab) retires every entry above the root and mints at most one new one over it, so rotating it in would collapse the very depth this scene exists to build rather than deepen it — see dev::scenarios::bench::DeepBench's module doc. Found while building this scene: NavStack (ui/containers/stack.rs) bounds only the MOUNTED body count at CAP=16 (the oldest body below the top is evicted — Screen torn down, Unmount delivered — once more than 15 stay live below a new top), never the logical stack depth itself, which is unbounded; every Entry (id, arg, ReturnState) is retained regardless, so depth=100 pushes 100 real entries but only ever mounts <=16 of them at once, and a Pop past CAP remounts from the retained ReturnState. bench_depth_rss_kb grades exactly that: the deepest point minus the unwound root is the retained per-level state, which must stay small once eviction is doing its job. nativestash-framedrop is required for the same reason as push-100/modal-100.",
       "_ceiling_note": "bench_missed_max=0 for push-100's reason. The RSS gates are absolute and end-state because a growth figure measured from step 10 moves with whatever step 10 happened to hold: two runs read 68104 and 81732 kB there against 86856/86296 kB at the root. bench_depth_rss_kb=16384 bounds maxdepth minus the unwound root. bench_root_rss_kb=98304 is the measured ~86.5 MB root plus a margin a little over one 8.3 MB FrameCache, well inside the package's requiredMemory of 160 MB. MEASURED 2026-09-28 on the television, panel off: depth rss 176 kB (87156 at max depth, 86980 at root); 18 missed refreshes in 13 of 200 steps (worst_ms p50 17.6, p95 28.1), the same held-image GPU waits push-100 records. Unfixed, and left failing."
     },
     {
@@ -776,10 +776,10 @@
       "warmup_s": 5,
       "fps_ceiling": 5,
       "worst_ceiling_ms": 33,
-      "comment": "A pushed legal DOCUMENT (the reader over the frozen ground), reached by one OK on the index (nativejelly-legaldoc). It must settle (fps_ceiling) and no settled-screen frame may exceed a vsync pair. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=2.3 ms; the ceiling stands.",
+      "comment": "A pushed legal DOCUMENT (the reader over the frozen ground), reached by one OK on the index (nativestash-legaldoc). It must settle (fps_ceiling) and no settled-screen frame may exceed a vsync pair. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=2.3 ms; the ceiling stands.",
       "triggers": {
-        "nativejelly-settings": "legal",
-        "nativejelly-legaldoc": true
+        "nativestash-settings": "legal",
+        "nativestash-legaldoc": true
       }
     },
     {
@@ -792,10 +792,10 @@
       "warmup_s": 5,
       "fps_ceiling": 5,
       "worst_ceiling_ms": 40,
-      "comment": "A page-owned glass panel (Track information, nativejelly-tracks) over a caching host: the alert-over-a-static-page frame is what cost ~75 ms before the host cache. It must settle and its settled peaks must stay under the ceiling. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=5.3 ms (max=26.8, one poster landing); the ceiling stands.",
+      "comment": "A page-owned glass panel (Track information, nativestash-tracks) over a caching host: the alert-over-a-static-page frame is what cost ~75 ms before the host cache. It must settle and its settled peaks must stay under the ceiling. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=5.3 ms (max=26.8, one poster landing); the ceiling stands.",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-tracks": true
+        "nativestash-detail": "$rk",
+        "nativestash-tracks": true
       }
     },
     {
@@ -809,10 +809,10 @@
       "warmup_s": 5,
       "fps_ceiling": 5,
       "worst_ceiling_ms": 40,
-      "comment": "The About sheet (nativejelly-about), the second page-owned glass alert over the same caching host as page-panel and the first surface converted for restructure phase 10's criterion 5. Same gates as page-panel, and the pair is the point: same page, same host policy, two different sheets, so a frame-time regression in the SHARED path (the host snapshot, the scrim, the panel ground) shows on both while one panel's own layout shows on one. It carries an overlay word where page-panel does not, because this scene is also what proves `overlay=about` reaches the heartbeat now that the word is the surface's own `Screen::name` rather than a byte on the page. NOT YET MEASURED on the television: the ceilings are page-panel's, inherited rather than baselined, and the first device run owes this comment its own numbers.",
+      "comment": "The About sheet (nativestash-about), the second page-owned glass alert over the same caching host as page-panel and the first surface converted for restructure phase 10's criterion 5. Same gates as page-panel, and the pair is the point: same page, same host policy, two different sheets, so a frame-time regression in the SHARED path (the host snapshot, the scrim, the panel ground) shows on both while one panel's own layout shows on one. It carries an overlay word where page-panel does not, because this scene is also what proves `overlay=about` reaches the heartbeat now that the word is the surface's own `Screen::name` rather than a byte on the page. NOT YET MEASURED on the television: the ceilings are page-panel's, inherited rather than baselined, and the first device run owes this comment its own numbers.",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-about": true
+        "nativestash-detail": "$rk",
+        "nativestash-about": true
       }
     },
     {
@@ -826,12 +826,12 @@
       "warmup_s": 5,
       "fps_ceiling": 5,
       "worst_ceiling_ms": 40,
-      "comment": "The biography sheet (nativejelly-bio) over the person page. Same gates as about-panel and page-panel. It was the app's only DYNAMIC_BACKDROP glass, re-sourcing its blur every changed present, until 2026-09-19: like every panel it now stands on the latched underlay field (`widgets::panel_ground`), so a ceiling that fails here and holds for the other two is this sheet's own foreground (the paged prose, the rail, the feather), not a refresh cadence. The prose is the server's own: cast[0] of the item needs a biography on the server longer than the header's three lines, or the sheet is never offered and the overlay word never appears. A short one draws no rail and no feather, so choose a person whose biography fills more than one screenful. NOT YET MEASURED on the television; the ceilings are page-panel's, inherited rather than baselined.",
+      "comment": "The biography sheet (nativestash-bio) over the person page. Same gates as about-panel and page-panel. It was the app's only DYNAMIC_BACKDROP glass, re-sourcing its blur every changed present, until 2026-09-19: like every panel it now stands on the latched underlay field (`widgets::panel_ground`), so a ceiling that fails here and holds for the other two is this sheet's own foreground (the paged prose, the rail, the feather), not a refresh cadence. The prose is the server's own: cast[0] of the item needs a biography on the server longer than the header's three lines, or the sheet is never offered and the overlay word never appears. A short one draws no rail and no feather, so choose a person whose biography fills more than one screenful. NOT YET MEASURED on the television; the ceilings are page-panel's, inherited rather than baselined.",
       "triggers": {
-        "nativejelly-detail": "$rk",
-        "nativejelly-detailsec": 1,
-        "nativejelly-detailok": true,
-        "nativejelly-bio": true
+        "nativestash-detail": "$rk",
+        "nativestash-detailsec": 1,
+        "nativestash-detailok": true,
+        "nativestash-bio": true
       }
     },
     {
@@ -844,10 +844,10 @@
       "warmup_s": 5,
       "fps_ceiling": 5,
       "worst_ceiling_ms": 40,
-      "comment": "The shared yes/no alert (Delete all local data?, nativejelly-alert) over the privacy panel over Settings over Home — three modal layers, the deepest composition a bar page carries. Opening it deletes nothing. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=3.0 ms (max=3.7); the ceiling stands.",
+      "comment": "The shared yes/no alert (Delete all local data?, nativestash-alert) over the privacy panel over Settings over Home — three modal layers, the deepest composition a bar page carries. Opening it deletes nothing. BASELINE 2026-09-06 panel-ON (TV session 1): worst robust_max=3.0 ms (max=3.7); the ceiling stands.",
       "triggers": {
-        "nativejelly-settings": "privacy",
-        "nativejelly-alert": true
+        "nativestash-settings": "privacy",
+        "nativestash-alert": true
       }
     },
     {
@@ -860,10 +860,10 @@
       "warmup_s": 0,
       "stall_ceiling_ms": 160,
       "coldopen_ceiling_ms": 40,
-      "_coldopen_note": "MEASURED, TV session 7 leg 6 (2026-09-10): five unarmed runs of this scene, panel off, `--save-logs`, no `nativejelly-framedrop` armed. Every run's `coldopen screen=detail` line read `ms=0` (mount and first prepared+drawn frame landed in the same tick, the honest same-frame reading `diag/heartbeat.rs`'s doc describes) - 5/5, no outliers, two of the five also carrying `prepared=false` (that frame's Budget refused something, independent of the mount being on-screen already). 40 is not the max plus a margin in the usual sense, since the max was 0: it is a flat margin chosen at roughly 2-3 frame times (60fps ~= 16.7ms/frame) over an observed-instant mount, wide enough to absorb real device jitter a 5-sample run cannot rule out without making the gate meaningless (0 or 1 would fail on noise alone). Was 160 (equal to stall_ceiling_ms, carried over with no measurement behind it - see git history for that note's full account). `stall_ceiling_ms` is left at 160 per the brief: it grades a different thing (largest FRAMEDROP total on route=detail over the whole run) and this session's data does not speak to it - no FRAMEDROP line appeared on any of the five runs at all (unarmed, so only lines already above whatever default the scene's own triggers set were possible, and none fired). Do not tighten either from a simulator run - `sim=1` disqualifies the log.",
+      "_coldopen_note": "MEASURED, TV session 7 leg 6 (2026-09-10): five unarmed runs of this scene, panel off, `--save-logs`, no `nativestash-framedrop` armed. Every run's `coldopen screen=detail` line read `ms=0` (mount and first prepared+drawn frame landed in the same tick, the honest same-frame reading `diag/heartbeat.rs`'s doc describes) - 5/5, no outliers, two of the five also carrying `prepared=false` (that frame's Budget refused something, independent of the mount being on-screen already). 40 is not the max plus a margin in the usual sense, since the max was 0: it is a flat margin chosen at roughly 2-3 frame times (60fps ~= 16.7ms/frame) over an observed-instant mount, wide enough to absorb real device jitter a 5-sample run cannot rule out without making the gate meaningless (0 or 1 would fail on noise alone). Was 160 (equal to stall_ceiling_ms, carried over with no measurement behind it - see git history for that note's full account). `stall_ceiling_ms` is left at 160 per the brief: it grades a different thing (largest FRAMEDROP total on route=detail over the whole run) and this session's data does not speak to it - no FRAMEDROP line appeared on any of the five runs at all (unarmed, so only lines already above whatever default the scene's own triggers set were possible, and none fired). Do not tighten either from a simulator run - `sim=1` disqualifies the log.",
       "comment": "The COLD MOUNT of a detail page. TWO gates now: `stall_ceiling_ms` is the largest FRAMEDROP total on route=detail over the WHOLE run, warmup included, because the frame that matters is the first one; `coldopen_ceiling_ms` grades the `coldopen screen=detail` line the app writes unarmed once per mount (restructure spec §8.4). Both are kept deliberately - the FRAMEDROP gate cannot see a cold open faster than its own arming threshold (see `grade_coldopen`), and the coldopen line cannot see a slow frame that is not a mount. BASELINE 2026-09-06 panel-ON (TV session 1): one FRAMEDROP line, total=143.1 ms, on the first detail frame; that run's `results=` was a BLOCKING PMS fetch this arm no longer makes.",
       "triggers": {
-        "nativejelly-detail": "$rk"
+        "nativestash-detail": "$rk"
       }
     }
   ],
@@ -976,7 +976,7 @@
         "resolve_pin": "v6",
         "offline": true
       },
-      "_note": "`offline_play` with the primary moved onto the server's IPv6 `plex.direct` origin: the harness reads that connection (uri + address) off plex.tv and writes it as a nativejelly-servers entry with the same machineIdentifier and a `pin`, which RE-POINTS slot 0 rather than adding a source. On the dev set's libcurl 7.53.1 the resolve entry is the bare v6 literal (brackets arrived in 7.57.0), so this is the run that proves that syntax on the television; the media stream is TLS over v6. Skips with a reason when plex.tv advertises no local IPv6 connection for the server."
+      "_note": "`offline_play` with the primary moved onto the server's IPv6 `plex.direct` origin: the harness reads that connection (uri + address) off plex.tv and writes it as a nativestash-servers entry with the same machineIdentifier and a `pin`, which RE-POINTS slot 0 rather than adding a source. On the dev set's libcurl 7.53.1 the resolve entry is the bare v6 literal (brackets arrived in 7.57.0), so this is the run that proves that syntax on the television; the media stream is TLS over v6. Skips with a reason when plex.tv advertises no local IPv6 connection for the server."
     },
     {
       "name": "offline_pick_cached",
@@ -1930,7 +1930,7 @@
       "item": "episode_h264_aac",
       "kind": "episode",
       "title": "episode · h264/aac · 1080p · no subtitle — live Normalize Loudness toggle (issue #266) turns a direct play into an enhanced remux",
-      "comment": "Retargeted off movie_h264_ac3_1080p (PR4 device run, 2026-09-29): the Guest identity PMS pre-selects an SRT subtitle on that item (`server-selected subtitle: sid=2698 render_idx=2`), and the enhancement rows are withheld by design whenever a subtitle is shown (M4: text subs are not carried into the enhanced progressive MKV; see route/plan.rs's `subtitle_shown` gate on `enhancements_offered`) — so the rows never appeared and the case direct-played without ever exercising the toggle. episode_h264_aac has no subtitle selected for Guest, so the rows are offered. The Audio tab's row layout (track_menu.rs's audio_form) appends the two Plex Pass DSP rows AFTER the audio tracks: `which` names the row, and run.py writes it as a NAMED nativejelly-menupick target (`0,loudness`/`0,boost`), resolved against the panel's own TrackRow identities (TrackMenuState::row_for_audio_target) rather than a row number derived from this item's track count. audio_enhancements_boot is omitted (defaults to \"off\"), so this case starts direct-playing exactly like dp_h264_aac_episode. op_audio_enhancement grades what the toggle produced, never a literal codec: the `decision output:` audio at/before `enhancement: applied` must equal the post-toggle Load's declared audio (PMS answers this item's AAC source with a=aac, and the payload follows /decision's OUTPUT), the video codec must match the pre-toggle `load: v=`/`ff: v=` (a copy, not a re-encode), the post-toggle stream must be start.mkv, and no `ff: open_input failed` may follow (the direct-play demuxer the reload tears down logs `ff: aborted during open_input`).",
+      "comment": "Retargeted off movie_h264_ac3_1080p (PR4 device run, 2026-09-29): the Guest identity PMS pre-selects an SRT subtitle on that item (`server-selected subtitle: sid=2698 render_idx=2`), and the enhancement rows are withheld by design whenever a subtitle is shown (M4: text subs are not carried into the enhanced progressive MKV; see route/plan.rs's `subtitle_shown` gate on `enhancements_offered`) — so the rows never appeared and the case direct-played without ever exercising the toggle. episode_h264_aac has no subtitle selected for Guest, so the rows are offered. The Audio tab's row layout (track_menu.rs's audio_form) appends the two Plex Pass DSP rows AFTER the audio tracks: `which` names the row, and run.py writes it as a NAMED nativestash-menupick target (`0,loudness`/`0,boost`), resolved against the panel's own TrackRow identities (TrackMenuState::row_for_audio_target) rather than a row number derived from this item's track count. audio_enhancements_boot is omitted (defaults to \"off\"), so this case starts direct-playing exactly like dp_h264_aac_episode. op_audio_enhancement grades what the toggle produced, never a literal codec: the `decision output:` audio at/before `enhancement: applied` must equal the post-toggle Load's declared audio (PMS answers this item's AAC source with a=aac, and the payload follows /decision's OUTPUT), the video codec must match the pre-toggle `load: v=`/`ff: v=` (a copy, not a re-encode), the post-toggle stream must be start.mkv, and no `ff: open_input failed` may follow (the direct-play demuxer the reload tears down logs `ff: aborted during open_input`).",
       "covers": [
         "audio-enhancement-normalize",
         "enhancement-applied",
@@ -1960,7 +1960,7 @@
       "item": "episode_h264_aac",
       "kind": "episode",
       "title": "episode · h264/aac · 1080p · no subtitle — boots with Normalize Loudness forced ON, then releases it back to Original (issue #266)",
-      "comment": "Retargeted off movie_h264_ac3_1080p (PR4 device run, 2026-09-29) for the same reason as audio_enhancement_normalize above: Guest has a server-selected SRT subtitle on that item, and a shown subtitle withholds the enhancement rows by design, so the case never reached the toggle it exists to exercise. episode_h264_aac has no subtitle selected for Guest. Boost Dialog / Normalize Loudness is a PERSISTED preference (plex/session.rs's Session::audio_enhancements), not an in-memory-only override like nativejelly-quality — so a harness that ever turns it on must guarantee every later case starts clean regardless of whether its own pick lands. `audio_enhancements_boot: \"loudness\"` forces the preference ON at boot through dev::scenarios::arm_audio_enhancements (the SAME persisting player::set_audio_enhancements call a real pick makes), which also proves the cold-start path: route/plan.rs's cold-start audio branch turns an otherwise direct-playable candidate into an enhanced remux before the first frame, hence expect.decision here is \"transcode\". Picking the SAME derived row again (`settle: \"released\"` selects the release grader) TOGGLES the preference back to NONE through the ordinary commit path — not a second boot trigger — so it re-persists as OFF for real and this case is its own cleanup: no second op, no dependency on run order. Releases straight back to Direct Play since this item's candidate direct-plays (route/decision.rs's EnhancementStep::ReleaseToDirect), and op_audio_enhancement_release grades where it LANDED: `released to Original direct play`, the next stream line is the /library/parts/ Part, no later start.mkv/start.m3u8 stream line (a failed trial rolls back to the enhanced remux) and no status=503 stream line (PR4's first device run met exactly that refusal; the Part is now admitted before the trial, and a refused one becomes the plain remux, which this case fails). The picked row is still the named `loudness` target (this item carries 2 audio tracks, but the trigger names the row rather than deriving a number from that count) — never hardcoded. **Known gap (device, TV, live PMS 1.43.4, Guest, 2026-09-29):** admitting the Part before the trial did not close this case — with the enhanced start.mkv actually playing first (timelines posted on this same session id), the admission's own Part GET still meets HTTP 503, so the release still lands on the plain codec-copy Original remux, not Direct Play; `enhancement: server refused the Original Part (HTTP 503); restoring Original as a remux` is the honest, expected line, and op_audio_enhancement_release fails the case on it exactly as designed — the grader is not weakened, and this stays XFAIL until the server side of the 503 is understood or worked around. Host probes as Guest against the same server and Part identity could not reproduce it (every Part GET came back 200/206, with the remux encoder live, stopped, or abandoned, same session id, identical header keys) — the difference a host cannot create is the posted timelines, so the leading untested hypothesis is that PMS refuses a raw Part on a session it has already seen post `state=playing` timelines (a `session lacking permission to direct play` style refusal), which is untestable from a host because timelines are real watch-history writes.",
+      "comment": "Retargeted off movie_h264_ac3_1080p (PR4 device run, 2026-09-29) for the same reason as audio_enhancement_normalize above: Guest has a server-selected SRT subtitle on that item, and a shown subtitle withholds the enhancement rows by design, so the case never reached the toggle it exists to exercise. episode_h264_aac has no subtitle selected for Guest. Boost Dialog / Normalize Loudness is a PERSISTED preference (plex/session.rs's Session::audio_enhancements), not an in-memory-only override like nativestash-quality — so a harness that ever turns it on must guarantee every later case starts clean regardless of whether its own pick lands. `audio_enhancements_boot: \"loudness\"` forces the preference ON at boot through dev::scenarios::arm_audio_enhancements (the SAME persisting player::set_audio_enhancements call a real pick makes), which also proves the cold-start path: route/plan.rs's cold-start audio branch turns an otherwise direct-playable candidate into an enhanced remux before the first frame, hence expect.decision here is \"transcode\". Picking the SAME derived row again (`settle: \"released\"` selects the release grader) TOGGLES the preference back to NONE through the ordinary commit path — not a second boot trigger — so it re-persists as OFF for real and this case is its own cleanup: no second op, no dependency on run order. Releases straight back to Direct Play since this item's candidate direct-plays (route/decision.rs's EnhancementStep::ReleaseToDirect), and op_audio_enhancement_release grades where it LANDED: `released to Original direct play`, the next stream line is the /library/parts/ Part, no later start.mkv/start.m3u8 stream line (a failed trial rolls back to the enhanced remux) and no status=503 stream line (PR4's first device run met exactly that refusal; the Part is now admitted before the trial, and a refused one becomes the plain remux, which this case fails). The picked row is still the named `loudness` target (this item carries 2 audio tracks, but the trigger names the row rather than deriving a number from that count) — never hardcoded. **Known gap (device, TV, live PMS 1.43.4, Guest, 2026-09-29):** admitting the Part before the trial did not close this case — with the enhanced start.mkv actually playing first (timelines posted on this same session id), the admission's own Part GET still meets HTTP 503, so the release still lands on the plain codec-copy Original remux, not Direct Play; `enhancement: server refused the Original Part (HTTP 503); restoring Original as a remux` is the honest, expected line, and op_audio_enhancement_release fails the case on it exactly as designed — the grader is not weakened, and this stays XFAIL until the server side of the 503 is understood or worked around. Host probes as Guest against the same server and Part identity could not reproduce it (every Part GET came back 200/206, with the remux encoder live, stopped, or abandoned, same session id, identical header keys) — the difference a host cannot create is the posted timelines, so the leading untested hypothesis is that PMS refuses a raw Part on a session it has already seen post `state=playing` timelines (a `session lacking permission to direct play` style refusal), which is untestable from a host because timelines are real watch-history writes.",
       "covers": [
         "audio-enhancement-cleanup",
         "audio-enhancement-cold-start-remux"
@@ -1991,7 +1991,7 @@
       "item": "movie_h264_ac3_1080p",
       "kind": "movie",
       "title": "movie · h264/ac3 · 1080p · server-selected subtitle — the enhancement burns it in from the first frame instead of withholding the offer (issue #266 M7)",
-      "comment": "Formerly `audio_enhancement_withheld_under_subtitle`, retargeted by M7's 'do it the Plex way' decision: Guest's PMS pre-selects an EMBEDDED subtitle on movie_h264_ac3_1080p (`server-selected subtitle: sid=2698 render_idx=2` — render_idx is non-negative, i.e. an in-container demuxer ordinal per `route/plan.rs`'s `subtitle_effect_of`, not an external sidecar), so this is exactly the shape the old I6 gate used to withhold the enhancement over. `route::plan::enhancement_availability` no longer answers Hidden or Disabled for an embedded subtitle — it answers `Offered(EnhancementRoute::Burn)` — so `audio_enhancements_boot: \"loudness\"` forcing the PERSISTED preference ON at boot (`dev::scenarios::arm_audio_enhancements`, reset back to \"off\" by the same per-case `nativejelly-audioenh` trigger run.py writes for every case, so this case needs no cleanup op of its own) now produces a Burn before the first frame rather than a refusal: one `enhancement: applied boost=0 loudness=1` line, and a stream carrying `subtitleStreamID=2698&subtitles=burn` instead of the ordinary `start.mkv` remux. There is still no menu row to pick — the route decides this at cold start, same as before — so the only operation is `play`, and `op_audio_enhancement_burn` grades the boot log and the resulting stream directly. **This is the one case in this file that actually exercises the M7 burn path against the public synthetic fixture** (`movie_h264_ac3_1080p` already ships 4 embedded SRT tracks in `tests/fixtures/make_fixtures.py`); the newer `audio_enhancement_burns_embedded_subtitle` case below covers the live-pick reconcile instead, but is not runnable yet for want of a subtitle track on its own item. `expect.codec` is `hevc`, not the source's own `h264`: a Burn is a real re-encode (`transcoder.rs`'s cap fields, never `directStreamAudio=1`), and PMS's transcode target list is `hevc,h264` — HEVC first — so the output the demuxer actually opens is HEVC on any server that can encode it. `a_codec` checks one literal string, not a list, so this names the common case rather than accepting either.",
+      "comment": "Formerly `audio_enhancement_withheld_under_subtitle`, retargeted by M7's 'do it the Plex way' decision: Guest's PMS pre-selects an EMBEDDED subtitle on movie_h264_ac3_1080p (`server-selected subtitle: sid=2698 render_idx=2` — render_idx is non-negative, i.e. an in-container demuxer ordinal per `route/plan.rs`'s `subtitle_effect_of`, not an external sidecar), so this is exactly the shape the old I6 gate used to withhold the enhancement over. `route::plan::enhancement_availability` no longer answers Hidden or Disabled for an embedded subtitle — it answers `Offered(EnhancementRoute::Burn)` — so `audio_enhancements_boot: \"loudness\"` forcing the PERSISTED preference ON at boot (`dev::scenarios::arm_audio_enhancements`, reset back to \"off\" by the same per-case `nativestash-audioenh` trigger run.py writes for every case, so this case needs no cleanup op of its own) now produces a Burn before the first frame rather than a refusal: one `enhancement: applied boost=0 loudness=1` line, and a stream carrying `subtitleStreamID=2698&subtitles=burn` instead of the ordinary `start.mkv` remux. There is still no menu row to pick — the route decides this at cold start, same as before — so the only operation is `play`, and `op_audio_enhancement_burn` grades the boot log and the resulting stream directly. **This is the one case in this file that actually exercises the M7 burn path against the public synthetic fixture** (`movie_h264_ac3_1080p` already ships 4 embedded SRT tracks in `tests/fixtures/make_fixtures.py`); the newer `audio_enhancement_burns_embedded_subtitle` case below covers the live-pick reconcile instead, but is not runnable yet for want of a subtitle track on its own item. `expect.codec` is `hevc`, not the source's own `h264`: a Burn is a real re-encode (`transcoder.rs`'s cap fields, never `directStreamAudio=1`), and PMS's transcode target list is `hevc,h264` — HEVC first — so the output the demuxer actually opens is HEVC on any server that can encode it. `a_codec` checks one literal string, not a list, so this names the common case rather than accepting either.",
       "covers": [
         "audio-enhancement-subtitle-gate",
         "audio-enhancement-burn"
@@ -2124,7 +2124,7 @@
     }
   ],
   "_pipeline_comment": "The SYNTHETIC tier, and the DEFAULT one since 2026-08-22: the player with no Plex behind it. Each case names a GENERATED clip (`make fixtures-pipeline`) served off the dev machine by tests/serve_fixtures.py, and the Load payload DECLARATION to play it with. A bare `./tests/run.py` runs them; `--server` selects the library-backed 21 instead. Nothing here is installation-dependent -- no ratingKey, no PMS, no token, no manifest.local.json -- which is what makes this the tier a stranger can run.",
-  "_pipeline_declare_comment": "`declare` is written verbatim into /tmp/nativejelly-playurl (the harness injects `url`) and lands in route::set_stream_declaration, i.e. it IS the Load payload: `vcodec` picks the H265 vs H264 payload, `acodec` is renamed LG-side (eac3 -> \"AC3 PLUS\", aac -> \"AAC\", everything else -> \"AC3\"), `dovi` becomes the contents.DolbyHdrInfo node and `atmos` the contents.immersive one. `expect.load_*` grades what the app SAYS; `expect.codec` / `audio_stream_index` grade what the demuxer FOUND. The two are independent here, which is the whole point -- on the integration tier they both come from the same PMS metadata and can only ever agree.",
+  "_pipeline_declare_comment": "`declare` is written verbatim into /tmp/nativestash-playurl (the harness injects `url`) and lands in route::set_stream_declaration, i.e. it IS the Load payload: `vcodec` picks the H265 vs H264 payload, `acodec` is renamed LG-side (eac3 -> \"AC3 PLUS\", aac -> \"AAC\", everything else -> \"AC3\"), `dovi` becomes the contents.DolbyHdrInfo node and `atmos` the contents.immersive one. `expect.load_*` grades what the app SAYS; `expect.codec` / `audio_stream_index` grade what the demuxer FOUND. The two are independent here, which is the whole point -- on the integration tier they both come from the same PMS metadata and can only ever agree.",
   "_pipeline_skip_comment": "A fixture the pack does not hold SKIPS its cases with the reason printed, exactly as an unresolvable `item` does on the integration tier. So does a fixture generated SHORTER than the case seeks into it (checked with ffprobe), which would otherwise fail as though the player had regressed.",
   "_resolution_matrix_comment": "LG App Self Checklist #50 / #51 is graded as a MATRIX of resolution x codec, and until 2026-08-23 this repo could only answer it as \"pieces are covered\": every fixture was 1080p except one 4K HEVC, so SD and HD had never been played at all and 4K H.264 existed in neither pack. The eight cells, all direct-play, all 24p, one audio codec per column so a row-to-row difference is the RESOLUTION and nothing else:\n\n                    h264 / AC-3 5.1 mkv     hevc / E-AC-3 5.1 mkv\n  SD    720x480     pipe_res_h264_sd        pipe_res_hevc_sd\n  HD   1280x720     pipe_res_h264_hd        pipe_res_hevc_hd\n  FHD  1920x1080    pipe_h264_ac3_1080p     pipe_res_hevc_fhd\n  UHD  3840x2160    pipe_res_h264_uhd       pipe_hevc_eac3_4k_hdr10\n\nTwo cells predate the matrix and keep their names (`covers` carries `resolution-matrix` on them, so grepping that tag finds all eight). Every cell grades `expect.video_size` — an EXACT WxH out of the `ff:` line's AVCodecParameters, not a `min_video_width`, which cannot tell 720x480 from 720x576 and is how a matrix gets answered with \"at least 1900 wide\". The UHD/HEVC cell is HDR10 Main10 where every other cell is SDR 8-bit: HDR is a third axis, that cell is the one already device-verified (2026-08-22), and an SDR twin would differ from it only in `trc=`/`pri=`, which nothing here grades. Uncovered on purpose: the 4096-wide edge the device table claims and any refusal above it, and every non-24p rung (the frame-rate axis is pipe_h264_1080p5994 and pipe_hevc_4k_60fps, both at 1080p/4K only).",
   "pipeline_cases": [
@@ -2695,7 +2695,7 @@
         "reaches_eos": true,
         "replays": 1
       },
-      "_replay_note": "LG App Self Checklist #46, both halves, and the ONE case in either tier that plays the same media twice in one boot. `expect.replays` is the whole mechanism: the harness writes it into `/tmp/nativejelly-replay`, and `app.rs` re-arms its one-shot `auto_tried` latch that many times when a `nativejelly-playurl` playback reaches EOS — so the number the app is told and the number `a_replayed` grades cannot drift apart. A COUNTER rather than a lifted latch, because `auto_tried` also guards the autoplay+playidx arm, which fetches a catalog item; an unconditionally re-armable latch would loop a real playback forever.",
+      "_replay_note": "LG App Self Checklist #46, both halves, and the ONE case in either tier that plays the same media twice in one boot. `expect.replays` is the whole mechanism: the harness writes it into `/tmp/nativestash-replay`, and `app.rs` re-arms its one-shot `auto_tried` latch that many times when a `nativestash-playurl` playback reaches EOS — so the number the app is told and the number `a_replayed` grades cannot drift apart. A COUNTER rather than a lifted latch, because `auto_tried` also guards the autoplay+playidx arm, which fetches a catalog item; an unconditionally re-armable latch would loop a real playback forever.",
       "_wire_note": "`server_opens_min: 2` is not decoration and is the assertion no log line can give. The second playback must fetch the clip AGAIN — `teardown` closed the socket and cleared the URL — so a 'replay' that somehow reused the first session's bytes would still satisfy the two `load:` lines and the position drop, and would be caught here, on the fixture server's own counter. It is a floor, not an equality: a `Range` reopen inside either viewing is permitted.",
       "_climb_note": "`a_replayed` wants the position to FALL and then climb, which is the only signal that separates a restart from a session that carried on. A `min_pos_climb_s` of 8 alone cannot see it: one 20 s viewing satisfies that on its own, which is why the drop is asserted separately rather than by raising the climb floor to 30."
     },
@@ -3237,7 +3237,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. the bottom of the ladder: the 1 MiB audio queue should bind before the video queue capped by engine::AQ_VIDEO_BYTES. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. the bottom of the ladder: the 1 MiB audio queue should bind before the video queue capped by engine::AQ_VIDEO_BYTES. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_720",
@@ -3280,7 +3280,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. the bootstrap rung, still predicted AUDIO-bound. This point carries a FLAT 6000 kbps leg, and that departure is now HISTORICAL: unshaped, the link measures 84-111 Mbit/s and `startup_rung` picks the top rung, and until 2026-08-27 the pin could not transact down from there because PIN_MIN_RESERVE_SEGMENTS charged an UPSHIFT derivation of six segments in both directions -- 12000 ms against a ceiling of ~5421. It charges two going down now (PIN_MIN_RESERVE_SEGMENTS_DOWN), and the P2 census landed this pin unshaped, so the leg is a leftover the next census can drop. The shaper sets the FILL rate and sits far above this rung's media rate, so the queue is still what bounds the reserve SIZE -- which is a claim the measurement itself checks, and did: observed median within +2.7% / +0.6% of the queue-geometry prediction. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. the bootstrap rung, still predicted AUDIO-bound. This point carries a FLAT 6000 kbps leg, and that departure is now HISTORICAL: unshaped, the link measures 84-111 Mbit/s and `startup_rung` picks the top rung, and until 2026-08-27 the pin could not transact down from there because PIN_MIN_RESERVE_SEGMENTS charged an UPSHIFT derivation of six segments in both directions -- 12000 ms against a ceiling of ~5421. It charges two going down now (PIN_MIN_RESERVE_SEGMENTS_DOWN), and the P2 census landed this pin unshaped, so the leg is a leftover the next census can drop. The shaper sets the FILL rate and sits far above this rung's media rate, so the queue is still what bounds the reserve SIZE -- which is a claim the measurement itself checks, and did: observed median within +2.7% / +0.6% of the queue-geometry prediction. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_2000",
@@ -3316,7 +3316,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. the far side of the predicted audio/video crossover (~1.66 Mbit/s of wire). The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. the far side of the predicted audio/video crossover (~1.66 Mbit/s of wire). The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_4000",
@@ -3359,7 +3359,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. mid ladder, comfortably video-bound. This point carries a FLAT 20000 kbps leg, and that is a departure from the rest of the census which is now HISTORICAL: unshaped, the link measures 84-111 Mbit/s and `startup_rung` picks the top rung, and until 2026-08-27 the pin could not transact down from there because PIN_MIN_RESERVE_SEGMENTS charged an UPSHIFT derivation of six segments in both directions -- 12000 ms against a ceiling of ~5421. It charges two going down now (PIN_MIN_RESERVE_SEGMENTS_DOWN, derived from what a downshift actually costs), and the P2 census landed every unshaped pin on its rung, so the shaping here is a leftover the next census can drop. Worse, this flat leg is why P1 measured rung 6000 under a case named 4000: it puts `startup_rung` at 6000 and the descent to 4000 needed the same unreachable reserve. The shaper sets the FILL rate and sits far above this rung's media rate, so the queue is still what bounds the reserve SIZE -- which is a claim the measurement itself checks, and did: observed median within +2.7% / +0.6% of the queue-geometry prediction. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. mid ladder, comfortably video-bound. This point carries a FLAT 20000 kbps leg, and that is a departure from the rest of the census which is now HISTORICAL: unshaped, the link measures 84-111 Mbit/s and `startup_rung` picks the top rung, and until 2026-08-27 the pin could not transact down from there because PIN_MIN_RESERVE_SEGMENTS charged an UPSHIFT derivation of six segments in both directions -- 12000 ms against a ceiling of ~5421. It charges two going down now (PIN_MIN_RESERVE_SEGMENTS_DOWN, derived from what a downshift actually costs), and the P2 census landed every unshaped pin on its rung, so the shaping here is a leftover the next census can drop. Worse, this flat leg is why P1 measured rung 6000 under a case named 4000: it puts `startup_rung` at 6000 and the descent to 4000 needed the same unreachable reserve. The shaper sets the FILL rate and sits far above this rung's media rate, so the queue is still what bounds the reserve SIZE -- which is a claim the measurement itself checks, and did: observed median within +2.7% / +0.6% of the queue-geometry prediction. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_10000",
@@ -3395,7 +3395,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. the rung the one existing device datum was taken at (a reserve flat at 11,918 ms). The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. the rung the one existing device datum was taken at (a reserve flat at 11,918 ms). The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_16000",
@@ -3431,7 +3431,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. predicted 5.85 s: below the 6,000 ms band of starving()'s second arm. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. predicted 5.85 s: below the 6,000 ms band of starving()'s second arm. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_pin_20000",
@@ -3467,7 +3467,7 @@
         "no_playing_error": true,
         "abr_shape": {}
       },
-      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativejelly-abrpin together, so the census needs no manual prerequisite. the decisive point -- is the settled reserve above or below 6,000 ms?. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
+      "_census_note": "Measurement step M4 of docs/adaptive-playback-plan.md, as ONE command: this case writes the play URL, quality=auto and nativestash-abrpin together, so the census needs no manual prerequisite. the decisive point -- is the settled reserve above or below 6,000 ms?. The link is deliberately UNSHAPED (no network_profile) so the AU queue byte cap is the only limiter -- a shaped leg would measure the shaper instead. `start_hls` is what puts this case in HLS, and it is the honest replacement for what used to: `source_kbps: 900000` was declared so that the starvation horizon would fire and drop Auto out of Original, on an unshaped link where the reserve was visibly FILLING. That entry only ever worked because the horizon did not check whether anything was draining, and it stopped working the day that was fixed -- correctly, since a growing reserve is not a starvation. `route::arm_auto_fixture` now installs the post-fallback state directly. The declared rate is kept because it still bounds the actuator raster and keeps Original RECOVERY out of the case, and it no longer forces anything. `abr_shape: {}` reports every I0 metric and asserts none of them: this case exists to produce evidence, and a bound written before the baseline exists would be a number somebody guessed. Run it with --no-early: the census needs the FULL window, and a case that satisfied every assertion would otherwise stop as soon as it had. min_pos_climb_s stays below the 60 s entry fixture's own duration, which the harness checks up front."
     },
     {
       "name": "pipe_abr_band_4000",
@@ -3866,7 +3866,7 @@
           "floor_kbps": 8000
         }
       },
-      "_seek_note": "The one case in either tier that SEEKS while Auto is running, and it changed purpose after its first run -- which is recorded rather than tidied away, because the run is why the case is worth keeping. It was written for R11: a seek clears SHARED.hls_audio_tail_ns, so the first segment after one can present an A/V session whose audio lane has produced no timestamp, and `BufferSnapshot::buffered_ms` answered 0 for that until R11, which the emergency trigger reads as an EMPTY reserve. It cannot serve that purpose HERE and the reason is structural: a transcode seek restarts the encode at a new &offset, `route::transcode_seek` builds that from a PMS ratingKey and client, and a nativejelly-playurl playback has neither -- so the seek is refused before any segment is fetched. The `unreadable reserve: n/N` characterisation line still reports whether the R11 branch was reached; it reads 0/37, and R11 stays host-proven and device-unobserved. What the first run DID find is a real defect, which is now what this case grades. `request_seek` arms SHARED.seeking and, before 2026-08-27, only a successful prime->Play ever disarmed it -- so the refusal latched PlaybackState::Seeking permanently: a spinner over the picture, the playhead frozen at 40 s, and pos= absent from every later heartbeat, while 37 further segments were acquired, four rung commits landed and the loop held 60 fps for 84 more seconds. The stream was fine; only the app's account of it was stuck. `seek_refused` asserts the position advances AFTER the refusal line, which is exactly what a latched spinner prevents, so the assertion is differential against the code that produced it. `floor_kbps` stays because a refused seek must also leave the CONTROLLER alone -- Auto is still high on a flat 40 Mbps link afterwards."
+      "_seek_note": "The one case in either tier that SEEKS while Auto is running, and it changed purpose after its first run -- which is recorded rather than tidied away, because the run is why the case is worth keeping. It was written for R11: a seek clears SHARED.hls_audio_tail_ns, so the first segment after one can present an A/V session whose audio lane has produced no timestamp, and `BufferSnapshot::buffered_ms` answered 0 for that until R11, which the emergency trigger reads as an EMPTY reserve. It cannot serve that purpose HERE and the reason is structural: a transcode seek restarts the encode at a new &offset, `route::transcode_seek` builds that from a PMS ratingKey and client, and a nativestash-playurl playback has neither -- so the seek is refused before any segment is fetched. The `unreadable reserve: n/N` characterisation line still reports whether the R11 branch was reached; it reads 0/37, and R11 stays host-proven and device-unobserved. What the first run DID find is a real defect, which is now what this case grades. `request_seek` arms SHARED.seeking and, before 2026-08-27, only a successful prime->Play ever disarmed it -- so the refusal latched PlaybackState::Seeking permanently: a spinner over the picture, the playhead frozen at 40 s, and pos= absent from every later heartbeat, while 37 further segments were acquired, four rung commits landed and the loop held 60 fps for 84 more seconds. The stream was fine; only the app's account of it was stuck. `seek_refused` asserts the position advances AFTER the refusal line, which is exactly what a latched spinner prevents, so the assertion is differential against the code that produced it. `floor_kbps` stays because a refused seek must also leave the CONTROLLER alone -- Auto is still high on a flat 40 Mbps link afterwards."
     },
     {
       "name": "pipe_h264_aac_resolution_spike",
@@ -4079,7 +4079,7 @@
     }
   ],
   "library_gaps": {
-    "_comment": "Combos the survey found NO real library item can exercise. Not covered by any case above; would need synthetic ffmpeg clips fed via the nativejelly-url trigger (see README).",
+    "_comment": "Combos the survey found NO real library item can exercise. Not covered by any case above; would need synthetic ffmpeg clips fed via the nativestash-url trigger (see README).",
     "video": [
       "vp9",
       "mpeg2",

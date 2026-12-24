@@ -1,4 +1,4 @@
-//! `nativejelly-sim` — the desktop UI simulator.
+//! `nativestash-sim` — the desktop UI simulator.
 //!
 //! The same application core the television runs, linked against a desktop SDL2 and desktop GL
 //! instead of LG's. It draws the real interface, against a real Plex Media Server, on a laptop.
@@ -18,13 +18,13 @@
 //! the parts that do transfer — and they are most of the UI work.
 //!
 //! Usage:
-//!   nativejelly-sim [pms-host] [pms-port]
+//!   nativestash-sim [pms-host] [pms-port]
 //! Environment:
 //!   NJ_PMS_HOST / NJ_PMS_PORT   server to talk to (argv wins)
 //!   NJ_RUNTIME_DIR                     this instance's trigger/FIFO/log root
 //!   NJ_APP_DIR                         where appfont*.ttf and the icons live (repo `pkg/`)
 
-use nativejelly_modules::port::nj_run;
+use nativestash_modules::port::nj_run;
 use std::ffi::CString;
 use std::os::raw::c_int;
 
@@ -56,7 +56,7 @@ fn main() {
                 Some(_) => return Err("unsupported synthetic initial argument"),
             };
             if args.next().is_some() { return Err("unexpected argument"); }
-            let encoded = nativejelly_modules::synthetic_home_initial(seed,port,settings)?;
+            let encoded = nativestash_modules::synthetic_home_initial(seed,port,settings)?;
             let mut file = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600)
                 .open(path).map_err(|_| "cannot create initial input file")?;
             file.write_all(encoded.as_bytes()).map_err(|_| "cannot write initial input file")
@@ -80,8 +80,8 @@ fn main() {
     // silently booting a sign-in screen at somebody expecting Home.
     if host.is_empty() {
         eprintln!(
-            "nativejelly-sim: no catalog host given — starting Jellyfin sign-in.\n\
-             (pass one as `nativejelly-sim <numeric-ip> [port]`, or set NJ_PMS_HOST, to boot\n\
+            "nativestash-sim: no catalog host given — starting Jellyfin sign-in.\n\
+             (pass one as `nativestash-sim <numeric-ip> [port]`, or set NJ_PMS_HOST, to boot\n\
              straight at a known server. It must be a NUMERIC IP: stream.rs speaks HTTP/1.1 over a\n\
              raw socket with no DNS resolver, on the desktop exactly as on the television.)"
         );
@@ -90,33 +90,33 @@ fn main() {
     // The instance root must exist before anything writes into it, and the event log is truncated
     // per launch — `src/main.c` does the same on the television, and `tests/run.py` relies on the
     // log starting empty to date its first line.
-    let root = nativejelly_modules::sim_runtime_dir();
+    let root = nativestash_modules::sim_runtime_dir();
     if let Err(e) = std::fs::create_dir_all(&root) {
         eprintln!(
-            "nativejelly-sim: cannot create runtime dir {}: {e}",
+            "nativestash-sim: cannot create runtime dir {}: {e}",
             root.display()
         );
         nj_base::process::exit_now(1);
     }
-    let events = nativejelly_modules::sim_events_log();
+    let events = nativestash_modules::sim_events_log();
     // The banner is the FIRST line of the log, so a log read from the middle, tailed, or pasted
     // into an issue still declares what produced it. Every heartbeat additionally carries `sim=1`
     // (see `app.rs`'s SIM_TAG) — one marker at the top is easy to scroll past.
     let banner = "sim: THIS IS THE DESKTOP SIMULATOR, not a television. No video pipeline; \
                   frame rates here describe this Mac's GPU and must never be read as an fps gate.\n";
     if let Err(e) = std::fs::write(&events, banner) {
-        eprintln!("nativejelly-sim: cannot truncate {}: {e}", events.display());
+        eprintln!("nativestash-sim: cannot truncate {}: {e}", events.display());
         nj_base::process::exit_now(1);
     }
 
     eprintln!(
-        "nativejelly-sim: pms={host}:{port} runtime={} log={}",
+        "nativestash-sim: pms={host}:{port} runtime={} log={}",
         root.display(),
         events.display()
     );
 
     let c_host = CString::new(host).unwrap_or_else(|_| {
-        eprintln!("nativejelly-sim: host contains a NUL byte");
+        eprintln!("nativestash-sim: host contains a NUL byte");
         nj_base::process::exit_now(2)
     });
 

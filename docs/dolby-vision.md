@@ -67,7 +67,7 @@ Build timing and ARM size must be assessed independently of this deterministic g
 **AV1 Profile 10 port — 2026-10-30:** the route and Load payload now allow Profile 10 on AV1,
 with a confirmed Dolby Vision capability and an AV1 decoder row. The codec remains `AV1`;
 existing AV1 framing preserves metadata OBUs. This follows upstream #838; a later scoped
-Native Jelly check on webOS 6.5.3 displayed a public P10.0 sample in Dolby Vision. Profile/codec pairing is enforced at planning, route installation and Load;
+Native Stash check on webOS 6.5.3 displayed a public P10.0 sample in Dolby Vision. Profile/codec pairing is enforced at planning, route installation and Load;
 HEVC P7 conversion cannot apply to AV1. Jellyfin range-only AV1 metadata implies Profile 10,
 and video-copy conversions preserve the frozen declaration. Re-encoded output clears it.
 Jellyfin offers compatible HDR10/SDR/HLG bases only according to panel capabilities, with the
@@ -114,7 +114,7 @@ has no AV1 decoder; plain AV1 and Profile 10 both require another set with an AV
 
 ## 2. The Load payload: two nodes, both recovered from the set's own binaries
 
-Both live in `option.externalStreamingInfo.contents`, spliced at the `"provider":"nativejelly"`
+Both live in `option.externalStreamingInfo.contents`, spliced at the `"provider":"nativestash"`
 anchor — the last key of `contents`, asserted present exactly once by a test so a `replace` cannot
 double-splice.
 
@@ -258,7 +258,7 @@ distinction cost most of a day on its own; see §5.
 ### The fix
 
 Feed the pipeline a PTS one nanosecond **lower** (`pts_nudge_ns`, default `-1`, overridable with
-`/tmp/nativejelly-ptsnudge=<ns>`; `0` disables). Alternating unseeked legs, same title, same binary,
+`/tmp/nativestash-ptsnudge=<ns>`; `0` disables). Alternating unseeked legs, same title, same binary,
 scene controlled by alternation:
 
 ```
@@ -312,17 +312,17 @@ descends from an instrument that could not see its own subject.
 3. **`GST_DEBUG=dualsequencer:6` does NOT perturb.** The reputation is real but belongs to level
    **9**. Calibrated by measuring the same scene both ways: **123 LUT misses uninstrumented, 122
    traced**. It is the only per-frame cadence instrument this project has, and it was avoided for
-   months. Armed via `/tmp/nativejelly-gstlog`, written to `nativejelly-gst.log` in the runtime dir.
+   months. Armed via `/tmp/nativestash-gstlog`, written to `nativestash-gst.log` in the runtime dir.
 
-Also useful: `/tmp/nativejelly-dvnonode` drops the payload node while keeping direct play (the fine
-bisect — the picture is then deliberately WRONG, for judging cadence not colour); `/tmp/nativejelly-nodv`
+Also useful: `/tmp/nativestash-dvnonode` drops the payload node while keeping direct play (the fine
+bisect — the picture is then deliberately WRONG, for judging cadence not colour); `/tmp/nativestash-nodv`
 withholds the declaration entirely, which re-imposes the old refusal and therefore bisects "declared
-vs transcoded"; `/tmp/nativejelly-nofps` withholds the esInfo fps rational (withholding it is
+vs transcoded"; `/tmp/nativestash-nofps` withholds the esInfo fps rational (withholding it is
 **worse** — 163/160 misses against 82/3 — which is how we learned the pipeline's lattice depends on
 what we send, shortly before learning it does not depend on it in the way we hoped).
 
 Capability experiments use two presence-only, boot-latched triggers:
-`/tmp/nativejelly-dvcaps0` forces Unsupported and `/tmp/nativejelly-dvcaps1` forces Supported. If both
+`/tmp/nativestash-dvcaps0` forces Unsupported and `/tmp/nativestash-dvcaps1` forces Supported. If both
 exist, `dvcaps0` wins and the conflict is logged. Restart the app between cases; changing a file
 cannot alter either the completed capability result or an installed playback decision. These
 overrides change capability only — they do not bypass `nodv`, the enhancement-layer refusal or the
@@ -463,7 +463,7 @@ Note the errorKey/`returnValue:false` on a set with no Dolby picture modes is no
 `dimension` is still populated.
 
 Historical measurements before Profile 7 conversion, on the dev set
-(49SM9000PLA, webOS 4.10.2), one launch per row, `nativejelly-play=<rk>`:
+(49SM9000PLA, webOS 4.10.2), one launch per row, `nativestash-play=<rk>`:
 
 | content | what the app declared | pipeline `hdrType` | `dynamicRange` | `pictureMode` |
 | --- | --- | --- | --- | --- |

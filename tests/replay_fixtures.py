@@ -70,7 +70,7 @@ def verdict(log, returncode, counts):
 
 def run_fixture(binary, assets, fixture, mode, output, timeout):
     runtime = Path(tempfile.mkdtemp(prefix=fixture.name + '-' + mode + '-', dir=output))
-    (runtime / 'nativejelly-recplay').write_text('v1\n' + mode + '\n' + str(fixture))
+    (runtime / 'nativestash-recplay').write_text('v1\n' + mode + '\n' + str(fixture))
     env = dict(os.environ, NJ_RUNTIME_DIR=str(runtime), NJ_APP_DIR=str(assets),
                NJ_WIN='1920x1080')
     command = [str(binary), '127.0.0.1', '9']
@@ -83,7 +83,7 @@ def run_fixture(binary, assets, fixture, mode, output, timeout):
                                      timeout=timeout, check=False)
         except subprocess.TimeoutExpired as error:
             raise ValueError(f'{fixture.name}/{mode}: timeout; evidence {runtime}') from error
-    log = runtime / 'nativejelly-events.log'
+    log = runtime / 'nativestash-events.log'
     try:
         summary = verdict(log.read_text() if log.exists() else '', process.returncode,
                           expected_counts(fixture))
@@ -107,7 +107,7 @@ def main():
         parser.error(str(error))
     if args.timeout <= 0:
         parser.error('--timeout must be positive')
-    output = args.output or Path(tempfile.mkdtemp(prefix='nativejelly-replay-gate-'))
+    output = args.output or Path(tempfile.mkdtemp(prefix='nativestash-replay-gate-'))
     output.mkdir(parents=True, exist_ok=True)
     failures = []
     for fixture in fixtures:

@@ -2147,7 +2147,7 @@ pub(crate) fn claim_is_applying(serial: u64) -> bool {
 /// began cannot publish into the route it is destroying — so leaving it latched afterwards
 /// describes a teardown which never finishes.
 ///
-/// It cost LG App Self Checklist #46: a replayed `nativejelly-playurl` stream asks
+/// It cost LG App Self Checklist #46: a replayed `nativestash-playurl` stream asks
 /// [`begin_route_start`] for an owner directly (no [`begin_playback_request`] resolve in front of
 /// it, because there is no library item behind the fixture), and a latched `Stopping` refused it —
 /// `start_bufferfeed: route reducer refused a start owner`, one Load where the case needs two.
@@ -4834,7 +4834,7 @@ pub(crate) fn sink_max_raster(ps: &PlaybackSession) -> (u16, u16) {
 }
 
 /// The SOURCE raster for a stream the app did not select — the pipeline tier's
-/// `nativejelly-playurl` carries it as `source_raster`, the same field its Auto fixtures already
+/// `nativestash-playurl` carries it as `source_raster`, the same field its Auto fixtures already
 /// used to size the actuator catalog. One fact, one field: [`sink_max_raster`] reads it from the
 /// same place a PMS-chosen item's dimensions land, so the synthetic tier declares exactly what the
 /// production route would for a file of that size.
@@ -4846,7 +4846,7 @@ pub(crate) fn set_stream_source_raster(ps: &mut PlaybackSession, w: u16, h: u16)
 }
 
 /// The whole Load-payload DECLARATION for a stream the app did not SELECT — the pipeline test
-/// tier's `/tmp/nativejelly-playurl` ([`crate::player::playurl::PlayUrl`]), whose entire point is that no PMS
+/// tier's `/tmp/nativestash-playurl` ([`crate::player::playurl::PlayUrl`]), whose entire point is that no PMS
 /// chose anything and so `apply_plan` never runs.
 ///
 /// ONE write for the same reason [`set_server_output_declaration`] is one write and [`apply_plan`]
@@ -7814,7 +7814,7 @@ fn try_retranscode(
     let enhancement = EnhancementOutcome::Off;
     // NEVER log the URL. The negotiated URL ends in `ApiKey=…`, and this line is reached
     // by an ordinary audio-track switch — so the app's own support channel ("send us
-    // /tmp/nativejelly-events.log") was asking users to paste a live PMS credential into a public
+    // /tmp/nativestash-events.log") was asking users to paste a live PMS credential into a public
     // issue thread. The rk, the track ids and the offset are the whole diagnostic value here; the
     // URL added nothing that is not derivable from them.
     crate::player::log(&format!(
@@ -7856,7 +7856,7 @@ fn prepare_retranscode_inputs(
     }
     let logical = sess(ps);
     let namespace = if logical.is_empty() {
-        format!("nativejelly-{rk}")
+        format!("nativestash-{rk}")
     } else {
         logical
     };

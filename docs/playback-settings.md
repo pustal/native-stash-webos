@@ -60,7 +60,7 @@ GStreamer pipeline and binds its own `/etc/gst/gstcool.conf`, which names its de
 decoders stay ranked 0 there, so without more the app still converts DTS on the server. Whether
 dts_restore_plus's decoder also serves this app's buffer-stream feed (and not only LG's own player)
 has not been seen on a set, so the app keeps DTS for it only under the `dtsrestore` developer trigger
-(`/tmp/nativejelly-dtsrestore`, a debug build). A set whose own DTS decoder LG ranks in, such as the
+(`/tmp/nativestash-dtsrestore`, a debug build). A set whose own DTS decoder LG ranks in, such as the
 C3 on webOS 11.2 (`dts_audiodec=290`), is unaffected.
 
 **The PCM core.** The app packs each 48 kHz DTS core frame into an IEC 61937 burst (as FFmpeg's
@@ -91,12 +91,12 @@ this engine (a direct play needs a video track), so the picture count always adv
 **HBR** (8 channels at 192 kHz, 4x the stereo carrier) is what TrueHD and full-rate DTS-HD need. LG
 never opens it for an app. On rooted TVs the `earc_route` kernel module of
 [dts_restore_plus](https://github.com/josippapez/dts_restore_plus) can: while a process holds its
-lease, it makes LG configure the eARC link as 8 channels at 192 kHz. Native Jelly does not ship or
+lease, it makes LG configure the eARC link as 8 channels at 192 kHz. Native Stash does not ship or
 install the module; it only uses a lease node something else has put in its sandbox. DTS Enabler
 2.86.9+ ships the module with these hooks (off until `es_out`/`es_ch`/`es_rate` are set) but no
 app opt-in, so that something is still the same installer
-(`companion/hbr/nativejelly-hbr.sh`), run as root through Homebrew Channel's `exec` either by the
-companion app in `companion/hbr/` (Native Jelly HBR) or, on explicit request, by Native Jelly itself:
+(`companion/hbr/nativestash-hbr.sh`), run as root through Homebrew Channel's `exec` either by the
+companion app in `companion/hbr/` (Native Stash HBR) or, on explicit request, by Native Stash itself:
 with DTS or TrueHD to receiver on, on webOS 6, the Playback page shows *Atmos, TrueHD and DTS:X (root)*, and
 *Download and install* (after a confirmation) downloads the module and loader from this repository
 at a pinned commit, refuses them unless their SHA-256 values match the ones compiled in, and runs

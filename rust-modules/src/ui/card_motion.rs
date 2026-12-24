@@ -10,9 +10,9 @@
 //! the source wakes that sample only when it actually declines work (hits stay cheap).
 //! A card judged `Moving` (faster than [`MOVING_SPEED`]) is NOT deferred by default: the Library's
 //! upstream PR #583 reported fewer placeholder tiles with that gate disabled on its TV mock.
-//! Native Jelly device performance remains to be measured. The classification is still
+//! Native Stash device performance remains to be measured. The classification is still
 //! made, because `card_motion_metrics` and the poster-gate scenes count it; the dev trigger
-//! `nativejelly-cardspeed=<px/s>` brings the old decline back ([`declines_request`]).
+//! `nativestash-cardspeed=<px/s>` brings the old decline back ([`declines_request`]).
 //!
 //! This is render history, never LogicalState. Two reused vectors retain only the
 //! previous/current drawn frame; walking a 1000-item document does not retain 1000
@@ -23,7 +23,7 @@ use std::cell::{Cell, RefCell};
 
 /// The speed (px/s) above which a card is classified `Moving`. A MEASUREMENT, not a gate: by
 /// default a `Moving` card still gets its poster work ([`declines_request`]). The dev trigger
-/// `nativejelly-cardspeed` replaces it ([`moving_limit`]) and turns the classification back into the
+/// `nativestash-cardspeed` replaces it ([`moving_limit`]) and turns the classification back into the
 /// decline the shipping app used to apply.
 const MOVING_SPEED: f32 = 120.0;
 const MAX_SAMPLE_MS: u32 = 250;
@@ -104,7 +104,7 @@ impl History {
     }
 }
 
-/// The speed limit the dev trigger `nativejelly-cardspeed=<px/s>` imposed, if it did: while it is
+/// The speed limit the dev trigger `nativestash-cardspeed=<px/s>` imposed, if it did: while it is
 /// `Some`, a card faster than it is `Moving` AND declines poster work ([`declines_request`]), which
 /// reproduces the gate this app shipped with (`cardspeed=120`) for an A/B on the device. Read ONCE
 /// (at the first card drawn, i.e. before any measured frame) so the hot path is an atomic load,
@@ -112,7 +112,7 @@ impl History {
 /// feature, so a release build is always `None` and this carries no `#[cfg]` pair.
 ///
 /// This crate's own unit tests never read the host's trigger file (a leftover
-/// `/tmp/nativejelly-cardspeed` on a dev machine would change every speed they classify): they see
+/// `/tmp/nativestash-cardspeed` on a dev machine would change every speed they classify): they see
 /// no trigger, and [`parse_limit`] is the pure rule they grade.
 fn enforced_limit() -> Option<f32> {
     static SEEN: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
@@ -125,9 +125,9 @@ fn enforced_limit() -> Option<f32> {
         let limit = parse_limit(&text);
         match limit {
             Some(limit) => nj_base::eventlog::log(&format!(
-                "card_motion: moving cards above {limit} px/s decline poster work (nativejelly-cardspeed)")),
+                "card_motion: moving cards above {limit} px/s decline poster work (nativestash-cardspeed)")),
             None => nj_base::eventlog::log(&format!(
-                "card_motion: nativejelly-cardspeed {:?} ignored (want px/s > 0); moving cards keep their poster work",
+                "card_motion: nativestash-cardspeed {:?} ignored (want px/s > 0); moving cards keep their poster work",
                 text.trim())),
         }
         limit
@@ -242,7 +242,7 @@ mod tests {
         // change what the default is.
         assert_eq!(parse_limit("junk"), None, "an unusable trigger is ignored and the default stands");
         assert_eq!(parse_limit("480"), Some(480.0));
-        assert!(!declines_in(Some(Verdict::Moving), false), "no nativejelly-cardspeed trigger");
+        assert!(!declines_in(Some(Verdict::Moving), false), "no nativestash-cardspeed trigger");
         let _default = default_for_test();
         assert!(!declines_moving());
     }
@@ -364,7 +364,7 @@ mod tests {
         assert!(!declines_request());
         {
             let _scope = Scope::moving_for_test();
-            assert!(declines_request(), "under nativejelly-cardspeed a moving card declines");
+            assert!(declines_request(), "under nativestash-cardspeed a moving card declines");
             let _inner = Scope::enter(Verdict::Settled);
             assert!(!declines_request());
         }

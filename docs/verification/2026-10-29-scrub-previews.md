@@ -112,7 +112,7 @@ are enforced bounds, not a measured whole-process memory ceiling. The prior U3 p
 regressions remain covered by the full host suite; this work changes only optional preview art.
 
 The documentation contradiction audit found the historical BIF gap entries in `parity-gaps.md`;
-a dated Native Jelly update now distinguishes those findings from the implemented Jellyfin path.
+a dated Native Stash update now distinguishes those findings from the implemented Jellyfin path.
 The live seek guide describes when previews appear. U4 stays local in focused commits; it has
 not been merged into main or pushed.
 

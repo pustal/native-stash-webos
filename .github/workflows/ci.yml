@@ -147,10 +147,10 @@ jobs:
         # than a feeling. It is the SAME unit `make check-cargo-unit-default` runs next (same
         # package, profile, features and rustflags; `--timings` is a cargo flag and is not part of
         # the fingerprint, verified 2026-10-02 by building with and without it and getting `Fresh`
-        # for nativejelly-modules both ways), so the `cargo test --lib` below finds everything built
+        # for nativestash-modules both ways), so the `cargo test --lib` below finds everything built
         # and this step is where the compile happens, not an extra one. The upload below carries it.
         shell: bash
-        run: cd rust-modules && cargo "+$RUST_NIGHTLY" test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings
+        run: cd rust-modules && cargo "+$RUST_NIGHTLY" test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings
 
       - name: make check-cargo-unit-default
         # Teed to a file so the size step below can read the `test result:` lines this run already
@@ -315,7 +315,7 @@ jobs:
       - name: Cache the bundled FFmpeg
         # The cache that works is the SCRIPT's own: `ci/build-ffmpeg.sh` keeps its build tree (the
         # extracted source plus every object) under `$NJ_BUILD_CACHE/ffmpeg/<arch>-<version>-<key>`,
-        # default `~/.cache/nativejelly`, and a hit there skips configure and compile and only
+        # default `~/.cache/nativestash`, and a hit there skips configure and compile and only
         # re-installs the prefix. The step used to cache `vendor/ffmpeg-prefix` instead, which hit
         # and did nothing: the restored files are OLDER than the fresh checkout's
         # `ci/build-ffmpeg.sh`/`ci/arm-cc.py`, so make re-ran the script, the script found no tree
@@ -329,7 +329,7 @@ jobs:
         # install, and the NDK pin (read from the NDK action, which owns the literal).
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: ~/.cache/nativejelly/ffmpeg
+          path: ~/.cache/nativestash/ffmpeg
           key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/build-ffmpeg.sh', 'ci/arm-cc.py', 'ci/check-link-evidence.py', 'ci/stage-link-evidence.py', '.github/actions/webos-ndk/action.yml') }}
 
       - name: Build
@@ -339,7 +339,7 @@ jobs:
         # DELIBERATELY the developer id. This artifact is a DEV build — the whole point of a PR
         # package is that you can sideload it with the `/tmp` trigger surface on — and
         # `release-guard` refuses a dev build on the id users install, correctly. So the artifact
-        # below is `com.sostk.nativejelly.debug_*.ipk` and installs BESIDE anyone's real one rather
+        # below is `io.github.pustal.nativestash.debug_*.ipk` and installs BESIDE anyone's real one rather
         # than over it. The release job is the only place `FLAVOR=stable` belongs (release.yml).
         # Named explicitly rather than inherited, so this is a decision on the page instead of a
         # default that moves if the Makefile's does.
@@ -347,11 +347,11 @@ jobs:
 
       - name: Binary size budget
         # The STRIPPED binary `make ipk` just staged (the one inside the .ipk), not the unstripped
-        # pkg/nativejelly that deploys. `ls` of a glob rather than a literal appid so the flavour
+        # pkg/nativestash that deploys. `ls` of a glob rather than a literal appid so the flavour
         # can change without this step quietly measuring nothing: it fails on zero or several matches.
         run: |
           set -euo pipefail
-          staged=$(ls ipkroot/data/usr/palm/applications/*/nativejelly)
+          staged=$(ls ipkroot/data/usr/palm/applications/*/nativestash)
           [ "$(printf '%s\n' "$staged" | wc -l)" -eq 1 ]
           python3 ci/check-build-budgets.py --binary "$staged"
 
@@ -422,7 +422,7 @@ jobs:
         # It grades whether the app STARTS. It says nothing about playback, which above 4.10.0 has
         # never been observed on hardware — see docs/webos5-port.md §4.
         #
-        # pkg/nativejelly-storage ships alongside the main binary as of 0.7.0 (the LS2 storage
+        # pkg/nativestash-storage ships alongside the main binary as of 0.7.0 (the LS2 storage
         # helper) and gets graded the same way — a helper that fails to exec is as invisible to
         # every other check as the main binary would be.
         run: |
@@ -432,9 +432,9 @@ jobs:
             echo '_Does the process start and do all symbols resolve? Says nothing about playback._'
             echo '```'
             ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data \
-              --min-release 4.4.2 pkg/nativejelly
+              --min-release 4.4.2 pkg/nativestash
             ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data \
-              --min-release 4.4.2 pkg/nativejelly-storage
+              --min-release 4.4.2 pkg/nativestash-storage
             # The dlopen'd bundled FFmpeg: nothing above resolves its own DT_NEEDED (#235's
             # libz.so.1). Its sibling libraries ship in pkg/, so --shipped takes them off the list.
             for lib in pkg/lib*-plx.so.*; do
@@ -447,7 +447,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: nativejelly-${{ github.sha }}
+          name: nativestash-${{ github.sha }}
           # NB no `pkg/ipk.sha256` here: `make ipk` writes that file only for the stable flavour,
           # because it is a published RELEASE ASSET NAME quoted verbatim in every release note's
           # verification command. This job packages the developer id, so listing it would be a dead

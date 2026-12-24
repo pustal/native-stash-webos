@@ -133,9 +133,9 @@ Fixed scene, vary only thermal history, and log the **ordered** `pres=` series. 
 
 **Arm** (clear first — `make run` clears only the event log, so a stale trigger silently changes the screen):
 
-> **The `/tmp/nativejelly-…` paths in this section predate the two-install split: they are the STABLE
+> **The `/tmp/nativestash-…` paths in this section predate the two-install split: they are the STABLE
 > install's runtime root.** A flavoured install puts the same names under `$(make -s print-rundir
-> FLAVOR=<f>)` — `/tmp/com.beb.nativejelly.debug` at the tracked `FLAVOR ?= debug` default — so
+> FLAVOR=<f>)` — `/tmp/com.beb.nativestash.debug` at the tracked `FLAVOR ?= debug` default — so
 > pasted as bare `/tmp/…` this arms one install while `make run` launches the other, and the ordered
 > `pres=` series comes off an unarmed screen. The block below is therefore scoped with
 > `R=$(make -s print-rundir)`, which is also what keeps its `rm -f` from reaching across and wiping
@@ -143,20 +143,20 @@ Fixed scene, vary only thermal history, and log the **ordered** `pres=` series. 
 
 ```
 R=$(make -s print-rundir)                  # this install's runtime root, never bare /tmp
-rm -f $R/nativejelly-*                       # keeps the 3 append-only *.log files
-printf '2012' > $R/nativejelly-detail        # detail-transition's rk, manifest.json:62
-touch  $R/nativejelly-detailosc              # permanent scroll, app.rs:484 / :3362
-printf '0.01' > $R/nativejelly-framedrop     # log EVERY frame — 0 is filtered out at app.rs:526
-touch  $R/nativejelly-noidle                 # pin present==loop so pres= is unambiguous
+rm -f $R/nativestash-*                       # keeps the 3 append-only *.log files
+printf '2012' > $R/nativestash-detail        # detail-transition's rk, manifest.json:62
+touch  $R/nativestash-detailosc              # permanent scroll, app.rs:484 / :3362
+printf '0.01' > $R/nativestash-framedrop     # log EVERY frame — 0 is filtered out at app.rs:526
+touch  $R/nativestash-noidle                 # pin present==loop so pres= is unambiguous
 ```
 
-`nativejelly-noidle` is in the DIAG list (`app.rs:386`) so it does **not** suppress the boot picker — `nativejelly-detail` is what does that. Arming noidle alone lands you on the profiles picker.
+`nativestash-noidle` is in the DIAG list (`app.rs:386`) so it does **not** suppress the boot picker — `nativestash-detail` is what does that. Arming noidle alone lands you on the profiles picker.
 
 **Run** four legs, teeing to a host file (`run-stream` tails forever; `make run` truncates the log each launch at `src/main.c:103`, so the host tee is the *only* place the time axis can survive):
 
 | leg | condition | duration |
 |---|---|---|
-| **0 — control** | same, but `/tmp/nativejelly-login` instead of `nativejelly-detail` (near-empty screen, ~zero fill) | 3 min |
+| **0 — control** | same, but `/tmp/nativestash-login` instead of `nativestash-detail` (near-empty screen, ~zero fill) | 3 min |
 | **A — cold** | TV in standby ≥30 min, WoL, launch | 40 min |
 | **B — hot restart** | relaunch within ~30 s of A ending | 3 min |
 | **C — recovered** | `make kill`, app closed 15 min, relaunch | 3 min |

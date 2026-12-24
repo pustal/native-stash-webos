@@ -1,11 +1,11 @@
 # Opening an item or a user from a launcher (deep link)
 
-A launcher can open Native Jelly on one item's detail page, as one of the users already kept on
+A launcher can open Native Stash on one item's detail page, as one of the users already kept on
 the television, by passing launch parameters:
 
 ```sh
 luna-send -n 1 luna://com.webos.applicationManager/launch \
-  '{"id":"com.sostk.nativejelly","params":{"userId":"<user id>","itemId":"<item id>","serverId":"<server id>"}}'
+  '{"id":"io.github.pustal.nativestash","params":{"userId":"<user id>","itemId":"<item id>","serverId":"<server id>"}}'
 ```
 
 | key | meaning |

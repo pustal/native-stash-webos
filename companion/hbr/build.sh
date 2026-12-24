@@ -1,5 +1,5 @@
 #!/bin/sh
-# build.sh: package the Native Jelly HBR companion app as dist/com.sostk.nativejelly.hbr_<version>_all.ipk.
+# build.sh: package the Native Stash HBR companion app as dist/io.github.pustal.nativestash.hbr_<version>_all.ipk.
 # Needs ares-package (the webOS CLI). The module is the prebuilt earc_route/out/earc_route-4.4.ko,
 # accepted only with the SHA-256 recorded beside it; earc_route/README.md says how to rebuild it.
 set -eu
@@ -14,7 +14,7 @@ got=$(sha256sum "$ko" | cut -d' ' -f1)
 
 rm -rf "$stage" && mkdir -p "$stage/hbr" "$stage/licenses"
 cp "$here"/app/* "$stage/"
-cp "$ko" "$here/earc_route/earc-route-load.sh" "$here/nativejelly-hbr.sh" "$stage/hbr/"
+cp "$ko" "$here/earc_route/earc-route-load.sh" "$here/nativestash-hbr.sh" "$stage/hbr/"
 # The module's complete corresponding source travels with it (GPL-2.0-only).
 mkdir -p "$stage/source"
 (cd "$here" && tar -cf - --exclude='out/*.ko' earc_route) | tar -xf - -C "$stage/source"

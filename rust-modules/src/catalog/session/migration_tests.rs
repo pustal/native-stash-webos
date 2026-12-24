@@ -492,7 +492,7 @@ fn versioned_wrapper_is_decoded_before_bare_session_and_clear_is_a_tombstone() {
         ),
         ("wrapper-cleared", serde_json::json!("Cleared")),
     ] {
-        let wrapper = serde_json::json!({"format":"nativejelly-record","version":1,"domain":"session","key":"session","revision":7,"state":state});
+        let wrapper = serde_json::json!({"format":"nativestash-record","version":1,"domain":"session","key":"session","revision":7,"state":state});
         let source = LegacyFile::new(name, &wrapper);
         let mut store = MigrationFixture::default();
         let boot = persistence::bootstrap_with(
@@ -551,7 +551,7 @@ fn recorded_identity_refusal_and_unavailability_preserve_secure_input_without_re
     .into_iter()
     .enumerate()
     {
-        let mut secure = serde_json::json!({"format":"plxnative-secure-session","version":1,"sealed":{"backend":"keymanager3","key":"nativejelly.session.v1","iv":"synthetic","data":"synthetic"}});
+        let mut secure = serde_json::json!({"format":"plxnative-secure-session","version":1,"sealed":{"backend":"keymanager3","key":"nativestash.session.v1","iv":"synthetic","data":"synthetic"}});
         if let Some(identity) = identity {
             secure["sealed"]["identity"] = identity.into();
         }
@@ -701,7 +701,7 @@ fn production_client_coordinator_and_helper_backend_reconcile_committed_lost_rep
     let mut backend = nj_platform::storage::backend::Backend::new(
         Db8::default(),
         state::Flavor::Stable,
-        "com.sostk.nativejelly.storage".into(),
+        "io.github.pustal.nativestash.storage".into(),
     );
     let session = fixture();
     let mut lose_reply = true;
@@ -820,7 +820,7 @@ fn a_new_install_id_is_kept_after_a_clear_on_every_firmware() {
         let mut backend = nj_platform::storage::backend::Backend::new(
             Db8WithKeymanager { db: Db8::default(), keymanager, plaintext: Default::default(),
                 active_key: String::new(), decrypt: false },
-            state::Flavor::Stable, "com.sostk.nativejelly.storage".into());
+            state::Flavor::Stable, "io.github.pustal.nativestash.storage".into());
         let mut transport = |request: Request| Ok(backend.dispatch(request));
         assert!(matches!(
             persistence::commit_session_with(&fixture(), false, SaveAuthority::FreshReauthentication, major, &mut transport),
@@ -853,7 +853,7 @@ fn a_sign_in_that_lands_before_the_first_write_after_a_clear_is_not_replaced() {
     let mut backend = nj_platform::storage::backend::Backend::new(
         Db8WithKeymanager { db: Db8::default(), keymanager: Keymanager::Working, plaintext: Default::default(),
             active_key: String::new(), decrypt: false },
-        state::Flavor::Stable, "com.sostk.nativejelly.storage".into());
+        state::Flavor::Stable, "io.github.pustal.nativestash.storage".into());
     let signed_in = fixture();
     let fresh = |backend: &mut nj_platform::storage::backend::Backend<Db8WithKeymanager>| {
         let mut transport = |request: Request| Ok(backend.dispatch(request));
@@ -884,7 +884,7 @@ fn a_sign_in_that_lands_before_the_first_write_after_a_clear_is_not_replaced() {
 #[test]
 fn helper_signout_retains_the_language_and_only_the_delete_all_reset_removes_it() {
     let mut backend = nj_platform::storage::backend::Backend::new(
-        Db8::default(), state::Flavor::Stable, "com.sostk.nativejelly.storage".into());
+        Db8::default(), state::Flavor::Stable, "io.github.pustal.nativestash.storage".into());
     let mut transport = |request: Request| Ok(backend.dispatch(request));
     let session = Session { language: nj_platform::i18n::Preference::Be, ..fixture() };
     assert!(matches!(
@@ -941,7 +941,7 @@ fn stored_preferences(transport: &mut dyn client::Transport) -> Value {
 #[test]
 fn helper_signout_forgets_the_learned_server_keys_and_the_next_account_inherits_none() {
     let mut backend = nj_platform::storage::backend::Backend::new(
-        Db8::default(), state::Flavor::Stable, "com.sostk.nativejelly.storage".into());
+        Db8::default(), state::Flavor::Stable, "io.github.pustal.nativestash.storage".into());
     let mut transport = |request: Request| Ok(backend.dispatch(request));
     let session = Session { language: nj_platform::i18n::Preference::Be, ..fixture() };
     commit_fresh(&session, &mut transport);
@@ -1067,7 +1067,7 @@ fn check_v1_extension_bootstrap_roundtrip(keys: &[String]) {
     let mut backend = nj_platform::storage::backend::Backend::new(
         Db8::default(),
         state::Flavor::Stable,
-        "com.sostk.nativejelly.storage".into(),
+        "io.github.pustal.nativestash.storage".into(),
     );
     let mut transport = |request| Ok(backend.dispatch(request));
     assert!(matches!(
@@ -1167,7 +1167,7 @@ fn helper_migration_keeps_opened_session_typed_through_exact_readback() {
     let mut backend = nj_platform::storage::backend::Backend::new(
         Db8::default(),
         state::Flavor::Stable,
-        "com.sostk.nativejelly.storage".into(),
+        "io.github.pustal.nativestash.storage".into(),
     );
     let mut transport = |request| Ok(backend.dispatch(request));
     let result = persistence::bootstrap_with(
@@ -1248,7 +1248,7 @@ mod published_06 {
         nj_platform::storage::backend::Backend::new(
             Db8 { record, ..Default::default() },
             state::Flavor::Stable,
-            "com.sostk.nativejelly.storage".into(),
+            "io.github.pustal.nativestash.storage".into(),
         )
     }
 
@@ -1356,7 +1356,7 @@ fn fallback_written_file_migrates_into_recovered_missing_db8() {
     let mut backend = nj_platform::storage::backend::Backend::new(
         Db8::default(),
         state::Flavor::Stable,
-        "com.sostk.nativejelly.storage".into(),
+        "io.github.pustal.nativestash.storage".into(),
     );
     let mut transport = |request| Ok(backend.dispatch(request));
     let result = persistence::bootstrap_with(

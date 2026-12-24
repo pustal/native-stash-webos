@@ -19,7 +19,7 @@ hand-written copies of a case drifting apart.
 
 **What it CANNOT tell you**, and the reasons are structural rather than temporary:
 
-* **Nothing decodes.** `nativejelly-clocksink` accepts access units, discards them, and advances a
+* **Nothing decodes.** `nativestash-clocksink` accepts access units, discards them, and advances a
   presentation clock at real time clamped to the last fed PTS. That is a faithful plant for the
   reserve the controller reads and it is not a decoder. Anything about LG's decoder — resource
   allocation, the Load payload's Dolby declaration, raster excursions, frame pacing — is
@@ -51,7 +51,7 @@ from serve_fixtures import serve, default_root  # noqa: E402
 # app. Reconstructing an old policy by hand would grade a strawman; a checkout cannot.
 SIM_BIN = os.environ.get(
     "NJ_SIM_BIN",
-    os.path.join(REPO, "rust-modules", "target-sim", "debug", "nativejelly-sim"))
+    os.path.join(REPO, "rust-modules", "target-sim", "debug", "nativestash-sim"))
 
 
 def cases():
@@ -94,7 +94,7 @@ def main():
     # One instance root PER CASE, so several of these run side by side — which is the capability
     # the television does not have and the reason this file is worth its length.
     tag = os.environ.get("NJ_SIM_TAG", "head")
-    root = os.path.join("/tmp", "nativejelly-sim-abr", tag, name)
+    root = os.path.join("/tmp", "nativestash-sim-abr", tag, name)
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(root, exist_ok=True)
     write = lambda n, v: open(os.path.join(root, n), "w").write(v)  # noqa: E731
@@ -109,7 +109,7 @@ def main():
         write(fname, content or "")
     # The one trigger that is genuinely THIS tier's rather than the harness's: nothing decodes on a
     # Mac, so the clock sink stands in for LG's decoder. `tests/run.py` has no reason to know it.
-    write("nativejelly-clocksink", "")
+    write("nativestash-clocksink", "")
 
     print(f"{name}: {secs}s, fixtures on {base}, root {root}")
     if case.get("segment_profile"):
@@ -129,7 +129,7 @@ def main():
     finally:
         srv.shutdown()
 
-    log = os.path.join(root, "nativejelly-events.log")
+    log = os.path.join(root, "nativestash-events.log")
     if not os.path.exists(log):
         print("no event log — the simulator did not boot", file=sys.stderr)
         return 1

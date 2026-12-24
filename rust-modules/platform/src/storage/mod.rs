@@ -21,8 +21,8 @@ pub mod state;
 #[path = "../storage_service/wire.rs"]
 pub mod wire;
 
-const FORMAT: &str = "nativejelly-record";
-/// The same record under the name it was written with before the Native Jelly rebrand (a07eaeb).
+const FORMAT: &str = "nativestash-record";
+/// The same record under the name it was written with before the Native Stash rebrand (a07eaeb).
 /// The app id changed two days EARLIER (c06fcaf), so builds of this app id wrote this marker; a
 /// record is read under either name and always rewritten under [`FORMAT`].
 const LEGACY_FORMAT: &str = "plxnative-record";
@@ -940,7 +940,7 @@ mod tests {
     #[test]
     fn ordinary_missing_file_is_reported_absent_by_the_production_helper() {
         let path =
-            std::env::temp_dir().join(format!("nativejelly-cleanup-missing-{}", std::process::id()));
+            std::env::temp_dir().join(format!("nativestash-cleanup-missing-{}", std::process::id()));
         let _ = std::fs::remove_file(&path);
         assert_eq!(
             remove_file_or_prove_absent(&path).unwrap(),
@@ -961,7 +961,7 @@ mod tests {
         fn new() -> Self {
             let serial = (!nj_base::testlock::held()).then(nj_base::testlock::serial);
             let p = std::env::temp_dir().join(format!(
-                "nativejelly-storage-{}-{}",
+                "nativestash-storage-{}-{}",
                 std::process::id(),
                 rand_suffix()
             ));
@@ -1043,7 +1043,7 @@ mod tests {
         let s = JsonStore::new(d.0.clone()).unwrap();
         nj_base::paths::write_private_test_file(&d.0.join("session.json"), br#"{"format":"other"}"#);
         assert_eq!(s.load(RecordKey::Session), Err(StoreError::UnknownFormat));
-        nj_base::paths::write_private_test_file(&d.0.join("session.json"), br#"{"format":"nativejelly-record","version":1,"domain":"consent","key":"session","revision":1,"state":"Cleared"}"#);
+        nj_base::paths::write_private_test_file(&d.0.join("session.json"), br#"{"format":"nativestash-record","version":1,"domain":"consent","key":"session","revision":1,"state":"Cleared"}"#);
         assert_eq!(
             s.load(RecordKey::Session),
             Err(StoreError::DomainKeyMismatch)
@@ -1245,14 +1245,14 @@ mod tests {
         let record = parse_record(legacy, RecordKey::Session).expect("a pre-rebrand record opens");
         assert_eq!(record.revision, 3);
         let rewritten = String::from_utf8(encode_record(RecordKey::Session, &record).unwrap()).unwrap();
-        assert!(rewritten.contains(r#""format":"nativejelly-record""#), "{rewritten}");
+        assert!(rewritten.contains(r#""format":"nativestash-record""#), "{rewritten}");
         let foreign = br#"{"format":"someone-elses-record","version":1,"domain":"session","key":"session","revision":3,"state":"Cleared"}"#;
         assert_eq!(parse_record(foreign, RecordKey::Session), Err(StoreError::UnknownFormat));
     }
 
     #[test]
     fn a_future_record_version_is_not_a_missing_record() {
-        let bytes = br#"{"format":"nativejelly-record","version":2,"domain":"session","key":"session","revision":1,"state":"Cleared"}"#;
+        let bytes = br#"{"format":"nativestash-record","version":2,"domain":"session","key":"session","revision":1,"state":"Cleared"}"#;
         assert_eq!(
             parse_record(bytes, RecordKey::Session),
             Err(StoreError::UnsupportedVersion)
@@ -1261,7 +1261,7 @@ mod tests {
             parse_record(&[0xff], RecordKey::Session),
             Err(StoreError::InvalidUtf8)
         );
-        let future_with_new_field = br#"{"format":"nativejelly-record","version":2,"domain":"session","key":"session","revision":1,"state":"Cleared","new_field":true}"#;
+        let future_with_new_field = br#"{"format":"nativestash-record","version":2,"domain":"session","key":"session","revision":1,"state":"Cleared","new_field":true}"#;
         assert_eq!(
             parse_record(future_with_new_field, RecordKey::Session),
             Err(StoreError::UnsupportedVersion)

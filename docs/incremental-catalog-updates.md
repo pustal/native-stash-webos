@@ -3,7 +3,7 @@
 Adapted from plx-native [#858](https://github.com/GLinnik21/plx-native/pull/858)
 (`6635243fcaffe1b985c24a895759f19c9309fc67`) and
 [#860](https://github.com/GLinnik21/plx-native/pull/860)
-(`8629ca7b86d500b2689af3791b4b2cf615fd941f`). Native Jelly keeps its existing
+(`8629ca7b86d500b2689af3791b4b2cf615fd941f`). Native Stash keeps its existing
 Home catalog, twelve-shelf Library document and Jellyfin data adapters. Upstream's held-row ring,
 Recommended page redesign and hold-band hysteresis do not apply to those stores.
 

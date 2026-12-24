@@ -916,7 +916,7 @@ impl KeyHold {
         self.end("clear");
     }
 
-    /// End the hold. A dev build armed for focus logging (`nativejelly-focus`) logs how it ended,
+    /// End the hold. A dev build armed for focus logging (`nativestash-focus`) logs how it ended,
     /// once per hold.
     fn end(&mut self, _reason: &str) {
         #[cfg(feature = "devtriggers")]
@@ -1259,7 +1259,7 @@ pub(crate) fn enter_profiles_from_onboard(pages: &mut crate::ui::dispatch::Dispa
 /// routing call sites go on simply asking.
 pub(crate) fn maybe_ask_consent(pages: &mut crate::ui::dispatch::Dispatcher<super::bridge::AppHost>) {
     let c = crate::telemetry::consent::current().unwrap_or_default();
-    // dev: /tmp/nativejelly-consent[=<crash|product>] forces either first-run purpose even on an
+    // dev: /tmp/nativestash-consent[=<crash|product>] forces either first-run purpose even on an
     // automated boot. This screen is suppressed BY the presence of any trigger, so without an
     // override it cannot be reached headlessly at all. Selecting Product changes display state
     // only; no answer is stored by a harness boot — the stage byte is where the surface STARTS,
@@ -1429,7 +1429,7 @@ mod delete_all_tests {
         fn persistent(&self) -> Vec<std::path::PathBuf> {
             ["lastplace.json", "telemetry.json", "telemetry-spool.bin", "telemetry-crashmark.json"]
                 .iter()
-                .map(|name| self.0.join("persistent").join(format!(".com.sostk.nativejelly.debug-{name}")))
+                .map(|name| self.0.join("persistent").join(format!(".io.github.pustal.nativestash.debug-{name}")))
                 .collect()
         }
         fn runtime(&self) -> std::path::PathBuf {
@@ -1466,7 +1466,7 @@ mod delete_all_tests {
             std::fs::write(path, b"x").unwrap();
         }
         let log = tv.runtime().join(nj_base::paths::runtime_file::EVENTS);
-        let rec = tv.runtime().join("nativejelly-rec");
+        let rec = tv.runtime().join("nativestash-rec");
         std::fs::write(&log, b"x").unwrap();
         std::fs::write(&rec, b"x").unwrap();
         let _erofs = nj_platform::storage::UnlinkFaultForTest::install(&tv.0, libc::EROFS);
@@ -1715,7 +1715,7 @@ pub(crate) fn key_back(
 /// **By default it does not end the process**; only a viewer who chose *Exit the app* for this press
 /// in Settings gets that, through [`hand_screen_back`]. The remote's own EXIT key still terminates (LG checklist item 38), and a script that wants the app closed uses
 /// SAM's `closeByAppId` exactly as `make kill`, `tests/run.py` and `tools/tv-session.sh` already do.
-/// That is why the old `/tmp/nativejelly-noexitconfirm` bypass went with the alert: it existed to let
+/// That is why the old `/tmp/nativestash-noexitconfirm` bypass went with the alert: it existed to let
 /// a headless caller quit by pressing BACK, and a default BACK is no quit for it to rely on.
 pub(crate) fn back_at_root() {
     if nj_platform::tv::home::take_root_press() {

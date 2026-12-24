@@ -1,4 +1,4 @@
-//! **Launch-parameter deep link: a launcher that opens Native Jelly on one item, as one user.**
+//! **Launch-parameter deep link: a launcher that opens Native Stash on one item, as one user.**
 //!
 //! webOS hands a native app the `params` of a `luna://com.webos.applicationManager/launch` call as
 //! one JSON string in `argv[1]` (`src/main.c` passes it to [`nj_launch_params`]); on webOS 6 and
@@ -321,7 +321,7 @@ mod tests {
     fn reads_the_params_inside_sams_lifecycle_message() {
         // argv[1] of a launch on a webOS 6.5 C1 (nativeLifeCycleInterfaceVersion 2).
         let argv = format!(
-            r#"{{"event":"launch","reason":"undefined","appId":"com.sostk.nativejelly","interfaceVersion":2,"parameters":{{"itemId":"{A}","userId":"{U1}"}},"interfaceMethod":"registerApp","@system_native_app":true}}"#
+            r#"{{"event":"launch","reason":"undefined","appId":"io.github.pustal.nativestash","interfaceVersion":2,"parameters":{{"itemId":"{A}","userId":"{U1}"}},"interfaceMethod":"registerApp","@system_native_app":true}}"#
         );
         assert_eq!(parse(&argv), Some(DeepLink { item: Some(A.into()), user: Some(U1.into()), server: None }));
         assert_eq!(parse(r#"{"event":"launch","parameters":{}}"#), None, "a plain launch is no link");

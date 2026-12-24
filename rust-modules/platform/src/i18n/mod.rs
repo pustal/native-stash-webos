@@ -10,7 +10,7 @@ mod collate;
 pub mod initials;
 
 pub const CONTRIBUTE_URL: &str =
-    "https://github.com/sostk/native-jelly/blob/main/docs/localization.md";
+    "https://github.com/pustal/native-stash-webos/blob/main/docs/localization.md";
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]

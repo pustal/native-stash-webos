@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sostk.github.io/native-jelly/sitemap.xml
+Sitemap: https://pustal.github.io/native-stash-webos/sitemap.xml

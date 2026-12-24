@@ -10,7 +10,7 @@
     "viewstate"
   ],
   "size": 8,
-  "outside_count": 27,
+  "outside_count": 28,
   "other_cycles": [
     [
       "abr",
@@ -21,14 +21,15 @@
       "route"
     ],
     [
+      "catalog",
+      "http",
+      "jf",
+      "stash"
+    ],
+    [
       "app",
       "dev",
       "textinput"
-    ],
-    [
-      "catalog",
-      "http",
-      "jf"
     ],
     [
       "diag",

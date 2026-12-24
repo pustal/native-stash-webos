@@ -108,7 +108,7 @@ was demonstrated. Legacy Midgard hardware-counter probing is unsupported on this
 driver; no T82x counter names/utilization were inferred. GLES timer queries were supported.
 
 The next performance work is to isolate these costs, tune poster upload latency and repeat
-the same controls, retaining these failures and thresholds. No Native Jelly speedup is claimed.
+the same controls, retaining these failures and thresholds. No Native Stash speedup is claimed.
 
 ## Host/ARM evidence and limits
 

@@ -398,7 +398,7 @@ enum PreviousCanonical {
     Blocked,
 }
 
-/// Decode the complete `nativejelly-record` wrapper used by the JSON canonical store that preceded
+/// Decode the complete `nativestash-record` wrapper used by the JSON canonical store that preceded
 /// DB8. A corrupt/future record is terminal and is never treated like an absent legacy source.
 #[cfg(any(
     all(target_os = "linux", target_arch = "arm", not(feature = "hostsim"), not(test)),
@@ -994,7 +994,7 @@ mod tests {
     impl Fixture {
         fn new(name: &str) -> Self {
             let dir = std::env::temp_dir().join(format!(
-                "nativejelly-consent-persistence-{name}-{}",
+                "nativestash-consent-persistence-{name}-{}",
                 std::process::id()
             ));
             let _ = std::fs::remove_dir_all(&dir);
@@ -1330,7 +1330,7 @@ mod upgrade_tests {
                 ..Default::default()
             },
             nj_platform::storage::state::Flavor::Stable,
-            "com.sostk.nativejelly.storage".into(),
+            "io.github.pustal.nativestash.storage".into(),
         )
     }
 

@@ -26,7 +26,7 @@ Everything below is derived from bytes:
 WHAT IT CANNOT DO, said here rather than discovered later. A string table is evidence of presence,
 never of absence: a host the binary assembles at runtime from pieces does not appear, and a string
 that appears may be a log message rather than a destination (the `strings` output of a release
-build has always contained `/tmp/nativejelly-url` for exactly that reason). The scan is reported as
+build has always contained `/tmp/nativestash-url` for exactly that reason). The scan is reported as
 what it is — a floor — and the audit's authored half is where a claim about the whole surface is
 made and attributed. Anything needing a human, a television or a third party is authored: this
 script never writes a sentence about device testing or compatibility, and refuses to guess one.
@@ -54,27 +54,27 @@ END = "<!-- END GENERATED -->"
 # Literals only a `devtriggers` build emits: `dev.rs`'s DIAG array is the one place the full
 # trigger names are written out, and it is `#[cfg(feature = "devtriggers")]`. Several rather than
 # one, because a single witness that gets renamed goes vacuous silently — which is exactly what
-# happened to `check-package.py`'s first witness (`nativejelly-autoplay`, which matched nothing in
+# happened to `check-package.py`'s first witness (`nativestash-autoplay`, which matched nothing in
 # either configuration from the day it was written).
 # MEASURED FROM BOTH SIDES, against the published v0.5.0 .ipk and a local dev build, because a
 # witness that cannot fail is not evidence:
 #
-#     nativejelly-noidle       release 0   dev 2
-#     nativejelly-remote       release 0   dev 2      the world-writable FIFO
-#     nativejelly-capture      release 0   dev 1      the TCP capture listener
-#     nativejelly-drawmask     release 0   dev 1
-#     nativejelly-heroground   release 0   dev 2
+#     nativestash-noidle       release 0   dev 2
+#     nativestash-remote       release 0   dev 2      the world-writable FIFO
+#     nativestash-capture      release 0   dev 1      the TCP capture listener
+#     nativestash-drawmask     release 0   dev 1
+#     nativestash-heroground   release 0   dev 2
 #
-# `nativejelly-overdraw` is NOT in this list and must not be added: it counted **1 in the release
+# `nativestash-overdraw` is NOT in this list and must not be added: it counted **1 in the release
 # binary**, because `shaders/fs_hero.frag` names it in a COMMENT and the shader source is
 # `include_str!`'d, so the literal ships in every configuration. That is the whole hazard of
 # string-table evidence in one example — the string is there and the code is not.
 DEV_WITNESSES = (
-    b"nativejelly-noidle",
-    b"nativejelly-remote",
-    b"nativejelly-capture",
-    b"nativejelly-drawmask",
-    b"nativejelly-heroground",
+    b"nativestash-noidle",
+    b"nativestash-remote",
+    b"nativestash-capture",
+    b"nativestash-drawmask",
+    b"nativestash-heroground",
 )
 
 # A build machine's directory layout inside a shipped file: `ci/hostpath.py`, the one rule
@@ -289,7 +289,7 @@ def generate(args) -> str:
                     and "/resources/" not in p), None)
     appinfo = json.loads(files[f"{app_dir}/appinfo.json"][1])
     app_id = appinfo["id"]
-    binary = files.get(f"{app_dir}/nativejelly", (None, b""))[1]
+    binary = files.get(f"{app_dir}/nativestash", (None, b""))[1]
 
     manifest = None
     mf = dist / f"{app_id}.manifest.json"
@@ -381,7 +381,7 @@ def generate(args) -> str:
     rows = [
         row("flavour", f"`{app_id}` — "
             + ("the stable id, which is what users install"
-               if app_id == "com.sostk.nativejelly" else "**not the stable id**")),
+               if app_id == "io.github.pustal.nativestash" else "**not the stable id**")),
         row("cargo features", f"`{args.build_config}`" if args.build_config
             else "not recorded in the assets — the dev-trigger row below is the same property, "
                  "measured on the bytes"),
@@ -394,7 +394,7 @@ def generate(args) -> str:
     out.append("The witnesses are literals from `dev.rs`'s `DIAG` array, which is "
                "`#[cfg(feature = \"devtriggers\")]`; two of them name the surfaces a reviewer "
                "reading this repository's source would rightly ask about — the world-writable "
-               "`nativejelly-remote` FIFO that can drive the UI, and the unauthenticated TCP capture "
+               "`nativestash-remote` FIFO that can drive the UI, and the unauthenticated TCP capture "
                "listener. Zero of all five is what `RELEASE=1` looks like in the bytes, and it is a "
                "property of this package rather than of the command line that produced it. Each "
                "witness has been measured from both sides (0 here, 1-2 in a dev build), because a "
@@ -470,7 +470,7 @@ def generate(args) -> str:
     out.append("### Linkage")
     out.append("")
     if elf:
-        out.append(f"`nativejelly` is {elf['class']} / {elf['machine']}, with "
+        out.append(f"`nativestash` is {elf['class']} / {elf['machine']}, with "
                    f"**{len(elf['needed'])} `DT_NEEDED` entries**:")
         out.append("")
         out.append("```")

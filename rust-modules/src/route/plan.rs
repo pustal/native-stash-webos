@@ -735,7 +735,7 @@ pub(super) fn new_sess(rk: &str) -> String {
     }
     use std::sync::atomic::{AtomicU64, Ordering};
     static CTR: AtomicU64 = AtomicU64::new(1);
-    format!("nativejelly-{rk}-{}", CTR.fetch_add(1, Ordering::Relaxed))
+    format!("nativestash-{rk}-{}", CTR.fetch_add(1, Ordering::Relaxed))
 }
 
 

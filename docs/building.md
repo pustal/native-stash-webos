@@ -34,8 +34,8 @@ UI-only simulator also builds on x86_64 Ubuntu through WSLg on Windows and needs
 make setup-env
 rustup toolchain install nightly --component rust-src --component clippy
 brew install cmake sshpass        # or your distribution's equivalent
-make                              # builds pkg/nativejelly — a developer build
-make ipk                          # pkg/com.sostk.nativejelly.debug_<version>_arm.ipk
+make                              # builds pkg/nativestash — a developer build
+make ipk                          # pkg/io.github.pustal.nativestash.debug_<version>_arm.ipk
 ```
 
 ## Disk, and the build cache
@@ -52,16 +52,16 @@ own, gated by free space on the volume (`NJ_GC_MIN_FREE_GIB`, default 20) and, f
 a lane idle guard (`NJ_GC_IDLE_MIN`, default 60) so a lane an agent might resume soon is spared.
 It runs from a Claude Code `SessionEnd` hook and from the hourly launchd agent `make disk-watch`
 installs (`tools/install-disk-watch.sh`, macOS only — run it yourself; nothing here installs it
-for you). Logs land in `~/Library/Logs/nativejelly-build-gc.log` (or `$NJ_GC_LOG`).
+for you). Logs land in `~/Library/Logs/nativestash-build-gc.log` (or `$NJ_GC_LOG`).
 
 The bundled FFmpeg is not rebuilt per checkout. Its source and object tree is machine-wide under
-`$NJ_BUILD_CACHE` (default `~/.cache/nativejelly`), keyed by configure flags and toolchain, so a
+`$NJ_BUILD_CACHE` (default `~/.cache/nativestash`), keyed by configure flags and toolchain, so a
 fresh clone gets its own prefix in seconds rather than minutes.
 
 ## Two flavours, and the default is the developer one
 
 That is why the filename above says `.debug`. The app can be installed twice on one television:
-`com.sostk.nativejelly`, the id in every release and what users install, and `com.sostk.nativejelly.debug`
+`io.github.pustal.nativestash`, the id in every release and what users install, and `io.github.pustal.nativestash.debug`
 beside it, with its own launcher tile, sign-in and log. `FLAVOR` chooses which one every TV-facing
 target talks to, and the checked-in default is `debug`.
 
@@ -70,7 +70,7 @@ command typed from muscle memory should be able to overwrite it. So the shippabl
 asked for by name:
 
 ```sh
-make FLAVOR=stable RELEASE=1 ipk   # pkg/com.sostk.nativejelly_<version>_arm.ipk — what a release publishes
+make FLAVOR=stable RELEASE=1 ipk   # pkg/io.github.pustal.nativestash_<version>_arm.ipk — what a release publishes
 ```
 
 `make FLAVOR=stable ipk` on its own is refused: the stable id is release-only. Add
@@ -90,7 +90,7 @@ The platform entry points are deliberately separate:
 - Linux: `make sim-linux` builds the optimized UI/Plex simulator. Its host FFmpeg (demux only,
   the television's component list) is staged into `pkg/linux-host/`, apart from the ARM libraries
   of the same names in `pkg/`; `make sim-linux-run` adds playback. Run the
-  resulting `rust-modules/target-sim/release/nativejelly-sim` under X11 or Wayland with
+  resulting `rust-modules/target-sim/release/nativestash-sim` under X11 or Wayland with
   `NJ_APP_DIR=pkg` (or use the matching path below a custom `SIM_TDIR`).
 - Windows/WSLg: `tools/sim.ps1 build|run|shot|send`, backed by the `make sim-wsl` compatibility
   alias for `sim-linux`. It adds dependency setup, isolated assets/runtime state and WSLg checks.

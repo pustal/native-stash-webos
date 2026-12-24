@@ -14,7 +14,7 @@ struct ScratchSession {
 impl ScratchSession {
     fn new(tag: &str) -> Self {
         let dir = std::env::temp_dir()
-            .join(format!("nativejelly-session-{}-{tag}", std::process::id()));
+            .join(format!("nativestash-session-{}-{tag}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir); // a previous run that died mid-test
         std::fs::create_dir_all(&dir).expect("a writable temp dir");
         redirect_for_test(Some(dir.join("auth.json")));

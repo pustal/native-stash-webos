@@ -28,8 +28,8 @@ Makefile's `TV` and `tools/`' `TV_HOST` both fall back to; `make TV=1.2.3.4 …`
 invocation, and a target that needs a TV with neither set fails saying so. The ssh password
 `alpine` lives in `tools/tv-ssh`, not the Makefile, and is tried only after this machine's ssh key is
 refused. It is webosbrew's *published* dev-mode root password, identical on every rooted TV, so it
-identifies nobody and removing it would break the loop for key-less machines. App id `com.sostk.nativejelly` — and since 2026-08-21 a second
-install, `com.sostk.nativejelly.debug`, can sit beside it on the same set (`FLAVOR`, below;
+identifies nobody and removing it would break the loop for key-less machines. App id `io.github.pustal.nativestash` — and since 2026-08-21 a second
+install, `io.github.pustal.nativestash.debug`, can sit beside it on the same set (`FLAVOR`, below;
 `docs/two-installs.md`).
 
 ## Build / deploy / run
@@ -50,10 +50,10 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   is capped at 60 Hz in the Linux host build. The launcher also refuses WSLg's `use_gfxredir=0`
   copy fallback, where GL swaps can remain at 60 while the Windows surface updates at only a few
   FPS. See the `ui-sim` skill.
-- `make` — build `pkg/nativejelly` (the ARM binary), and, first, the FFmpeg it ships
+- `make` — build `pkg/nativestash` (the ARM binary), and, first, the FFmpeg it ships
   (`ci/build-ffmpeg.sh`; ~2 minutes on the first checkout to want that configuration, **3 seconds
   in every checkout after** — the source and object tree is machine-wide under `$NJ_BUILD_CACHE`,
-  default `~/.cache/nativejelly`, keyed by the configure flags so a dev tree and a RELEASE tree
+  default `~/.cache/nativestash`, keyed by the configure flags so a dev tree and a RELEASE tree
   cannot be confused for one another; only the 3.8 MB prefix is per-checkout) plus the
   checksum-pinned Sentry Native
   static libraries and out-of-process handler (`ci/build-sentry-native.sh`; CMake, patched for the
@@ -115,7 +115,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   `check-cargo-lint` (clippy + the lab-diagnostics type-check), `check-cargo-unit-default` and
   `check-cargo-unit-hostsim`, and CI runs those three plus `check-python` as four parallel jobs
   (`host-lint`, `host-unit-default`, `host-unit-hostsim`, `host-python`) behind an aggregator named
-  `host checks (NOT a device gate)`; `ci/test_ci_split.py` pins that no gate falls between them. The cargo half runs `cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net`
+  `host checks (NOT a device gate)`; `ci/test_ci_split.py` pins that no gate falls between them. The cargo half runs `cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net`
   **twice: once on the default feature set and once with `--features hostsim`**, which is not a
   duplicate run. The host feed seam (`player/ffi_host.rs`) exists ONLY in the hostsim
   configuration, so every test that drives an access unit through `sf_feed` is compiled out of the
@@ -131,7 +131,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   SDL event loop where no host test can see it. Needs the **clippy component on nightly** (rustup's
   default profile ships it; a `--profile minimal` nightly does not).
 - `make test-fast [T=filter]` — **opt-in** incremental inner loop: the same default-feature
-  `cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net` as `check-cargo-unit-default` (throwaway runtime root, telemetry env), but
+  `cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net` as `check-cargo-unit-default` (throwaway runtime root, telemetry env), but
   with `CARGO_INCREMENTAL=1` in its own `rust-modules/target-fast` (gitignored). `T=route::`
   forwards a test-name filter; the `test result:` line is cargo's own. Use it for a long series of
   small edits in one lane: an edit-rebuild is ~10 s against 31-32 s non-incremental, flat across
@@ -146,12 +146,12 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
 - **CI build health** — four tools keep the build from growing unnoticed, and none of them is a
   device gate.
   - *Timings artifact.* `host-unit-default` compiles the test binary in its own step with
-    `cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings`, then `make check-cargo-unit-default` runs against what that
+    `cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings`, then `make check-cargo-unit-default` runs against what that
     built (`--timings` is not part of cargo's fingerprint: checked 2026-10-02 by building with and
-    without it and getting `Fresh` for `nativejelly-modules` both ways, so the step moves the compile
+    without it and getting `Fresh` for `nativestash-modules` both ways, so the step moves the compile
     rather than adding one). Download `cargo-timings-host-unit-default` from the run page
     ("Artifacts", kept 14 days) and open `cargo-timing.html`: it names the crates on the critical
-    path. Locally: `cd rust-modules && cargo +nightly test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings` writes
+    path. Locally: `cd rust-modules && cargo +nightly test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run --timings` writes
     `target/cargo-timings/cargo-timing.html`.
   - *Trends.* `tools/ci-durations.py [--runs 30] [--recent 5] [--json]` reads the last 30 successful
     `main` runs of CI and Simulator CI through `gh api` and prints, per job, the median and p90 and
@@ -162,7 +162,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
     flag is a reason to read the logs, not a verdict. A job renamed or split in the window (the host
     jobs were one job until the split) only has the runs since.
   - *Budgets.* `ci/build-budgets.json` holds the deterministic ceilings and `ci/check-build-budgets.py`
-    enforces them: the stripped ARM `nativejelly` that `make ipk` stages (the cross-build job, dev
+    enforces them: the stripped ARM `nativestash` that `make ipk` stages (the cross-build job, dev
     flavour), the number of third-party packages in the app crate's resolved graph for
     `arm-unknown-linux-gnueabi` (normal + build edges, dev-dependencies excluded; asked for both with
     default features and with `--no-default-features`, which is what ships), and the number of crate
@@ -177,7 +177,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
     the failing message says the same. Run it locally with
     `python3 ci/check-build-budgets.py --graph --src rust-modules/src` plus one `--src` per layer crate,
     as `ci.yml` spells it (add `--binary <path>` to grade a stripped binary); `ci/test_build_budgets.py` covers pass, fail, warn and the json schema.
-  - *Live chart.* https://sostk.github.io/native-jelly/ci/ (`site/ci/index.html`, noindex, not linked from the
+  - *Live chart.* https://pustal.github.io/native-stash-webos/ci/ (`site/ci/index.html`, noindex, not linked from the
     landing page) plots every CI job's minutes per successful `main` push, with a 7-run median and
     numbered markers on pushes titled `Build:` / `CI:` / `Check:`. It reads `ci-history.json` from
     the orphan `ci-metrics` branch (raw.githubusercontent.com), which `.github/workflows/ci-metrics.yml`
@@ -193,7 +193,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   before/after table instead of an ad-hoc scratch-script number. It prints a Markdown table (median /
   min / max over `--runs`, default 3, the scenarios interleaved round by round) and, with `--json`,
   a machine-readable document (git sha, `rustc +nightly -V`, host, per-run load and swap). Rows:
-  a **no-op** host test build (`cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run`; it reports from cargo's JSON `fresh`
+  a **no-op** host test build (`cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --no-run`; it reports from cargo's JSON `fresh`
   flag whether the app crate was rebuilt and flags a recompile as UNEXPECTED, the
   `ci/test_build_not_always_dirty.py` hazard); an **edit-rebuild** after appending a comment to a
   leaf file of each crate (`nj_base`'s `cbuf.rs`, `nj_machine`'s `landgate.rs`, `nj_platform`'s `devcaps.rs`, `nj_gfx`'s `overdraw.rs`, `nj_net`'s `stream_redirect.rs`, the application's `coldstart.rs`) and to a hub (`ui/mod.rs`), non-incremental (`CARGO_INCREMENTAL=0`, the
@@ -227,12 +227,12 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   skeletons still equal the Makefile's recipes.
 - `make test` — `deploy` then `run` (the normal iteration command).
 - `make kill` — close the app on the TV.
-- **`make SYMBOLS=1 symbols`** — build with DWARF and split it into **`pkg/nativejelly.debug`**, the
+- **`make SYMBOLS=1 symbols`** — build with DWARF and split it into **`pkg/nativestash.debug`**, the
   file that turns an address in a stranger's crash report into a source line. The binary users get
   is stripped, so the only thing that can pair the two is the **GNU build id** — an allocated note
   that `-Wl,--build-id=sha1` puts on every link (unconditionally; it costs 20 bytes and `strip`
   preserves it). Verified end to end 2026-08-29: the full binary, the `.debug` and the stripped one
-  all carry the same id, and `addr2line -e pkg/nativejelly.debug` resolves an address the stripped
+  all carry the same id, and `addr2line -e pkg/nativestash.debug` resolves an address the stripped
   binary answers `?? ??:0` for. **It is opt-in for one reason and it is not build time** — a
   debuginfo cross build is 30 s cold and the artifact that SHIPS is unchanged (6.93 MB stripped when
   measured 2026-08-29, a hair *smaller* than without; the absolute has since grown — a RELEASE=1
@@ -245,7 +245,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   finished lane checkouts. `--stale` is the one mode that also reaches into the MAIN checkout's
   own `rust-modules/target` (age-gated only there, never the newest hash per crate), because
   cargo keeps every superseded metadata-hash's binary and `*.rcgu.o` objects forever — 6416
-  `nativejelly_modules-*` files across 6 dead hashes, 5.5 GB, all last written 2026-09-17. Measured
+  `nativestash_modules-*` files across 6 dead hashes, 5.5 GB, all last written 2026-09-17. Measured
   2026-09-03,
   twelve lanes in: 45 GB across the family with 3.2 GiB free on the volume — of which the cargo
   **incremental cache alone was 24 GB** and FFmpeg, the usual suspect, was 2.6 GB. A linked
@@ -259,7 +259,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   for third-party packages in lanes (main keeps full DWARF). A lane's target dirs are also no longer
   all built from scratch: in a linked worktree the Makefile seeds an ABSENT target dir with an APFS
   clone of the third-party output (registry crates and the build-std sysroot, about 40% of a lane's
-  target bytes) from `~/.cache/nativejelly/cargo-seed/`, via `tools/cargo-seed.py`; the app crate is
+  target bytes) from `~/.cache/nativestash/cargo-seed/`, via `tools/cargo-seed.py`; the app crate is
   stripped from the seed, builds stay per-checkout, and `NJ_CARGO_SEED=off` disables it. Because
   a clone shares blocks, **`du` (and so `make disk`'s per-checkout numbers) counts them in full:
   `df` is what is really free.** None of this reclaim has to be run by
@@ -273,10 +273,10 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   `make RELEASE=1 SYMBOLS=1 ipk symbols`. `make symbols` without the flag REFUSES rather than
   writing the empty shell `objcopy --only-keep-debug` produces from a binary with no DWARF.
   **`SYMBOLS=1` is sticky the way `RELEASE=1` is: pass it to EVERY invocation in the session.** It
-  is in the stamp, so a bare `make run` after `make SYMBOLS=1 deploy` deletes `pkg/nativejelly` at
+  is in the stamp, so a bare `make run` after `make SYMBOLS=1 deploy` deletes `pkg/nativestash` at
   parse time and leaves you unable to symbolize the crash you just captured — the stamp working as
   designed, but it costs a rebuild to notice. **Device-verified end to end 2026-08-29**: a
-  deliberate SIGSEGV on the set resolved through `pkg/nativejelly.debug` to
+  deliberate SIGSEGV on the set resolved through `pkg/nativestash.debug` to
   `dev::crash_on_purpose at rust-modules/src/dev.rs:218` — file and line, from a binary the
   television runs, matched by build id alone.
   `make SYMBOLS=1 sentry-symbols` additionally runs Sentry CLI's local DIF check and uploads that
@@ -299,7 +299,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   headers by hand. Neither bug is visible from the other's side: `webosbrew-ipk-verify` reads a
   GNU-named archive fine, and the TV never gets far enough to miss a descriptor. `check-package.py`
   now asserts both. Full account: `docs/distribution.md` §9.
-- `make macapp` / `make macapp-zip` — **`pkg/NativeJelly.app`: the app as a self-contained macOS
+- `make macapp` / `make macapp-zip` — **`pkg/NativeStash.app`: the app as a self-contained macOS
   application**, for sending to somebody who has none of this installed. Same `hostsim` core the
   simulator runs, built `--release --no-default-features` (so no dev counter, no `/tmp` trigger
   surface, no FIFO, no capture listener), with every non-system dylib copied in and rewritten to
@@ -310,10 +310,10 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   `docs/macos-app.md` is the design note, and `docs/macos-app-readme.md` is what ships beside the
   zip for the recipient.
 - **`FLAVOR`** selects **WHICH INSTALL** every TV-facing target talks to. Three builds live on one
-  television: `stable` (`com.sostk.nativejelly` — the app users install, the id in every release,
-  manifest and channel listing), `debug` (`com.sostk.nativejelly.debug` — the day-to-day developer
+  television: `stable` (`io.github.pustal.nativestash` — the app users install, the id in every release,
+  manifest and channel listing), `debug` (`io.github.pustal.nativestash.debug` — the day-to-day developer
   build beside it, with its own launcher tile, its own sign-in and its own runtime root), and
-  `nightly` (`com.sostk.nativejelly.nightly` — a third install beside both, tile "PlxNative Nightly",
+  `nightly` (`io.github.pustal.nativestash.nightly` — a third install beside both, tile "PlxNative Nightly",
   own sign-in, own runtime root, but ALWAYS a `RELEASE=1` build — `release-guard` refuses one
   without it, with no `ALLOW_DEV_ON_STABLE`-shaped hatch, because nightly ships no dev-trigger
   surface ever).
@@ -333,7 +333,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   **FLAVOR is NOT a codegen input for stable/debug**, which is what makes flipping between them
   cheap: the app reads its id from the INSTALL DIRECTORY at runtime (`paths::app_id`, via
   `/proc/self/exe`), so no rebuild, no second `--target-dir`, no FFmpeg rebuild, one
-  `pkg/nativejelly`. **Nightly is the one exception**: the Makefile derives `NJ_CHANNEL=nightly` from
+  `pkg/nativestash`. **Nightly is the one exception**: the Makefile derives `NJ_CHANNEL=nightly` from
   `FLAVOR=nightly` and exports it (UNSET for the other two: cargo fingerprints blank differently
   from unset, so a blank export would make every bare `cargo` recompile the crate after a `make`),
   and `rust-modules/build.rs` reads it to
@@ -379,7 +379,7 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   must be on
   EVERY invocation that produces or ships the binary (`make RELEASE=1 deploy`, **not**
   `make RELEASE=1 && make deploy`, which rebuilds as dev and ships that). `deploy`/`ipk` echo
-  which configuration they shipped. Switching configuration DELETES `pkg/nativejelly` at Makefile
+  which configuration they shipped. Switching configuration DELETES `pkg/nativestash` at Makefile
   parse time — deliberately: make 3.81 on macOS compares mtimes at one-second granularity and
   decides staleness from a stat taken before prerequisites run, so no stamp-mtime scheme works.
   Each feature set also gets its own `--target-dir`, because cargo does not hash its output and
@@ -401,9 +401,9 @@ the pinned Sentry Native cross-build), and `sshpass` (Homebrew; deploy/run use y
   and every recipe in this file is unreachable. In a lab build `nj_base::eventlog::log` also feeds a bounded in-memory ring (4000
   records / 768 KiB), a configured remote key or a **Send diagnostics** row in the account /
   player-overflow menu snapshots it together with `player::Diag`, `webos` and `devcaps`, scrubs it
-  again, gzips it and POSTs it over **pinned** TLS to `tools/nativejelly-lab` on the dev Mac. An
+  again, gzips it and POSTs it over **pinned** TLS to `tools/nativestash-lab` on the dev Mac. An
   opt-in outbound HTTPS long poll carries the same bounded synthetic-input token grammar back to
-  the app's SDL main thread; `tools/nativejelly-lab send down ok wait:1000 diag` queues and waits for
+  the app's SDL main thread; `tools/nativestash-lab send down ok wait:1000 diag` queues and waits for
   delivery acknowledgements. It adds no dependency and cannot run a shell or control another
   webOS process. Unlike
   `devtools`/`devtriggers` it is **not in the default set at all**, so it cannot ship by forgetting
@@ -642,7 +642,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   StarfishMediaAPIs C++/ACB seam. `src/svg.c` — nanosvg rasterizer. `src/sentry_context.c` — the
   narrow C wrapper that keeps Sentry's opaque by-value object ABI out of Rust. These five are the
   entire normal C side (`gpdebug.c` is an opt-in allocator instrument). Reach for
-  `/tmp/nativejelly-crashtest=<segv|abrt|bus|ill|trap|panic|unwind>` to fault the app deliberately
+  `/tmp/nativestash-crashtest=<segv|abrt|bus|ill|trap|panic|unwind>` to fault the app deliberately
   ON the television — `segv` is a real null write, `abrt`/`bus`/`ill`/`trap` are `raise`, `panic`
   panics inside an `extern "C"` callback, and `unwind` panics straight in `crash_on_purpose` so the
   unwind crosses `nj_run`'s own frame (`rust-modules/src/dev.rs`'s `crash_on_purpose` doc comment
@@ -717,7 +717,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   blocking guard stay fatal (`task/runtime_check.rs`).
   A watchdog poll gap >400 ms discards the uncertain interval, clears warnings and rebases the
   stall timer and fatal latch: a stopped or starved observer is not evidence against the main thread.
-  Escape hatch: write `log` into `/tmp/nativejelly-guard` before launch (sim: instance runtime root).
+  Escape hatch: write `log` into `/tmp/nativestash-guard` before launch (sim: instance runtime root).
   This boot-latched DIAG trigger requires `devtriggers`, keeps the picker unchanged and downgrades
   both fatal paths to logs plus warnings. Release builds contain none of these new dev paths.
 - `rust-modules/src/stores/` — **the data stores behind ONE vocabulary and ONE step** (restructure
@@ -775,11 +775,11 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   link-preview card `site/media/og-card.jpg` are `make screenshots` outputs (`ui-sim` skill,
   "Documentation screenshots"): the card is `site/og/card.html` (not deployed) rendered around
   the home figure by `tools/render-og-card.sh`; re-render after editing the card.
-- `pkg/` — deployable payload: `appinfo.json` (native app manifest), `nativejelly` binary, icons,
+- `pkg/` — deployable payload: `appinfo.json` (native app manifest), `nativestash` binary, icons,
   `appfont*.ttf`, and the prebuilt `.ipk`.
 - `ipkroot/` — ipk staging (`ctl/control`, `data/`, `debian-binary`); assembled by `make ipk`.
 - `tools/capture-screen.sh` — pull the TV screen (incl. video plane) to a local image.
-- `tools/nativejelly-lab` — the **Cloud Lab diagnostics/control receiver** (host-side, python3 stdlib only):
+- `tools/nativestash-lab` — the **Cloud Lab diagnostics/control receiver** (host-side, python3 stdlib only):
   `start` mints a session (id, bearer secret, self-signed certificate, SPKI pin), writes
   `pkg/lab.json` for `make LAB=1`, listens on TLS and opens a TEMPORARY **UPnP IGD** mapping on the
   router for a fixed external port; `status --json` is what an agent polls (receiver, mapping,
@@ -789,7 +789,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   `logs [--follow] [--since 5m]` prints snapshots as JSONL; `stop` removes the mapping and VERIFIES
   it is gone. The public routes are `POST /v1/diag` and `POST /v1/control/poll`; enqueue/status are
   loopback-only even to a caller holding the session secret. Auth precedes body reads, every body
-  and queue is capped, and there is no filesystem serving or subprocess. `tools/nativejelly-lab
+  and queue is capped, and there is no filesystem serving or subprocess. `tools/nativestash-lab
   selftest` proves upload, ordered redelivery/ack and refusal paths on loopback with no television,
   and runs inside `make check`.
 - `tools/netcond.py` — **network-conditioning TCP proxy** (host-side), for the failures a healthy LAN
@@ -824,7 +824,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   `link_profile` — legs of `{"at_s": …, "mode": …}` anchored at the app's first log line — and be
   graded over a link the harness controls rather than over whatever the LAN was doing. It is
   fail-closed and has to be: the app's primary server is `nj_run(PMS_HOST, PMS_PORT)` plus the
-  injected `nativejelly-token` (`nativejelly-servers` is strictly ADDITIVE and cannot move the
+  injected `nativestash-token` (`nativestash-servers` is strictly ADDITIVE and cannot move the
   primary), so the link is conditioned only if the DEPLOYED BINARY was built with `PMS_PORT`
   pointing at the proxy — which the harness can read out of `src/config.local.h` but never
   arrange. When it cannot bind, or when the binary talks to the server directly, every case
@@ -1001,7 +1001,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   Background notifications revoke the borrowed Wayland handles and block presentation, including
   idle keepalives and queued uploads. DID foreground reacquires the handles and invalidates the
   UI before rendering resumes. A failed or non-Wayland query leaves both handles null.
-- **Deploy uses a tmp+mv dance** (`nativejelly.new` → `mv`) so scp succeeds while the old binary is
+- **Deploy uses a tmp+mv dance** (`nativestash.new` → `mv`) so scp succeeds while the old binary is
   still executing (avoids `ETXTBSY`). The TV drops to standby after a few idle minutes, so a deploy
   can die mid-scp — when scripting around `make deploy`, md5-compare local vs on-TV binary after
   (and wake the TV with WoL first).
@@ -1015,7 +1015,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   unless you close-first — `make run`/`kill` do the `closeByAppId` first (and `luna-send -i` must
   stay subscribed for the launch to take).
 - **The app restarts itself in place, never through SAM** (Settings → Language's *Restart now* and
-  a completed *Delete all local data*, `tv::home::request_restart`; dev trigger `/tmp/nativejelly-restart`, which the app must be able
+  a completed *Delete all local data*, `tv::home::request_restart`; dev trigger `/tmp/nativestash-restart`, which the app must be able
   to remove: `/tmp` is sticky and the app runs as its own uid, so write it as that uid, or write and
   `chown` it elsewhere and `mv` it into place; a root-owned trigger is logged `restart-watch IGNORED`,
   the watcher stops for that run, and the file must be removed and the app relaunched). The loop ends, the
@@ -1070,7 +1070,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   threads, the 30 s handler budget, and two webOS-only escapes in the signal handler (no in-process
   libunwind, no SDK hooks — both reproduced a recursive SIGSEGV through `getenv`).
   The SDK has **no HTTP transport and writes no minidump**: it launches the
-  same `nativejelly` binary in spool-only mode, which moves the bounded envelope into the install's
+  same `nativestash` binary in spool-only mode, which moves the bounded envelope into the install's
   runtime root. A healthy launch strips path prefixes, rejects request scope and every `user`
   field but `id` — which it keeps ONLY when it has the 32-hex shape of the app's own crash-report
   identifier, the `errors_id` that `sdk::start` puts on the SDK scope as `user.id` right after
@@ -1132,11 +1132,11 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   `make check` can compile and RUN it on the Mac — `ci/crashfmt-test.c`, which is where the parsing
   bugs of this tracer have historically been, and which on being written by watching it fail
   disproved a justification `main.c` had carried since the tracer existed. Two logs, both in the
-  install's runtime root (`/tmp`, or `/tmp/<app id>` for a flavoured install): `nativejelly-events.log`
-  is truncated each launch; **`nativejelly-crash.log` is append-only and survives the relaunch** — read it
+  install's runtime root (`/tmp`, or `/tmp/<app id>` for a flavoured install): `nativestash-events.log`
+  is truncated each launch; **`nativestash-crash.log` is append-only and survives the relaunch** — read it
   after a crash+restart. Note pmlog's wall clock is ~3h skewed on this TV, so correlate by **monotonic
   `SDL_GetTicks`** timestamps (and the SAM `exit_status`), not pmlog time.
-- **Storage diagnostics:** every flavour publishes `nativejelly-diag.log` in its runtime root.
+- **Storage diagnostics:** every flavour publishes `nativestash-diag.log` in its runtime root.
   This is a schema-versioned, at-most-16-KiB snapshot, atomically replaced at mode **0640**;
   events, crash and stderr remain **0600**. It contains build/uid/gid identity, supplementary
   groups, fixed-label directory probes, activation status and the latest helper stage outcome.
@@ -1154,7 +1154,7 @@ every thin back-edge with `file:line` (the work list for breaking it up); `--dot
   access.
 
   ```text
-  identity schema=1 seq=2 app_id=com.sostk.nativejelly flavour=stable version=0.6.0 uid=6303 euid=6303 gid=5000 egid=5000
+  identity schema=1 seq=2 app_id=io.github.pustal.nativestash flavour=stable version=0.6.0 uid=6303 euid=6303 gid=5000 egid=5000
   groups values=29,44,505,509,777,5000 errno=0 truncated=false
   dir label=tmp uid=0 gid=0 mode=1777 readonly=false open_errno=0 stat_errno=0 mount_errno=0 create_errno=0 write_errno=0 close_errno=0 unlink_errno=0
   dir label=runtime uid=6303 gid=5000 mode=0700 readonly=false open_errno=0 stat_errno=0 mount_errno=0 create_errno=0 write_errno=0 close_errno=0 unlink_errno=0
@@ -1223,7 +1223,7 @@ you its own numbers are wrong.
 > * **Keep the broken run's log.** It is the only thing that can answer "would this test have
 >   caught it", and that question cannot be asked of a fixed build at all. Replaying a case's real
 >   assertions over a saved failing log costs seconds (`run.evaluate(case, lines)` off a saved
->   `nativejelly-events.log`) and is the cheapest audit in this repo.
+>   `nativestash-events.log`) and is the cheapest audit in this repo.
 >
 > The host simulator makes the whole loop cheap and takes no television: `tools/abr-sim-case.py`
 > runs one manifest case end to end, so an A/B of two builds over one scenario is minutes,
@@ -1247,7 +1247,7 @@ behaviour; real GL copies, glyphs and presentation still need a device capture w
 >
 > **Since 2026-08-22 there IS a lock, and it is enforced.** `tools/tv-lock.sh` holds a lease in a
 > directory ON THE TELEVISION (`/tmp/plx-tv.lock`, so it spans worktrees and machines, and outside
-> the `nativejelly-*` prefix so it neither trips `dev::any_trigger_present` nor gets swept by a
+> the `nativestash-*` prefix so it neither trips `dev::any_trigger_present` nor gets swept by a
 > teardown). **The `tv-lock` skill is the workflow** — acquiring and queueing, the two things the
 > lock CANNOT see (a human watching television, and a job started from a checkout without these
 > tools) together with the `fuser`-per-install and ssh-count pre-flight that is the only thing that
@@ -1290,7 +1290,7 @@ behaviour; real GL copies, glyphs and presentation still need a device capture w
 There **is** a host unit suite, and it is not the real gate — both halves matter, and conflating
 them is how this section used to be wrong in three files at once.
 
-**Tier 1 — `make check` (host).** `cd rust-modules && cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net` (a bare `cargo test --lib` runs the application crate only and skips every layer crate: `nj_base`, `nj_machine`, `nj_platform`, `nj_gfx`, `nj_net`) runs the whole
+**Tier 1 — `make check` (host).** `cd rust-modules && cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net` (a bare `cargo test --lib` runs the application crate only and skips every layer crate: `nj_base`, `nj_machine`, `nj_platform`, `nj_gfx`, `nj_net`) runs the whole
 host suite on the dev Mac, no TV involved — and `make check` runs it a SECOND time under
 `--features hostsim`, because the host feed seam only exists there and the tests that need it are
 compiled out of the first pass (see the build section). **Treat every test COUNT in this section as
@@ -1299,7 +1299,7 @@ documented 59 before that, which was five times stale before anyone noticed — 
 of this paragraph was stale within one *commit*, because two agents were adding tests to the same
 batch that documented it. Three numbers have now rotted here, so do not add a fourth: the only
 count worth having is the one you take yourself, with
-`cd rust-modules && cargo +nightly test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net -- --list | grep -c ': test'`. **The per-module counts
+`cd rust-modules && cargo +nightly test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net -- --list | grep -c ': test'`. **The per-module counts
 below have the same disease and are worse**, because a stale one reads as precise rather than round
 — several were written when the module was a third its present size, and two bullets have now
 outlived the file they named: `ui/home.rs` (retired to `screens/home/`) and `route.rs` (split in
@@ -1384,9 +1384,9 @@ you get without waking a television. What it covers today, by module:
 **Tier 1.5 — the desktop simulator (`make sim-macos` or `tools/sim.ps1`), which DOES draw pixels
 on the host.** This tier
 did not exist before 2026-08-14, and the line below used to read "there is no host *runtime*" flatly
-— that is now wrong for the UI half and right for everything else. `nativejelly-sim` is the same app
+— that is now wrong for the UI half and right for everything else. `nativestash-sim` is the same app
 core built with `--features hostsim` and linked against desktop SDL2 + desktop GL 4.1 core: it
-renders the real interface against a real PMS, boots to a screen with the same `nativejelly-*`
+renders the real interface against a real PMS, boots to a screen with the same `nativestash-*`
 triggers, is driven by the same remote-FIFO tokens, and screenshots itself. **The
 `ui-sim` skill is the loop.** It exists because the TV is a mutex — one set, one app instance, two
 harness jobs kill each other — while N simulators run side by side, each pointed at its own
@@ -1398,7 +1398,7 @@ controller.** `make sim-macos` builds a HOST copy of the same bundled FFmpeg 9.0
 `ci/build-ffmpeg.sh` component list (`HOST=1`, into `vendor/ffmpeg-prefix-host`, staged into
 `pkg/` as `libavformat-plx.63.dylib` beside the ARM `.so.63`), and `ff.rs` carries a second ABI
 table selected on `target_pointer_width` with `ci/ffabi-assert.c` holding both. Arm
-`nativejelly-clocksink` (`player/ffi_host.rs` — AUs accepted and discarded, a presentation clock
+`nativestash-clocksink` (`player/ffi_host.rs` — AUs accepted and discarded, a presentation clock
 clamped to the last fed PTS, position reported at the television's measured 5 Hz) and the whole
 pipeline between the socket and the decoder runs on the Mac: both AVIO transports, `ff.rs`'s
 demux, the AU queues and their byte-cap backpressure, the feed-ahead throttle, rung transactions,
@@ -1424,7 +1424,7 @@ one word past the end of the struct.
 settled screen** — `SIM_FRAME` is a count of *presented* frames (`shot.rs`, and `app.rs` says the
 same at the `shot` token: "presented frames only accrue when something repaints"), and `nj_machine::idle`
 gates presents, so a screen that settles before frame N never reaches N. Arm
-`nativejelly-noidle` in the instance root first; three agents lost time to this in one day. (2) macOS
+`nativestash-noidle` in the instance root first; three agents lost time to this in one day. (2) macOS
 `libSDL2` is **sdl2-compat forwarding into SDL3**, so pushing a synthetic **`SDL_TEXTINPUT`** through
 `SDL_PushEvent` SIGSEGVs *inside SDL* — SDL3's text event carries a `char *text` where SDL2 carries
 an inline `char[32]`, and the shim dereferences it. No Rust panic, no log line, the process is just
@@ -1487,7 +1487,7 @@ grades — SELECTION: `/decision`, direct-play vs transcode, track menus from PM
 resume, the `/:/timeline` reporter — which is also why it needs somebody's library.
 **The synthetic tier is the PLAYER PIPELINE, with no Plex anywhere.** A generated clip (`make fixtures-pipeline`, ~0.9 GB flat in
 `$FIXTURES_OUT/pipeline`) is served off the dev Mac by `tests/serve_fixtures.py` and played through
-**`/tmp/nativejelly-playurl`**, one JSON object carrying the URL *and the Load payload declaration*.
+**`/tmp/nativestash-playurl`**, one JSON object carrying the URL *and the Load payload declaration*.
 It needs a TV address and nothing else — no token, no ratingKey, no `manifest.local.json`, no
 sharing — so it is the only tier a stranger can run, and it is what separates "the player is
 broken" from "the library layer is broken" when a server case fails. **What it covers, precisely:**
@@ -1511,7 +1511,7 @@ closed the `4k-h264` library gap on this tier (`8-bit-hevc` was already closed b
 half, which is a PMS DECISION on such an item). The same day added the one clip in
 either pack that is MEANT to run out (`pipe_finish_eos` and `pipe_replay_after_eos`, 20 s), which
 is #46 END TO END — the second of those restarts the finished stream through
-`/tmp/nativejelly-replay[=N]`, a bounded counter re-arming `app.rs`'s one-shot autoplay latch, and
+`/tmp/nativestash-replay[=N]`, a bounded counter re-arming `app.rs`'s one-shot autoplay latch, and
 grades the re-entry COUNT, a second `load:` line, a second fetch off the fixture server and a
 media position that falls and then climbs. Still
 uncovered: HLG, HDR10+, DV P5/P7, Atmos, the
@@ -1539,15 +1539,15 @@ five `route` fields itself, so `metadata → plan → apply_plan` is bypassed an
 passes it green. It also reaches no resume, marker, Up Next, timeline, track-SELECTION or transcode
 path. Never run only this one before a release. `tests/README.md` has the tier table.
 
-- **Event log:** the app writes `nativejelly-events.log` in its runtime root on the TV (LS2/ACB/
+- **Event log:** the app writes `nativestash-events.log` in its runtime root on the TV (LS2/ACB/
   Starfish replies, feed stats, seek/bind steps, key raw bytes, crash tracer) — `/tmp` for the
   stable install, `/tmp/<app id>` for a flavoured one; `make -s print-eventlog FLAVOR=<f>` resolves
   it. `make run` fetches it automatically; it's the primary debugging surface. stderr goes to
-  `nativejelly-stderr.log` beside it. **Its FIRST line names the install** —
+  `nativestash-stderr.log` beside it. **Its FIRST line names the install** —
   `install: id=… flavour=… runtime=… features=dev|release APPID_env=…` (with `appdir:` on the
   next line, from `app_dir()`'s own provenance-carrying log), written before
   anything can fail. It is the only witness that says which of two binaries *both named
-  `nativejelly`* produced a log (`pidof` cannot tell them apart, and `pkg/nativejelly` is a path every
+  `nativestash`* produced a log (`pidof` cannot tell them apart, and `pkg/nativestash` is a path every
   configuration writes, so an md5 proves only "some flavour of some configuration"), so read it
   before grading anything. `APPID_env=` is evidence rather than configuration: nothing off a desk
   says whether SAM exports `APPID` to a native app on this firmware, and this answers it for free
@@ -1602,10 +1602,10 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   `loop=0` is an app in trouble, and `fps=0` on its own is not a fault at all; the on-screen
   counter draws the last completed `fps=` window and HOLDS when idle (it is drawn, so it can
   only update on an ordinary present) and that is expected, not a hang; and **an fps floor taken on a static
-  screen now grades nothing**, which is why `fps:home-grid` arms `nativejelly-homeosc` and the still
-  case is gated by `fps:home-idle`'s `fps_ceiling` instead. `/tmp/nativejelly-noidle` turns the
+  screen now grades nothing**, which is why `fps:home-grid` arms `nativestash-homeosc` and the still
+  case is gated by `fps:home-idle`'s `fps_ceiling` instead. `/tmp/nativestash-noidle` turns the
   gate off (DIAG-exempt, so an A/B does not also change which screen you boot to), and
-  `/tmp/nativejelly-nobudget` is its twin for the FRAME BUDGET (DIAG for the same reason):
+  `/tmp/nativestash-nobudget` is its twin for the FRAME BUDGET (DIAG for the same reason):
   admission as it was before phase 11 — the poster quota of three per frame, no time ceiling and
   no solo frame — so an A/B leg prices the admission rule rather than two builds. **The exclusion
   is the bound video plane, not the player route** — pre-bind (the Resolving/Loading spinner) and
@@ -1619,7 +1619,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   [sim=1]`. **Nothing may be inserted ahead of `fps=` or `worstframe=`** — `tests/run.py`'s
   `FPS_RE` and `WORST_RE` anchor on `loop=`/`route=`/`overlay=` and then reach forward with a lazy
   `.*?`, so appending is free and inserting is not. The bracketed pairs are conditional;
-  `worstframe=`/`worstprep=` need `nativejelly-framedrop`, and the four frame-plan fields do NOT —
+  `worstframe=`/`worstprep=` need `nativestash-framedrop`, and the four frame-plan fields do NOT —
   they print in every build, because each is a counter its owner already keeps rather than a
   measurement anybody pays for. `budget=`'s `/solo:<class>` third field appears only when a solo
   take was admitted in that second, so its PRESENCE is the event. There is deliberately no
@@ -1680,20 +1680,20 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   is skipped, said so in the evidence; `expect.presented_rate: false` opts out. Replayed over the
   saved logs it fails the 60-declared run at a median of 14 and passes the 24-declared one.
 - **`tests/run.py` always cleans the TV on exit** — pass, fail, Ctrl-C, `kill`, or crash: it closes
-  the app, clears every `nativejelly-*` trigger in that install's runtime root **including the
+  the app, clears every `nativestash-*` trigger in that install's runtime root **including the
   injected PMS token**, and reaps stray ssh clients. Runtime `*.log` files
   survive, including the storage diagnostics snapshot. Nothing did this before
   2026-07-28 except the normal path, so an interrupted run left the app playing (scrobbling a
   resume point the next run then inherited) and a live per-server token in world-readable `/tmp`.
   The teardown is armed at the moment the harness commits to driving the TV, so `--list` and a
   no-match `--filter` still exit without closing an app you are watching.
-- **`ps | grep nativejelly` finds NOTHING on this TV even while the app is running** — busybox `ps`
-  here shows neither the path nor the argv. Use **`fuser $(make -s print-appdir)/nativejelly`** for
+- **`ps | grep nativestash` finds NOTHING on this TV even while the app is running** — busybox `ps`
+  here shows neither the path nor the argv. Use **`fuser $(make -s print-appdir)/nativestash`** for
   liveness: it is INODE-scoped, so it answers about exactly ONE install — which is the right
   question *here*, where you are asking whether the install you are driving is up, and so the bare
   form (no `FLAVOR`, i.e. the flavour everything else in your session is using) is the correct
   spelling. It is the mutex pre-flight above that has to run this once per flavour, because that
-  one asks the opposite question — is anybody *else* on the set. `pidof nativejelly` is NAME-scoped,
+  one asks the opposite question — is anybody *else* on the set. `pidof nativestash` is NAME-scoped,
   and since the flavour split it matches BOTH installs: two binaries, one name. It returns two pids
   in an order busybox does not promise, so it cannot say which install it found. When you need the
   pid itself, resolve `readlink /proc/<pid>/exe` per pid. A liveness check built on `ps` reads
@@ -1711,7 +1711,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   RUNS (`login-spinner`, the two `*-nav` scenes, `search-type`); `fps_ceiling` grades `fps=` from the
   other side and proves a still screen stops (`home-idle`, `search-idle`). **And two FRAME-TIME gates (2026-09-06)** — `worst_ceiling_ms`
   (the 2nd-highest post-warmup `worstframe=`) and `stall_ceiling_ms` (the largest `FRAMEDROP`
-  total on the route, warmup INCLUDED) — which arm `nativejelly-framedrop` themselves and answer
+  total on the route, warmup INCLUDED) — which arm `nativestash-framedrop` themselves and answer
   what no rate can: one 80 ms frame under a healthy median. **And, since phase 11, one MOUNT gate:**
   `coldopen_ceiling_ms`, the slowest `coldopen screen=<word> ms=<n>` of the scene's screen. It
   exists because `stall_ceiling_ms` CENSORS ITS OWN SAMPLES and could not simply be re-pointed:
@@ -1736,12 +1736,12 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   story is MEASURED AND REFUTED** (2026-08-19): a control leg holds 60/60/60 across six runs on a
   set up 2 h 15 m under continuous load, and what actually produces a 50 fps reading is **arming a
   profiler** — `frame.ui` brackets every frame with two `glFinish`es and drops a 60 fps leg to 45.
-  **Never quote `fps=` from a run with `/tmp/nativejelly-profile`, `/tmp/nativejelly-hwcnt` or the
-  recorder (`/tmp/nativejelly-rec`, whose ` rec=<n>us` heartbeat field makes `tests/run.py` refuse
+  **Never quote `fps=` from a run with `/tmp/nativestash-profile`, `/tmp/nativestash-hwcnt` or the
+  recorder (`/tmp/nativestash-rec`, whose ` rec=<n>us` heartbeat field makes `tests/run.py` refuse
   to grade `fps=`/`worstframe=` at all) armed**;
   take pacing in a separate unarmed run. What this hardware WILL give you, priced in frames and
   milliseconds for design rather than in cycles, is **`docs/glass-hardware-budget.md`**; the
-  instruments and their structural blind spots are `docs/backdrop-blur-profiling.md`. **A third profiler mode, `/tmp/nativejelly-cpuprof` (2026-09-02), times every `gfx::profile::phase` (spelled `ui::profile::phase` at most call sites; `ui` re-exports it since module-layers step L5) on the RENDER THREAD** — inclusive wall time, every phase at once, no `glFinish`, a `~src` suffix for the blur source pass's copy of a phase — and it is the one that can read a frame the frame-drop detector reports as `draw=24ms swap=0.3ms`: on this driver the wait for the GPU lands in the frame's FIRST framebuffer-0 command, i.e. inside `hm.clear`, so a fat `draw=` is not CPU work until this mode says which phase holds it. That is how the Home hero regression was read (`docs/backdrop-blur-profiling.md`, the 2026-09-02 section): 26 ms in `hm.clear`, 2 ms in everything Home actually computes. For by-hand judder hunts: `/tmp/nativejelly-framedrop` logs any frame over 22ms (or over
+  instruments and their structural blind spots are `docs/backdrop-blur-profiling.md`. **A third profiler mode, `/tmp/nativestash-cpuprof` (2026-09-02), times every `gfx::profile::phase` (spelled `ui::profile::phase` at most call sites; `ui` re-exports it since module-layers step L5) on the RENDER THREAD** — inclusive wall time, every phase at once, no `glFinish`, a `~src` suffix for the blur source pass's copy of a phase — and it is the one that can read a frame the frame-drop detector reports as `draw=24ms swap=0.3ms`: on this driver the wait for the GPU lands in the frame's FIRST framebuffer-0 command, i.e. inside `hm.clear`, so a fat `draw=` is not CPU work until this mode says which phase holds it. That is how the Home hero regression was read (`docs/backdrop-blur-profiling.md`, the 2026-09-02 section): 26 ms in `hm.clear`, 2 ms in everything Home actually computes. For by-hand judder hunts: `/tmp/nativestash-framedrop` logs any frame over 22ms (or over
   N ms — the file's content) with an EIGHT-PHASE breakdown — `ingest results tick_drain navcommit
   prepare draw capture swap`, the frame algorithm's names, timed from the TOP of the iteration since
   2026-09-06 (it used to start after the input half, so a slow key handler was invisible) — plus
@@ -1750,13 +1750,13 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   frame's counts covered every frame since the previous slow one (the `up=9` in
   `docs/measurements/tv-session-5-2026-09-10.md` is a reading of the old behaviour). It adds
   `worstframe` (the whole iteration, presented frames only) and `worstprep`
-  (the prepare phase, timed on EVERY iteration) to the heartbeat; `/tmp/nativejelly-homeosc` sweeps the grid focus top↔bottom perpetually to reproduce
+  (the prepare phase, timed on EVERY iteration) to the heartbeat; `/tmp/nativestash-homeosc` sweeps the grid focus top↔bottom perpetually to reproduce
   scroll judder headlessly. For a reproducible three-layer account of one FPS scene use
   `./tests/run.py --fps --only <scene> --graphics-profile --profile-phase <phase>`: it preserves
   one unarmed pacing leg, samples global Mali IRQ activity with the selected install closed, then runs
   HWCNT separately and labels that leg's FPS invalid. `tools/profile-graphics` attaches active
   present/IRQ observation to an already-running app, with no baseline; it checks profiler triggers
-  and labels pacing invalid when one is armed. For a live freeze use `tools/nativejelly-sample`; unlike the
+  and labels pacing invalid when one is armed. For a live freeze use `tools/nativestash-sample`; unlike the
   shipped crash path its `watch` mode is a foreground developer command and sends nothing.
 - **Poster-upload pacing:** a scene can set `upload_per_frame_min`, `upload_late_share_max`
   and `upload_frames_min` (default 15). The armed heartbeat adds `pupf=<frames>` (frames
@@ -1772,10 +1772,10 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   5000 us with a 2500 us poster price; large-image residency keeps its existing solo-frame price.
 - **Dev trigger files (read once at boot, in the install's RUNTIME ROOT).** There are ~40; this
   lists the ones worth knowing by name. **The ROOT moved for flavoured installs and ONLY for
-  them:** the stable install keeps `/tmp` byte for byte, so every `/tmp/nativejelly-*` path written
+  them:** the stable install keeps `/tmp` byte for byte, so every `/tmp/nativestash-*` path written
   out below stays literally true for the app users get, while a flavoured install puts the SAME
-  names under `/tmp/<app id>` (`/tmp/com.sostk.nativejelly.debug/nativejelly-library`). Nothing was
-  renamed — not the ~40 triggers, not the `nativejelly-remote` FIFO, not the runtime logs, not
+  names under `/tmp/<app id>` (`/tmp/io.github.pustal.nativestash.debug/nativestash-library`). Nothing was
+  renamed — not the ~40 triggers, not the `nativestash-remote` FIFO, not the runtime logs, not
   `dev::DIAG`; only the directory they sit in. `make -s print-rundir FLAVOR=<f>` is how a tool asks
   rather than restating the rule, and the root is created **1777, mkdir THEN an explicit chmod**
   (umask masks mkdir's mode) because root arms triggers there over ssh before the jailed app has
@@ -1783,7 +1783,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   tool here reports as "no line found", i.e. exactly like a total regression. Why any of it:
   **`docs/two-installs.md`**.
   **The catalog is the source, not this list** — get the real one with
-  `{ grep -rhoE '/tmp/nativejelly-[a-z0-9]+' rust-modules/src src | sed 's|.*/||'; grep -rhoE 'devtrig::(flag|read)\("[a-z0-9]+"' rust-modules/src src | sed 's/.*("/nativejelly-/;s/"$//'; } | sort -u`.
+  `{ grep -rhoE '/tmp/nativestash-[a-z0-9]+' rust-modules/src src | sed 's|.*/||'; grep -rhoE 'devtrig::(flag|read)\("[a-z0-9]+"' rust-modules/src src | sed 's/.*("/nativestash-/;s/"$//'; } | sort -u`.
   **Both halves are needed**: a path literal only ever appears in a COMMENT now, and four triggers
   (`grid`, `h265`, `playidx`, `ptype`) are named nowhere but their `devtrig::flag`/`devtrig::read` call, so
   the path grep alone silently under-reports. This line carried that grep alone and called it
@@ -1807,13 +1807,13 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   by-hand run inherits whatever the last session armed; and any non-DIAG trigger left behind also
   suppresses the who's-watching picker, silently changing which screen you boot to. The
   **`tv-session` skill** drives all of this (clear → arm → launch → assert) and owns the
-  screen-to-trigger recipes. **`/tmp/nativejelly-storepolicy`** gives a developer build the STORE's
+  screen-to-trigger recipes. **`/tmp/nativestash-storepolicy`** gives a developer build the STORE's
   credential policy (`CredentialPolicy::HttpsOnly`, `plex/origin.rs`) for the whole launch: every
   `devtriggers` build otherwise lets a token ride plaintext, so the "Connect without
   encryption?" step of the Jellyfin sign-in — reachable only when plaintext needs a consented
   grant — cannot be reached in the sim or on the TV without it. It only tightens, and a store build
-  has no trigger to read. **Controlled-bootstrap update:** `nativejelly-rec` and
-  `nativejelly-recplay` support Home, Settings, and typed Flow 12 content with typed pre-effect
+  has no trigger to read. **Controlled-bootstrap update:** `nativestash-rec` and
+  `nativestash-recplay` support Home, Settings, and typed Flow 12 content with typed pre-effect
   initialization, explicit recorded Client bindings, recorded Home/Browse and Detail/Person
   results, and exact request admissions. Replay denies content resource execution and compares
   supported effects as well as state; malformed/unsupported input fails closed before resource
@@ -1826,17 +1826,17 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   domains remain unsupported/open; controlled product replay supports both Targets and Resolve
   modes. The following phase-11/12 description is
   historical, not a claim that current replay falls back to live stores.
-  Named historical highlights: **`/tmp/nativejelly-rec[=blobs]`** (the RECORDER of
+  Named historical highlights: **`/tmp/nativestash-rec[=blobs]`** (the RECORDER of
   the UI restructure, spec §5.3 — every frame's tick and present bit, every input the loop acted
   on and, on each event frame, the hash of the covered logical state: the press machine, the route
   and overlay words, the focus fingerprint, the container-tree hash and Session's cached logical
   digest. The digest adds no raw Session credentials; it does not supply Session restoration
-  from AppInit or complete all-domain replay. It writes `nativejelly-recordings/latest/` in the
+  from AppInit or complete all-domain replay. It writes `nativestash-recordings/latest/` in the
   runtime root — a DIFFERENT name from the trigger file, which is why the directory is not
-  `nativejelly-rec/` — private, gitignored and refused by the outbound guard; `tests/focusfp.sh
-  --rec` records a flow and `tools/nativejelly-rec import` turns a recording taken against
+  `nativestash-rec/` — private, gitignored and refused by the outbound guard; `tests/focusfp.sh
+  --rec` records a flow and `tools/nativestash-rec import` turns a recording taken against
   `tests/mock_pms.py` into a committed fixture; live runs can use the Jellyfin mock instead, see
-  the script's header), **`/tmp/nativejelly-recplay=<dir>`** (REPLAY that
+  the script's header), **`/tmp/nativestash-recplay=<dir>`** (REPLAY that
   recording: the loop runs on the recorded ticks through `app::clock`, re-injects each frame's
   inputs through the remote FIFO's own synthesis, grades the state hash frame by frame — every
   mismatch is its own `replay: diverge` line and the run continues — and ends with one `replay:
@@ -1856,42 +1856,42 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   increments `focus_diffs`/`hit_diffs`, and then continues from recorded answers. A typed,
   bit-exact Width/Cap/Line table prevents replay from consulting a live font. Both names are `dev::DIAG`, so
   neither moves the boot screen; both armed at once is
-  refused), `/tmp/nativejelly-softfloat` (the host↔ARM soft-float differential table, spec §4.2:
+  refused), `/tmp/nativestash-softfloat` (the host↔ARM soft-float differential table, spec §4.2:
   logs `softfloat: … MATCH|DIVERGE` against the host's pinned hash and writes the table beside
-  it; `make softfloat-probe` fetches it), `/tmp/nativejelly-url` (override the streamed part
-  URL) and **`/tmp/nativejelly-playurl`** (the same, plus the LOAD DECLARATION — one JSON object,
+  it; `make softfloat-probe` fetches it), `/tmp/nativestash-url` (override the streamed part
+  URL) and **`/tmp/nativestash-playurl`** (the same, plus the LOAD DECLARATION — one JSON object,
   `{"url":…,"vcodec":…,"acodec":…,"fps":…,"dovi":{…},"atmos":…}`, which is what the pipeline test
   tier drives and the only way to declare HEVC / `"AC3 PLUS"` / Dolby for a stream no PMS chose;
   it also ENTERS the player on its own from a boot with no session, since there is no home grid to
-  press OK on), **`/tmp/nativejelly-replay[=N]`** (once a `playurl` stream reaches EOS,
+  press OK on), **`/tmp/nativestash-replay[=N]`** (once a `playurl` stream reaches EOS,
   start it AGAIN, N times — LG checklist #46's replay half; a COUNTER rather than a lifted latch
   because `auto_tried` also guards the autoplay+playidx arm, which fetches a catalog item, so an
   unconditionally re-armable latch would loop a real playback forever. Absent = 0 = the one-shot
   behaviour every other boot has),
   **`sample.h264` / `sample.h265`** (feed the player a local raw Annex-B sample instead of
-  streaming — the two names that predate the `nativejelly-` prefix, and since the flavour split the
+  streaming — the two names that predate the `nativestash-` prefix, and since the flavour split the
   last two runtime surfaces to stop being pinned to a shared `/tmp`: they resolve through the
   install's own root like everything else, `$(make -s print-rundir)/sample.h264`),
-  `/tmp/nativejelly-autoplay` (auto-press OK for headless capture), `/tmp/nativejelly-autoseek` (empty =
+  `/tmp/nativestash-autoplay` (auto-press OK for headless capture), `/tmp/nativestash-autoseek` (empty =
   one seek to 140s; else a seek script: optional `gap=<ms>` + comma steps, absolute `120` or
-  tap-relative `+10`/`-10` — rapid-burst seek testing), `/tmp/nativejelly-ptype` (ACB playerType
-  bisect knob), `/tmp/nativejelly-holdload[=ms]` (sleep `ms` — default 30000 for a bare/empty
+  tap-relative `+10`/`-10` — rapid-burst seek testing), `/tmp/nativestash-ptype` (ACB playerType
+  bisect knob), `/tmp/nativestash-holdload[=ms]` (sleep `ms` — default 30000 for a bare/empty
   trigger — on `threads::load_thread` right after the real `sf_load` call returns and BEFORE the
   Load-returned flag publishes, making issue #74 D.1's budget observable on demand: the pump's
   `deferring` line, then, past `NATIVE_LOAD_BUDGET`, the failure read-out; NOT `DIAG`, since it
-  changes playback behaviour), `/tmp/nativejelly-marker[=intro|credits]` (once playing, seek to 5s before that
+  changes playback behaviour), `/tmp/nativestash-marker[=intro|credits]` (once playing, seek to 5s before that
   server marker — the only practical way to reach the Skip Intro / Skip Credits pill, and, via a
   `final` credits marker, the whole finish → Up Next → auto-advance chain, without playing 50
   minutes of episode first),
-  **`/tmp/nativejelly-nowan[=slow]`** (the OFFLINE reproduction: every name that would have gone
+  **`/tmp/nativestash-nowan[=slow]`** (the OFFLINE reproduction: every name that would have gone
   to a resolver — plex.tv, discover, an UNPINNED `plex.direct` origin — fails as it does on a LAN
   whose uplink is down, while a literal or a pinned name is untouched; `slow` first spends the
   connect budget a dead resolver would have cost. It is how `plex::ResolvePin`, the fix that dials
   the household's own `plex.direct` name at the address plex.tv advertised beside it, is shown red
-  and green on the simulator with a stored session; pair a `/tmp/nativejelly-servers` entry's
+  and green on the simulator with a stored session; pair a `/tmp/nativestash-servers` entry's
   `"scheme":"https"` with its new `"pin":"<address>"` field to put a pinned TLS origin through the
   registry headlessly),
-  `/tmp/nativejelly-failtest[=verdict|audio|novideo|stream|connection|tv|jail|none]` (force one
+  `/tmp/nativestash-failtest[=verdict|audio|novideo|stream|connection|tv|jail|none]` (force one
   variant of the full-screen **failure read-out** — the one screen that cannot be reached on
   purpose, since it needs a server that refuses, and the one most meant to be LOOKED at: it is
   shaped to survive a phone photograph in an issue thread. Live-read, so arming it mid-playback
@@ -1899,11 +1899,11 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   interrupted-transfer, and native-pipeline reasons; `jail` forces the missing-`/dev/rtkmem`
   read-out regardless of the real device probe, since most dev machines are not an affected SoC;
   pair `audio` with
-  `/tmp/nativejelly-nopass` for the PLEX PASS capsule line. Every arm but `jail` feeds the real
+  `/tmp/nativestash-nopass` for the PLEX PASS capsule line. Every arm but `jail` feeds the real
   `player::error_shape` (`jail` is the one `ErrorShape` `error_shape` never produces, so it calls
   the sibling `jail_error_shape` directly instead), and forces the STATE only at
   `appkit::player_hud::busy` — never at `player::state()`, which the pump acts on),
-  `/tmp/nativejelly-testpat=<spec>` — **replace the page's picture with a SYNTHETIC ground**
+  `/tmp/nativestash-testpat=<spec>` — **replace the page's picture with a SYNTHETIC ground**
   (`flat:<L*>`, `ramp`, `edge`, `checker:<px>`, `lines:<px>`, `hbars:<px>`, `hue[:L*]`, `rainbow[:L*]`,
   `solid:<deg>[:L*]`), drawn as page content so it is exactly what the tab track samples and what
   the backdrop blur sources. The remote token **`pat:<spec>`** changes it live, which is what makes a
@@ -1912,8 +1912,8 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   judging a glass material against whatever poster the hero happened to be showing is not
   repeatable — the hero advances on its own clock and two simulators launched together drift apart
   within seconds — and two comparisons were silently mis-paired that way before it did.
-  And the Library browse set: `/tmp/nativejelly-library[=N]` (boot straight into the
-  library on section N), **`/tmp/nativejelly-libosc`** (a perpetual focus sweep of that library's
+  And the Library browse set: `/tmp/nativestash-library[=N]` (boot straight into the
+  library on section N), **`/tmp/nativestash-libosc`** (a perpetual focus sweep of that library's
   whole DOCUMENT — the library pill strip at the head where there is one (two or more eligible
   libraries; a lone favourite draws no selector at all), each published shelf, the grid's control
   row, then the poster grid — reversing at the document's own ENDS rather than on a clock, which is
@@ -1924,44 +1924,44 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   spends more than four of those seconds just reaching the grid — so `fps:library-scroll`, whose
   whole purpose is to sweep the seam between the last shelf and the poster wall, graded a sweep
   that could not reach it), and
-  `/tmp/nativejelly-libswitch` (cycle every switch: tabs, sort menu, unwatched, filter→genre), the three
+  `/tmp/nativestash-libswitch` (cycle every switch: tabs, sort menu, unwatched, filter→genre), the three
   Settings-family scene triggers added 2026-09-06 for the frame-TIME gates (`worst_ceiling_ms` /
-  `stall_ceiling_ms`, graded from `worstframe=` and `FRAMEDROP`): `/tmp/nativejelly-modalosc` (with
-  `nativejelly-settings=root`, open and dismiss Settings every 1.5 s — `fps:modal-ramp`),
-  `/tmp/nativejelly-legaldoc` (with `=legal`, one OK on the index so the boot lands on a pushed
-  document — `fps:legal-document`) and `/tmp/nativejelly-alert` (with `=privacy`, open the
+  `stall_ceiling_ms`, graded from `worstframe=` and `FRAMEDROP`): `/tmp/nativestash-modalosc` (with
+  `nativestash-settings=root`, open and dismiss Settings every 1.5 s — `fps:modal-ramp`),
+  `/tmp/nativestash-legaldoc` (with `=legal`, one OK on the index so the boot lands on a pushed
+  document — `fps:legal-document`) and `/tmp/nativestash-alert` (with `=privacy`, open the
   "Delete all local data?" decision alert, deleting nothing — `fps:decision-alert`); and the
-  Search pair: `/tmp/nativejelly-search[=<query>]` (boot straight into Search with the field already
+  Search pair: `/tmp/nativestash-search[=<query>]` (boot straight into Search with the field already
   holding `<query>` — the seed is not a convenience, since neither the harness nor `sim-shot` can
   type and the TV's own keyboard is raised by a user, so without it every headless look at this
-  screen is the empty state) and `/tmp/nativejelly-searchosc` (sweep the result shelves' focus down↔up
+  screen is the empty state) and `/tmp/nativestash-searchosc` (sweep the result shelves' focus down↔up
   perpetually, 350 ms per step reversing every 3 s — the same cadence and the same CLOCK reversal
   as `homeosc`; `libosc` shares the cadence and reverses at its document's ends instead, above). The
-  oscillator does NOT reach the screen on its own: pair it with `nativejelly-search`, and with a query
+  oscillator does NOT reach the screen on its own: pair it with `nativestash-search`, and with a query
   the library actually matches, or `fps:search-type` has no shelves to sweep. Design, and the
   on-screen-keyboard research behind the field (four traps, two dead ends): **`docs/search.md`**.
-  `/tmp/nativejelly-playlists` (boot to the Playlists tab, browsing the current server's lists) and
-  `/tmp/nativejelly-keyosc=<down|right>` (press the axis's forward key every 350 ms for 3 s, then its
+  `/tmp/nativestash-playlists` (boot to the Playlists tab, browsing the current server's lists) and
+  `/tmp/nativestash-keyosc=<down|right>` (press the axis's forward key every 350 ms for 3 s, then its
   backward key, perpetually, on whatever screen holds focus — `searchosc`'s cadence for screens with no
   oscillator of their own): `fps:playlists-scroll` pairs the two (`down`), `fps:playlists-idle` takes
   the oscillator away, and `fps:detail-cast-scroll` walks a cast row of at least 30 people
-  (`right`, after `nativejelly-detailsec=1` and `nativejelly-detailcol=20` seat it; the oscillator
+  (`right`, after `nativestash-detailsec=1` and `nativestash-detailcol=20` seat it; the oscillator
   waits for that walk and always starts with the forward leg); `fps:detail-cast-idle` seats a card
   past the 24th (`detailcol=25`) with no oscillator and must settle. `fps:playlists-scroll` needs at
   least 60 playlists, ten rows, so that every press of a leg moves the grid.
   Plus
-  `/tmp/nativejelly-navosc[=<ratingKey>]` (bounce the ROUTE every 1400 ms through the real press path —
+  `/tmp/nativestash-navosc[=<ratingKey>]` (bounce the ROUTE every 1400 ms through the real press path —
   the only scenes that change route, and so the only ones that sample the whole-screen page
   cross-fade `ui::nav` draws. EMPTY = Home↔the first library section, the two pages that SHARE the
   top tab bar (`fps:home-library-nav`); a ratingKey = Home↔that item's DETAIL page instead, which
   has no shared chrome, a hero backdrop and ambient ground on the far side, and a real teardown at
   the fade floor (`fps:home-detail-nav`). Both boot to Home). The COUNTED stress-bench twins of
-  the two above: `/tmp/nativejelly-pushbench[=<n>[,<ratingKey>]]` (n push→settle→pop cycles rotating
+  the two above: `/tmp/nativestash-pushbench[=<n>[,<ratingKey>]]` (n push→settle→pop cycles rotating
   Detail/Person/Library, default n=100 — `fps:push-100`) and
-  `/tmp/nativejelly-modalbench[=<n>[,<ratingKey>]]` (n present→settle→dismiss cycles rotating every
+  `/tmp/nativestash-modalbench[=<n>[,<ratingKey>]]` (n present→settle→dismiss cycles rotating every
   modal Style reachable without a TV-only gesture — `fps:modal-100`); both log one `bench:` line
   per cycle (worst-frame ms, presented frames, RSS, first-frame ms, missed refreshes per half) and a `bench: ... done` line once, then go
-  idle, graded by `tests/run.py`'s `grade_bench`. A third, `/tmp/nativejelly-deepbench[=<depth>[,<ratingKey>]]`
+  idle, graded by `tests/run.py`'s `grade_bench`. A third, `/tmp/nativestash-deepbench[=<depth>[,<ratingKey>]]`
   (default depth=100 — `fps:deep-100`), does not round-trip: it pushes `depth` pages with NO pop in
   between, rotating Detail/Person only (never Library — its only entry point is a peer swap,
   `NavOp::SelectTab`, that would collapse the very depth this scene builds, see
@@ -1969,12 +1969,12 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   time — `2*depth` `bench: kind=deep` lines, each ONE nav op (`dir=push|pop`, plus `depth=`), and a
   `bench: kind=deep done … rss_root_kb=<r>` line once, graded by `grade_deep_bench` (adds
   `bench_depth_rss_kb`/`bench_root_rss_kb` to the STRESS family, above). See `dev::scenarios::bench`'s module doc. Plus
-  `/tmp/nativejelly-itemmenu` (snap into the grid, then open the **press-and-hold card context menu**
+  `/tmp/nativestash-itemmenu` (snap into the grid, then open the **press-and-hold card context menu**
   on the focused card — `route=home overlay=itemmenu` since UI-restructure phase 10, when the menu
   became a `ModalStack` surface and `route=itemmenu` stopped existing; the interactive path is a
-  real ≥500 ms hold, which no boot trigger can express). Note `/tmp/nativejelly-press` is its TAP twin: it now schedules its own release
+  real ≥500 ms hold, which no boot trigger can express). Note `/tmp/nativestash-press` is its TAP twin: it now schedules its own release
   ~150 ms in, because a down with no up is past `press::LONG_MS` and is a HOLD, not a tap.
-  Remote-driving: `/tmp/nativejelly-remote` is **not** a trigger — the app mkfifos and drains it
+  Remote-driving: `/tmp/nativestash-remote` is **not** a trigger — the app mkfifos and drains it
   every frame on every boot (so it never affects the picker; its DIAG entry is a permanent
   requirement, not an exception). Write key tokens like `down`/`ok`, or pointer clicks `ck:X,Y`
   in authored 1920x1080 coords, and they replay through the real key/pointer handlers. `ok` is a
@@ -1985,12 +1985,12 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   `hang-raw:<ms>` sleeps without a label; both accept unsigned decimal u64 milliseconds capped at
   5000, via `tools/tv-session.sh key hang:1000` or `key hang-raw:1000` with the existing TV lock.
   With `threadcheck`, `hang` aborts before sleeping; `hang-raw` warns above 250 ms and signals the
-  main thread at >=2000 ms. Write `log` into `/tmp/nativejelly-guard` before launching to disable
+  main thread at >=2000 ms. Write `log` into `/tmp/nativestash-guard` before launching to disable
   both fatal paths while retaining logs and warnings (`guard=log` is file-content notation).
   `tools/stream-screen.py` is the host driver — its page maps browser clicks on the streamed
   picture to `ck:` tokens (hover is deliberately NOT forwarded — it used to park app focus on a
   tab pill so the next ENTER opened the library). The one real trigger here is
-  `/tmp/nativejelly-capture[=port]` (the in-app live UI capture stream:
+  `/tmp/nativestash-capture[=port]` (the in-app live UI capture stream:
   the app's own GLES frames over TCP — **:8910 stable, :8911 debug, :8912 nightly**
   when the trigger names no port (`capture::default_port`; `make -s print-appport` is the same rule
   for the shell, and is what `tools/tv-session.sh` hands `stream-screen.py --app-port`). Two
@@ -2004,7 +2004,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   and `ff.rs`'s `venc` section (the device-verified FFmpeg ABI offsets + the RGBA→NV12-NEON
   colorspace path). `make deploy` also ships the NDK's NEON libjpeg-turbo next to the binary
   best-effort, which JPEG mode dlopen's).
-  **Any `nativejelly-*` file in the install's runtime root marks the boot as automated and suppresses
+  **Any `nativestash-*` file in the install's runtime root marks the boot as automated and suppresses
   the boot who's-watching picker** unless it is EXEMPT — and the exemption list is **`dev::DIAG` in
   `rust-modules/src/dev.rs`, and only that**. This line used to transcribe it as the logs plus five
   names, and the array had already grown well past that — the GPU-time log, the hardware-counter
@@ -2012,10 +2012,10 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   rots here without anything failing, because nothing compiles this file. Read the array; its doc
   comment carries the reasoning per entry, and it is the thing to extend when a new diagnostic must
   not move the boot screen out from under the very session it was armed to watch.
-  `/tmp/nativejelly-token` beats the stored session entirely — so headless runs always land on a
+  `/tmp/nativestash-token` beats the stored session entirely — so headless runs always land on a
   deterministic Home.
-  `/tmp/nativejelly-pickuser=<index>` forces the picker anyway and auto-picks that roster tile.
-- **`/tmp/nativejelly-consent` is the same escape hatch for the CONSENT question**, and it exists
+  `/tmp/nativestash-pickuser=<index>` forces the picker anyway and auto-picks that roster tile.
+- **`/tmp/nativestash-consent` is the same escape hatch for the CONSENT question**, and it exists
   because that screen is suppressed BY the presence of any trigger — so without an override it is
   the one screen in the app that cannot be reached headlessly at all: arming anything to reach it
   is what hides it. It forces the question regardless of a stored decision, so it is also how the
@@ -2029,7 +2029,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   the point, and this line read "NO credentials" flatly — which stops a reader before they reach
   it. A build with no credential compiled in cannot report at all, which is the guarantee that
   replaced the cargo feature that used to claim it. PMS access comes
-  from the signed-in session (QR login) or, for automated runs only, `/tmp/nativejelly-token` — which
+  from the signed-in session (QR login) or, for automated runs only, `/tmp/nativestash-token` — which
   `tests/run.py` always injects (it reads the owner token from the gitignored
   `src/config.local.h` on the HOST; that macro is never compiled in). An interactive boot with
   no session lands on the QR sign-in screen.
@@ -2056,7 +2056,7 @@ path. Never run only this one before a release. `tests/README.md` has the tier t
   theirs (`app/bridge.rs`'s `back_at_the_first_consent_stage_is_the_root_press_and_leaves_the_question_up`
   pins both halves). A default BACK is no longer a quit anywhere — the remote's EXIT key
   still is, and `closeByAppId` is still how `make kill`, `tests/run.py` and `tools/tv-session.sh`
-  close the app — so the `/tmp/nativejelly-noexitconfirm` bypass went with the "Exit PlxNative?"
+  close the app — so the `/tmp/nativestash-noexitconfirm` bypass went with the "Exit PlxNative?"
   alert it existed for (both retired 2026-09-03). Text
   entry is the **television's own keyboard**, raised by plain `SDL_StartTextInput` — the backend is
   in LG's Wayland driver, not the webOS extension API, which is why `SDL_webOS.h` looks like it has

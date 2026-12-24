@@ -7,7 +7,7 @@
 //! simulator instances launched together drift apart within seconds, and a comparison assembled by
 //! matching log lines can silently pair two different pictures. All three bit this work.
 //!
-//! So the ground becomes an input. `nativejelly-testpat=<spec>` at boot, or the `pat:<spec>` remote
+//! So the ground becomes an input. `nativestash-testpat=<spec>` at boot, or the `pat:<spec>` remote
 //! token live, replaces the page's picture with a pattern we choose:
 //!
 //! | spec | what it is | what it answers |
@@ -212,7 +212,7 @@ pub(crate) fn set(spec: &str) -> bool {
     true
 }
 
-/// Armed at boot from `/tmp/nativejelly-testpat`. Called once, from the same place every other
+/// Armed at boot from `/tmp/nativestash-testpat`. Called once, from the same place every other
 /// boot trigger is read.
 pub(crate) fn boot() {
     if let Some(v) = nj_base::devtrig::read("testpat") {

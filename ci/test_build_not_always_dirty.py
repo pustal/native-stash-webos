@@ -12,7 +12,7 @@ Two halves, both reading cargo's own `--message-format=json` records (only lines
 objects with a `reason` are looked at; `cargo test` also prints harness text on stdout):
 
 * `SecondBuildIsFreshTests` builds the real crate twice from `rust-modules/` and demands that the
-  second run recompiled nothing of the crate: every `nativejelly_modules` (and `nj_platform`, the
+  second run recompiled nothing of the crate: every `nativestash_modules` (and `nj_platform`, the
   layer crate whose own build script generates the catalog, and `nj_gfx`, whose build script
   compiles the nanosvg object for its own test binary) compiler-artifact is `fresh`, and the
   crate's build script did not write its output again (cargo replays a
@@ -57,8 +57,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 RUST = ROOT / "rust-modules"
-CRATE = "nativejelly_modules"  # the lib target's name (underscored)
-PACKAGE = "nativejelly-modules"  # the package's name, as it appears in a package_id
+CRATE = "nativestash_modules"  # the lib target's name (underscored)
+PACKAGE = "nativestash-modules"  # the package's name, as it appears in a package_id
 # The layer crate that owns a build script of its own (catalog + install identities): it must not be
 # always-dirty either, or every crate above it would rebuild with it.
 PLATFORM_CRATE = "nj_platform"
@@ -66,9 +66,9 @@ GFX_CRATE = "nj_gfx"
 NIGHTLY = os.environ.get("RUST_NIGHTLY", "nightly")
 
 
-# The invocation `make check`'s lab line runs (Makefile, "cargo check --lib --tests -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features
+# The invocation `make check`'s lab line runs (Makefile, "cargo check --lib --tests -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net --features
 # lab-diagnostics"); identical arguments and CARGO_INCREMENTAL make the first run here a reuse.
-LIB_ARGS = ["check", "--lib", "--tests", "-p", "nativejelly-modules", "-p", "nj_base", "-p", "nj_machine", "-p", "nj_platform", "-p", "nj_gfx", "-p", "nj_net", "--features", "lab-diagnostics"]
+LIB_ARGS = ["check", "--lib", "--tests", "-p", "nativestash-modules", "-p", "nj_base", "-p", "nj_machine", "-p", "nj_platform", "-p", "nj_gfx", "-p", "nj_net", "--features", "lab-diagnostics"]
 
 
 def cargo_env():
@@ -99,7 +99,7 @@ def json_records(stdout):
 def package_of(record):
     """The package name inside a record's `package_id`, for both the old and the new id spelling."""
     pid = record.get("package_id") or ""
-    if "#" in pid:  # `path+file:///…/rust-modules#nativejelly-modules@0.7.0` or `…/name#0.7.0`
+    if "#" in pid:  # `path+file:///…/rust-modules#nativestash-modules@0.7.0` or `…/name#0.7.0`
         head, tail = pid.rsplit("#", 1)
         if "@" in tail:
             return tail.split("@", 1)[0]
@@ -264,7 +264,7 @@ class MakeAndBareCargoShareAFingerprintTests(unittest.TestCase):
 
 STUB_MANIFEST = """\
 [package]
-name = "nativejelly-modules"
+name = "nativestash-modules"
 version = "0.7.0"
 edition = "2021"
 build = "build.rs"

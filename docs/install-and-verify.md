@@ -1,16 +1,16 @@
-# Installing Native Jelly
+# Installing Native Stash
 
-Native Jelly is not yet available in the LG Content Store. You can install it on a regular LG webOS TV using LG's Developer Mode and a computer. **No root is required.**
+Native Stash is not yet available in the LG Content Store. You can install it on a regular LG webOS TV using LG's Developer Mode and a computer. **No root is required.**
 
 ## Already have Homebrew Channel?
 
-Native Jelly is in the official Homebrew Channel catalogue, so there is nothing to add: open **Homebrew Channel** on your TV, find **Native Jelly** in the app list, and select **Install**. Then [open Native Jelly and sign in](#4-open-native-jelly-and-sign-in).
+Native Stash is in the official Homebrew Channel catalogue, so there is nothing to add: open **Homebrew Channel** on your TV, find **Native Stash** in the app list, and select **Install**. Then [open Native Stash and sign in](#4-open-native-stash-webos-and-sign-in).
 
 Updates arrive through the same entry: select **Update** when Homebrew Channel offers one. The catalogue lists only stable releases, and Homebrew Channel checks each download against the release's own manifest hash before installing it.
 
 ### Add the Native-Webos repository
 
-Before the official listing was approved, Native Jelly was installed from the Native-Webos repository, which publishes the same stable releases. If you added it then, it keeps working and you can leave it or remove it; you do not need it for a new installation. Its address, under **Settings → Repositories** in Homebrew Channel, is:
+Before the official listing was approved, Native Stash was installed from the Native-Webos repository, which publishes the same stable releases. If you added it then, it keeps working and you can leave it or remove it; you do not need it for a new installation. Its address, under **Settings → Repositories** in Homebrew Channel, is:
 
 ```
 https://native-webos.github.io/webos-apps-repo/api/apps.json
@@ -27,7 +27,7 @@ You will need:
 - a Mac, Windows PC, or Linux computer for the setup described here;
 - the TV and computer on the **same local network**.
 
-The route is **set up the TV → connect from your computer → install Native Jelly**. No LG SDK or IDE is required.
+The route is **set up the TV → connect from your computer → install Native Stash**. No LG SDK or IDE is required.
 
 > **Important:** Developer Mode needs periodic renewal. If it expires and LG disables Developer Mode, apps installed through it are removed. This applies to both installation options below, including Homebrew Channel installed through Developer Mode. [How to keep the apps installed](#important-developer-mode-expires).
 
@@ -62,53 +62,53 @@ The route is **set up the TV → connect from your computer → install Native J
    Keep the Developer Mode defaults: **Username** `prisoner`, **Port** `9922`, and **Authentication** `Dev Mode`. The wizard sets these for you.
 5. Finish adding the TV. In Dev Manager, open **Apps** and check that the **Installed** tab can load the TV's apps.
 
-**Ready to continue:** Dev Manager can display the TV's installed apps. If it cannot connect, see [Connection problems](#connection-problems) before downloading Native Jelly.
+**Ready to continue:** Dev Manager can display the TV's installed apps. If it cannot connect, see [Connection problems](#connection-problems) before downloading Native Stash.
 
-## 3. Choose how to install Native Jelly
+## 3. Choose how to install Native Stash
 
-Both options install Native Jelly; neither unlocks extra Native Jelly features. The difference is how you install and manage updates.
+Both options install Native Stash; neither unlocks extra Native Stash features. The difference is how you install and manage updates.
 
 | | Direct installation | Through Homebrew Channel |
 |---|---|---|
-| **What you add to the TV** | Native Jelly only. | Homebrew Channel, then Native Jelly. |
+| **What you add to the TV** | Native Stash only. | Homebrew Channel, then Native Stash. |
 | **How you update** | Install a newer `.ipk` from your computer using Dev Manager. | Open Homebrew Channel on the TV and select **Update** when available. |
 | **Why choose it** | Fewer steps and no extra catalogue app. | Browse other homebrew apps and install updates with the TV remote. |
 
 **Both options use the Developer Mode setup above and need the same session renewal.** Installing Homebrew Channel does not remove that requirement. Its catalogue can also contain apps with their own requirements; not every homebrew app works on every TV.
 
-### Option A — install Native Jelly directly
+### Option A — install Native Stash directly
 
-**The shorter route if you only want Native Jelly.**
+**The shorter route if you only want Native Stash.**
 
-1. On your computer, open the [latest Native Jelly release](https://github.com/sostk/native-jelly/releases/latest).
-2. Under **Assets**, download **`com.sostk.nativejelly_X.Y.Z_arm.ipk`**. `X.Y.Z` is the release's version number. The `.ipk` is the TV app, not something to open on your computer; the manifest and source archives are not installers.
+1. On your computer, open the [latest Native Stash release](https://github.com/pustal/native-stash-webos/releases/latest).
+2. Under **Assets**, download **`io.github.pustal.nativestash_X.Y.Z_arm.ipk`**. `X.Y.Z` is the release's version number. The `.ipk` is the TV app, not something to open on your computer; the manifest and source archives are not installers.
 3. For a manual download, [check the package against the release checksum](#verifying-the-package) before installing it.
 4. In Dev Manager, select your TV, open **Apps**, and click **Install**. Choose the downloaded `.ipk`.
-5. Wait for installation to finish and check that **Native Jelly** appears under **Installed**.
+5. Wait for installation to finish and check that **Native Stash** appears under **Installed**.
 
-Continue to [step 4](#4-open-native-jelly-and-sign-in). You do not need to install Homebrew Channel as well.
+Continue to [step 4](#4-open-native-stash-webos-and-sign-in). You do not need to install Homebrew Channel as well.
 
 For future updates, repeat this with the newer `.ipk`. Install over the existing app rather than uninstalling it first.
 
-### Option B — install Homebrew Channel, then Native Jelly
+### Option B — install Homebrew Channel, then Native Stash
 
 **Choose this for a catalogue and app updates on the TV.** Homebrew Channel is a separate TV app; you still use your computer for this initial setup.
 
 1. In **Dev Manager on your computer**, select your TV and open **Apps → Available**. This is the webOS Homebrew catalogue.
 2. Find **Homebrew Channel**, open its entry, and select **Install**.
 3. Wait for installation to finish. **On your TV**, open **Homebrew Channel** from the app launcher.
-4. Find **Native Jelly** in Homebrew Channel's app list, open its entry, and select **Install**.
-5. Wait for installation to finish, then continue to [step 4](#4-open-native-jelly-and-sign-in).
+4. Find **Native Stash** in Homebrew Channel's app list, open its entry, and select **Install**.
+5. Wait for installation to finish, then continue to [step 4](#4-open-native-stash-webos-and-sign-in).
 
-For future updates, open Native Jelly's entry in Homebrew Channel and select **Update** when offered. Updates are installed when you select them, not automatically.
+For future updates, open Native Stash's entry in Homebrew Channel and select **Update** when offered. Updates are installed when you select them, not automatically.
 
-## 4. Open Native Jelly and sign in
+## 4. Open Native Stash and sign in
 
-Open **Native Jelly** from the TV's app launcher. Enter your Jellyfin server address and sign in with a password or Quick Connect. If your server is reached under a path, such as `https://example.com/jellyfin`, enter the whole address including the path.
+Open **Native Stash** from the TV's app launcher. Enter your Jellyfin server address and sign in with a password or Quick Connect. If your server is reached under a path, such as `https://example.com/jellyfin`, enter the whole address including the path.
 
-**Installation is complete.** You can now use Native Jelly from the TV launcher. The remaining setup responsibility is keeping Developer Mode active, as described below.
+**Installation is complete.** You can now use Native Stash from the TV launcher. The remaining setup responsibility is keeping Developer Mode active, as described below.
 
-Native Jelly is free and open source. If it's useful to you, you can [support it on Ko-fi](https://ko-fi.com/swastikpoudel).
+Native Stash is free and open source. If it's useful to you, you can [support it on Ko-fi](https://ko-fi.com/pustal).
 
 ## Important: Developer Mode expires
 
@@ -132,11 +132,11 @@ See [LG's session guidance](https://webostv.developer.lge.com/develop/getting-st
 
 **The apps disappeared:** check **Dev Mode Status** and **Remain Session**. If Developer Mode has been disabled, enable it again and reinstall the apps using the same route.
 
-**Native Jelly opens but your libraries are missing:** make sure you signed in to a Jellyfin server that is reachable. Native Jelly does not include a media library or set up Jellyfin for you.
+**Native Stash opens but your libraries are missing:** make sure you signed in to a Jellyfin server that is reachable. Native Stash does not include a media library or set up Jellyfin for you.
 
-For more connection help, see [webOSbrew's troubleshooting guide](https://www.webosbrew.org/devmode/#troubleshooting). To [report a Native Jelly problem](https://github.com/sostk/native-jelly/issues), include your TV model, webOS version, Native Jelly version, installation method, and the exact error. Do not post passwords, Passphrase, Jellyfin tokens, or screenshots containing them.
+For more connection help, see [webOSbrew's troubleshooting guide](https://www.webosbrew.org/devmode/#troubleshooting). To [report a Native Stash problem](https://github.com/pustal/native-stash-webos/issues), include your TV model, webOS version, Native Stash version, installation method, and the exact error. Do not post passwords, Passphrase, Jellyfin tokens, or screenshots containing them.
 
-If Native Jelly itself is installed and opens but something inside it doesn't work — sign-in, playback, or anything else — see [Troubleshooting](troubleshooting.md).
+If Native Stash itself is installed and opens but something inside it doesn't work — sign-in, playback, or anything else — see [Troubleshooting](troubleshooting.md).
 
 ---
 
@@ -146,7 +146,7 @@ The installation walkthrough ends above. The sections below are a technical refe
 
 The app runs in LG's normal sandbox: an unprivileged uid, chrooted, under the stock jail profile. `appinfo.json` declares two ACGs, `database.operation` and `securitykey.operation` — both are the storage helper's, for the local DB8 keystore and the platform key manager it uses to keep your sign-in off plain disk; neither reaches the network or anything outside this app's own data.
 
-Per-release facts — the hash, sizes, payload, and what was tested on which set — are in that version's [technical audit](https://github.com/sostk/native-jelly/tree/main/docs/release-audits).
+Per-release facts — the hash, sizes, payload, and what was tested on which set — are in that version's [technical audit](https://github.com/pustal/native-stash-webos/tree/main/docs/release-audits).
 
 ### Which file to download
 
@@ -154,8 +154,8 @@ A release attaches five files. **For a direct installation, you need the first o
 
 | File | What it is |
 |---|---|
-| `com.sostk.nativejelly_X.Y.Z_arm.ipk` | The app. |
-| `com.sostk.nativejelly.manifest.json` | The Homebrew Channel manifest — how the Channel finds and verifies the update. |
+| `io.github.pustal.nativestash_X.Y.Z_arm.ipk` | The app. |
+| `io.github.pustal.nativestash.manifest.json` | The Homebrew Channel manifest — how the Channel finds and verifies the update. |
 | `ipk.sha256` | The checksum, for `sha256sum -c`. |
 | `ffmpeg-9.0.tar.xz` | The pristine upstream FFmpeg source, published because we are obliged to. |
 | `build-ffmpeg.sh` | The complete configure invocation that produced the bundled FFmpeg libraries. |
@@ -167,14 +167,14 @@ Nothing in this distribution chain is code-signed, so the SHA-256 published with
 Download `ipk.sha256` from the same release as the `.ipk` and open a terminal in the download folder. Replace `X.Y.Z` with the version you downloaded. On macOS and Windows, compare the printed hash with the one in `ipk.sha256`; on Linux, the check below should report `OK`. **Do not install the package if the hashes do not match.**
 
 ```sh
-shasum -a 256 com.sostk.nativejelly_X.Y.Z_arm.ipk              # macOS
+shasum -a 256 io.github.pustal.nativestash_X.Y.Z_arm.ipk              # macOS
 sha256sum -c ipk.sha256                                    # Linux, with the checksum asset beside it
-certutil -hashfile com.sostk.nativejelly_X.Y.Z_arm.ipk SHA256 # Windows
+certutil -hashfile io.github.pustal.nativestash_X.Y.Z_arm.ipk SHA256 # Windows
 ```
 
-[Return to direct installation](#option-a--install-nativejelly-directly) after checking the file.
+[Return to direct installation](#option-a--install-nativestash-directly) after checking the file.
 
-**If Homebrew Channel installs Native Jelly from its catalogue, you have nothing to verify manually.** It fetches that release's `com.sostk.nativejelly.manifest.json`, hashes the download on the television, and refuses to install a package that does not match.
+**If Homebrew Channel installs Native Stash from its catalogue, you have nothing to verify manually.** It fetches that release's `io.github.pustal.nativestash.manifest.json`, hashes the download on the television, and refuses to install a package that does not match.
 
 If you point Homebrew Channel at a bare `.ipk` yourself instead of installing the catalogue entry, that catalogue verification path is bypassed, so verify the package yourself.
 
@@ -192,8 +192,8 @@ This section is invariant across releases. Where a release changes one of these 
 
 All of the following are created mode `0600`:
 
-- `/tmp/nativejelly-events.log`, `/tmp/nativejelly-stderr.log` and `/tmp/nativejelly-crash.log` — the first two are truncated each launch, while the crash log is append-only so it survives a restart. Every line is scrubbed **before it is written**: tokens, header and query credentials, hostnames, bare addresses, Jellyfin item ids, search queries, and your server and user names are rewritten. Media titles, search terms, and subtitle text are never written at all. What remains includes ratingKeys — server-local item numbers used to diagnose playback bugs. Someone with access to the same server could map one back to an item, so still think before posting a log publicly. [`PRIVACY.md`](https://github.com/sostk/native-jelly/blob/main/PRIVACY.md) is the full contract.
-- Your signed-in session, as `<id>-auth.json` under `/media/developer` or `/media/internal` — the access token for the Jellyfin server you signed in to. Native Jelly capability-probes the documented `com.webos.service.keymanager3` service (TV 24+) and uses its AES-GCM operation when LS2 policy permits it. The older `com.palm.keymanager` AES-CFB service is deliberately not used because it cannot authenticate ciphertext. webOS TV 4.10.2 has neither usable service, so the compatible result there is an atomically replaced, app-owned mode-0600 file. A protected file is never silently downgraded during a temporary service failure. The probe is an ordinary application-service call and the fallback needs no root service or root-only HAL API; store entitlement for Key Manager is still capability-tested at runtime rather than assumed from the OS version.
+- `/tmp/nativestash-events.log`, `/tmp/nativestash-stderr.log` and `/tmp/nativestash-crash.log` — the first two are truncated each launch, while the crash log is append-only so it survives a restart. Every line is scrubbed **before it is written**: tokens, header and query credentials, hostnames, bare addresses, Jellyfin item ids, search queries, and your server and user names are rewritten. Media titles, search terms, and subtitle text are never written at all. What remains includes ratingKeys — server-local item numbers used to diagnose playback bugs. Someone with access to the same server could map one back to an item, so still think before posting a log publicly. [`PRIVACY.md`](https://github.com/pustal/native-stash-webos/blob/main/PRIVACY.md) is the full contract.
+- Your signed-in session, as `<id>-auth.json` under `/media/developer` or `/media/internal` — the access token for the Jellyfin server you signed in to. Native Stash capability-probes the documented `com.webos.service.keymanager3` service (TV 24+) and uses its AES-GCM operation when LS2 policy permits it. The older `com.palm.keymanager` AES-CFB service is deliberately not used because it cannot authenticate ciphertext. webOS TV 4.10.2 has neither usable service, so the compatible result there is an atomically replaced, app-owned mode-0600 file. A protected file is never silently downgraded during a temporary service failure. The probe is an ordinary application-service call and the fallback needs no root service or root-only HAL API; store entitlement for Key Manager is still capability-tested at runtime rather than assumed from the OS version.
 
 The app does not persist the last screen: an authenticated cold launch starts on Home. Upgrades remove the retired `<id>-lastplace.json` bookmark written by older builds.
 
@@ -209,7 +209,7 @@ the Jellyfin server you signed in to, over HTTPS whenever a token is present, ex
 
 Stable builds refuse token-bearing plaintext HTTP, with one exception that is yours to make: for a server that is reached over http, the sign-in screen asks **Connect without encryption?** before it sends anything that signs you in. The answer covers that server at that address only. Each time it connects — at start and on return from the background — the app first checks, without credentials, that the same server answers there, and the permission that check earns is never stored. Settings → **Unencrypted connections** lists the answers and turns each one off or back on; turning one off takes effect at once. Developer-trigger builds may enable plaintext for a local lab and log that exception.
 
-**Only if you switch them on**, the app also reaches Sentry and PostHog in the European Union. They have separate switches, both are off by default, and both are reversible. [`PRIVACY.md`](https://github.com/sostk/native-jelly/blob/main/PRIVACY.md) describes them in full.
+**Only if you switch them on**, the app also reaches Sentry and PostHog in the European Union. They have separate switches, both are off by default, and both are reversible. [`PRIVACY.md`](https://github.com/pustal/native-stash-webos/blob/main/PRIVACY.md) describes them in full.
 
 Nothing is sent anywhere else. A build carries an endpoint only if one was compiled into it, so `strings` on the binary answers the question directly, and each release audit reports what it found there.
 

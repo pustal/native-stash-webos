@@ -1,13 +1,13 @@
 name: Compatibility report
-description: Tell us how Native Jelly runs on your TV, whether it works or not
+description: Tell us how Native Stash runs on your TV, whether it works or not
 title: "Compatibility report: <TV model> (<year>, webOS <version>)"
 labels: ["compatibility"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for trying Native Jelly. A report that says it works is just as useful as one that
-        says it does not: the [compatibility table](https://github.com/sostk/native-jelly/blob/main/docs/compatibility.md)
+        Thank you for trying Native Stash. A report that says it works is just as useful as one that
+        says it does not: the [compatibility table](https://github.com/pustal/native-stash-webos/blob/main/docs/compatibility.md)
         is built from these. Do not include your server address, account name or any token.
   - type: input
     id: tv
@@ -28,9 +28,9 @@ body:
   - type: input
     id: app
     attributes:
-      label: Native Jelly version
+      label: Native Stash version
       description: In the app, Settings > About. Say if it is a nightly.
-      placeholder: "0.13.0"
+      placeholder: "0.1.0"
     validations:
       required: true
   - type: dropdown

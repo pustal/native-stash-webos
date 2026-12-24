@@ -1,7 +1,7 @@
 //! Install-identity code generation, shared by the two build scripts that need it.
 //!
 //! `platform/src/storage/state.rs` is compiled into BOTH the `nj_platform` library and the
-//! `nativejelly-storage` helper (the helper is its own workspace package and does not depend on the
+//! `nativestash-storage` helper (the helper is its own workspace package and does not depend on the
 //! application crates), and it
 //! `include!`s the `Flavor` enum generated here from `ci/install-identities.json`. Each package's
 //! `build.rs` pulls this file in with `#[path]` and calls [`emit`], so the schema cannot drift
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// DB8 `_id`s upstream PlxNative (`com.beb.plxnative*`) writes into its own private kinds. DB8
 /// IDs are global across every kind on the TV, so an install that reuses one cannot read or write
 /// its state while PlxNative is also installed (issue #39: `get` refused with -3963). They may only
-/// appear here as a `legacy_object_id`, the id an older Native Jelly build migrates away from.
+/// appear here as a `legacy_object_id`, the id an older Native Stash build migrates away from.
 const UPSTREAM_OBJECT_IDS: [&str; 3] = ["plxstate.stable", "plxstate.debug", "plxstate.night"];
 
 /// Packaging owns the identities; generating the schema here makes adding an install update

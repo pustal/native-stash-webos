@@ -7,7 +7,7 @@ import re
 import urllib.error
 import urllib.request
 
-MOCK_TOKEN = "nativejelly-mock-guest"
+MOCK_TOKEN = "nativestash-mock-guest"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

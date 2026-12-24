@@ -1,10 +1,10 @@
-//! Native Jelly — an unofficial native Jellyfin client for LG webOS.
-//! Copyright © 2026 Gleb Linnik and Native Jelly contributors. Licensed under GPL-3.0-or-later;
+//! Native Stash — an unofficial native Jellyfin client for LG webOS.
+//! Copyright © 2026 Gleb Linnik and Native Stash contributors. Licensed under GPL-3.0-or-later;
 //! see LICENSE at the repository root, and THIRD-PARTY-NOTICES.md for the components this links
 //! or redistributes. Fork of PlxNative. Not affiliated with, endorsed by, or sponsored by the
 //! Jellyfin project or LG Electronics.
 //!
-//! nativejelly-modules — the Rust app core, built as a staticlib and linked into the C
+//! nativestash-modules — the Rust app core, built as a staticlib and linked into the C
 //! boot shim. The crate's C surface is tiny: C calls `nj_run` (port.rs), writes the fallback
 //! image marker through `nj_crash_write_image_marker`, re-enters the native-crash spool through
 //! `nj_sentry_spool_external`, and forwards the two Starfish callbacks (`sf_on_event`/
@@ -19,7 +19,7 @@ mod browse; // Library browse: per-section paged catalog (sparse store + off-thr
 mod capture; // dev live UI capture stream: own-GLES-frame grab → MPEG1/TS or JPEG → TCP (UI plane only)
 mod coldstart; // retires old last-page bookmarks; authenticated cold boots now stay on Home
 mod curlio; // the HTTPS media plane: a remote file pulled by byte range over libcurl-multi (stream.rs is the plaintext-socket twin)
-mod dev; // the /tmp/nativejelly-* trigger surface, behind one `devtriggers` feature — read it before adding a trigger
+mod dev; // the /tmp/nativestash-* trigger surface, behind one `devtriggers` feature — read it before adding a trigger
 #[macro_use]
 mod diag; // typed usage schema plus log/lab scrub, ring and zlib; native crashes have a separate allowlist
 mod ff; // THE demuxer — the FFmpeg 9.0 this app BUNDLES and pins (majors 63/63/61), dlopen'd by absolute path beside the binary, never the television's
@@ -27,6 +27,7 @@ mod focusprobe; // dev: one diffable line naming everything app.rs's key ladder 
 mod hls; // strict parser/auth/timeline for the measured PMS and Jellyfin HLS shapes
 mod http; // the ONE door out of the control plane: dispatch a catalog REST request on its origin's scheme (stream.rs for http, net.rs/libcurl for https)
 mod jf; // Jellyfin behind the catalog::Client facade: seat registry, DTOs, DTO→catalog conversion, ops
+mod stash; // Stash behind the same facade: answers the Jellyfin requests from Stash's GraphQL API
 mod lab; // Cloud Lab bridge: pinned diagnostic uploads + optional outbound command long-poll
 mod metadata; // item detail data layer (detail page): full metadata + seasons/episodes + cast + related
 mod person; // person/actor page data layer: the header handed in by the cast row + /library/people/{id}/media
@@ -79,7 +80,7 @@ pub fn sim_events_log() -> std::path::PathBuf {
 }
 
 /// The port holds `nj_run`, the C entry the simulator binary calls too. It is reached by path
-/// (`nativejelly_modules::port::nj_run`) so the SAME entry the C shim calls is the one called, with
+/// (`nativestash_modules::port::nj_run`) so the SAME entry the C shim calls is the one called, with
 /// the compiler checking the signature. It previously re-declared `nj_run` in its own `extern "C"`
 /// block, which meant the one binary whose whole premise is "cannot drift from the shipped boot
 /// path" was the one place a signature change would become a silent ABI mismatch instead of a

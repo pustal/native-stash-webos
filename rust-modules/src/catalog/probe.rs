@@ -219,7 +219,7 @@ fn tier(c: &Connection) -> Location {
 }
 
 /// The tier of an origin that arrived WITHOUT a plex.tv connection list to read a flag off — the
-/// `nativejelly-token` boot, whose host and port are compiled into the C shim. Before this existed
+/// `nativestash-token` boot, whose host and port are compiled into the C shim. Before this existed
 /// that path passed `None`, which is "nothing has said" and is the one answer that is certainly
 /// wrong: it left [`Client::link`](super::client::Client::link) unknown, so `abr::bootstrap` never
 /// ran and **Auto could not choose Original on a gigabit LAN** — on the exact boot path the device

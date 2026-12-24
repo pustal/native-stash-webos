@@ -352,7 +352,7 @@ impl RouteSurface {
     /// Settings arm (Privacy & data → Done) and `onboard::leave`'s settings arm (Favorite
     /// libraries → Done/Cancel). Both are correct at the depth the ROOT surface puts them at —
     /// pushed over the Settings root, so the pop reveals it — and both empty the stack when the
-    /// surface was booted ROOTED at that page, which `/tmp/nativejelly-settings=privacy|home` does
+    /// surface was booted ROOTED at that page, which `/tmp/nativestash-settings=privacy|home` does
     /// (`app/run.rs`'s boot-target match). A `RELEASE` build compiles `devtrig::read` out and always
     /// roots at `SettingsPage::Root`, so this was never a shipping bug — but a Pop with nothing
     /// under it is a statement the page means ("close me"), not an accident to be guarded against
@@ -1256,15 +1256,20 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             );
         }
     }
-    let privacy = FormSection::new(nj_platform::i18n::msg::settings_privacy_section())
-        .item(
+    let mut privacy = FormSection::new(nj_platform::i18n::msg::settings_privacy_section());
+    // The reporting choices only exist in a build that can send reports
+    // (`telemetry::reporting_available`); the legal notices are always there.
+    if crate::telemetry::reporting_available() {
+        privacy = privacy.item(
             RootId::Privacy,
             RowKind::Nav(SettingsPage::Privacy),
             Action::Door,
             Row::new(nj_platform::i18n::msg::settings_privacy_title())
                 .detail(nj_platform::i18n::msg::settings_privacy_detail())
                 .chevron(true),
-        )
+        );
+    }
+    let privacy = privacy
         .item(
             RootId::Legal,
             RowKind::Nav(SettingsPage::Legal),

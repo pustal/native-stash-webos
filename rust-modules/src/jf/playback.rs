@@ -1134,6 +1134,12 @@ impl Jf<'_> {
     /// under the server's mount ([`Origin::api`]), mounted exactly once.
     fn stream_url(&self, path: String) -> StreamUrl {
         let origin = self.origin();
+        // Stash: the file's own stream (or the transcode the gateway chose), keyed with `apikey`.
+        let path = if crate::stash::active() {
+            crate::stash::media::with_key(&crate::stash::media::rewrite(&path), &self.token())
+        } else {
+            path
+        };
         StreamUrl { origin: origin.root(), path: origin.api(origin.relative(&path)) }
     }
 

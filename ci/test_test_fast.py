@@ -128,13 +128,13 @@ class TestFastRuns(unittest.TestCase):
             self.assertEqual(call["target_dir"], TDIR)
             self.assertTrue(call["cwd"].endswith("rust-modules"), call["cwd"])
             self.assertEqual(call["runtime_dir_set"], "yes")
-            self.assertRegex(call["args"], r"^\+\S+ test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net route::$")
+            self.assertRegex(call["args"], r"^\+\S+ test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net route::$")
 
     def test_no_filter_runs_the_whole_default_feature_suite(self):
         with FakeCargoHome() as fake:
             self.assertEqual(fake.run("test-fast").returncode, 0)
             (call,) = fake.calls()
-            self.assertRegex(call["args"], r"^\+\S+ test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net$")
+            self.assertRegex(call["args"], r"^\+\S+ test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net$")
             self.assertNotIn("--features", call["args"])
 
     def test_own_dir_is_neither_of_the_dirs_other_builds_use(self):

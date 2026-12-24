@@ -150,7 +150,7 @@ def main() -> int:
         NJ_SHOT_FRAME="3",
         NJ_SHOT_EXIT="1",
     )
-    events = runtime / "nativejelly-events.log"
+    events = runtime / "nativestash-events.log"
     launched_at = time.time()
     try:
         result = subprocess.run(

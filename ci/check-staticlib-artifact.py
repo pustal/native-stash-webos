@@ -16,7 +16,7 @@ import json
 import os
 import sys
 
-CRATE = "nativejelly_modules"
+CRATE = "nativestash_modules"
 
 
 def artifacts(lines):

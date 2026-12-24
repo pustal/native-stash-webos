@@ -120,7 +120,7 @@ pub(crate) enum PickerKind {
 }
 
 impl SettingsPage {
-    /// The pages a boot target opens the surface over, root first: `nativejelly-settings=picker-…`
+    /// The pages a boot target opens the surface over, root first: `nativestash-settings=picker-…`
     /// is reached as root → Playback → the picker, so BACK from it lands where an interactive
     /// visit would. Every other page is booted as the surface's root.
     pub(crate) fn boot_trail(self) -> Vec<SettingsPage> {

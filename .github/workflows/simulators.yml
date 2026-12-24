@@ -94,17 +94,17 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           xvfb-run -a -s '-screen 0 1920x1080x24' python3 tools/sim-smoke.py \
-            --binary "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/release/nativejelly-sim" \
-            --runtime "$RUNNER_TEMP/nativejelly-sim-runtime" \
+            --binary "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/release/nativestash-sim" \
+            --runtime "$RUNNER_TEMP/nativestash-sim-runtime" \
             --assets "$GITHUB_WORKSPACE/pkg" \
-            --output "$RUNNER_TEMP/nativejelly-linux.png" \
+            --output "$RUNNER_TEMP/nativestash-linux.png" \
             --core-dir "$RUNNER_TEMP/cores"
       - name: Preserve Linux capture
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: simulator-linux-${{ github.sha }}
-          path: ${{ runner.temp }}/nativejelly-linux.png
+          path: ${{ runner.temp }}/nativestash-linux.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Offscreen texture warm-up regression
@@ -124,16 +124,16 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           xvfb-run -a -s '-screen 0 1920x1080x24' python3 tests/replay_fixtures.py \
-            --sim "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/release/nativejelly-sim" \
-            --output "$RUNNER_TEMP/nativejelly-replay"
+            --sim "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/release/nativestash-sim" \
+            --output "$RUNNER_TEMP/nativestash-replay"
       - name: Preserve replay evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: simulator-replay-${{ github.sha }}
           path: |
-            ${{ runner.temp }}/nativejelly-replay/**/nativejelly-events.log
-            ${{ runner.temp }}/nativejelly-replay/**/sim.out
+            ${{ runner.temp }}/nativestash-replay/**/nativestash-events.log
+            ${{ runner.temp }}/nativestash-replay/**/sim.out
           if-no-files-found: ignore
           retention-days: 7
       - name: Install nightly Rust
@@ -155,9 +155,9 @@ jobs:
         with:
           name: simulator-linux-crash-${{ github.sha }}
           path: |
-            ${{ runner.temp }}/nativejelly-sim-runtime/nativejelly-events.log
+            ${{ runner.temp }}/nativestash-sim-runtime/nativestash-events.log
             ${{ runner.temp }}/cores
-            rust-modules/target-sim-ci/release/nativejelly-sim
+            rust-modules/target-sim-ci/release/nativestash-sim
           if-no-files-found: ignore
           retention-days: 7
 
@@ -207,16 +207,16 @@ jobs:
       - name: Launch and capture 1080p frame
         run: |
           python3 tools/sim-smoke.py \
-            --binary "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/debug/nativejelly-sim" \
-            --runtime "$RUNNER_TEMP/nativejelly-sim-runtime" \
+            --binary "$GITHUB_WORKSPACE/rust-modules/target-sim-ci/debug/nativestash-sim" \
+            --runtime "$RUNNER_TEMP/nativestash-sim-runtime" \
             --assets "$GITHUB_WORKSPACE/pkg" \
-            --output "$RUNNER_TEMP/nativejelly-macos.png"
+            --output "$RUNNER_TEMP/nativestash-macos.png"
       - name: Preserve macOS capture
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: simulator-macos-${{ github.sha }}
-          path: ${{ runner.temp }}/nativejelly-macos.png
+          path: ${{ runner.temp }}/nativestash-macos.png
           if-no-files-found: ignore
           retention-days: 7
 

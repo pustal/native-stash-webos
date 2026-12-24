@@ -4,14 +4,14 @@
 
 Report privately, **not** as a public issue:
 
-- **GitHub Security Advisories** — <https://github.com/sostk/native-jelly/security/advisories/new>
+- **GitHub Security Advisories** — <https://github.com/pustal/native-stash-webos/security/advisories/new>
   (it is private, it threads, and it produces a CVE if one is warranted)
 
 This is a one-person unpaid project, so the honest service level is: acknowledged within **7 days**,
 an assessment within **30**. If you have not heard back in a week, open a public issue saying only
 *"sent a security report on <date>, no reply"* — with no details.
 
-Native Jelly is a fork of [PlxNative](https://github.com/GLinnik21/plx-native). A flaw that is also
+Native Stash is a fork of [PlxNative](https://github.com/GLinnik21/plx-native). A flaw that is also
 present upstream is worth reporting there too, through that project's own security policy.
 
 Please give me a reasonable window to ship a fix before disclosing. There is no bounty; I will credit
@@ -23,13 +23,13 @@ The app, its packaging, and the host-side tools in `tools/` and `ci/`. Concretel
 looking at:
 
 - **The `/tmp` trigger surface.** `/tmp` is mode 1777 in webOS's production jail, so any co-resident
-  process can create files there. Roughly forty `nativejelly-*` files change behaviour, and three are
-  outright takeovers — `nativejelly-token` beats the signed-in session, `nativejelly-servers` injects a
-  server and its token, `nativejelly-url` replaces the stream. **All of it is compiled out of a
+  process can create files there. Roughly forty `nativestash-*` files change behaviour, and three are
+  outright takeovers — `nativestash-token` beats the signed-in session, `nativestash-servers` injects a
+  server and its token, `nativestash-url` replaces the stream. **All of it is compiled out of a
   release build** by dropping the `devtriggers` cargo feature, and `ci/check-elf.sh` measures that
   on the shipped bytes rather than asserting it. A release binary that still carries any of it is a
   valid report, and a serious one.
-- **The event log.** `nativejelly-events.log` is created 0600 and every line goes through
+- **The event log.** `nativestash-events.log` is created 0600 and every line goes through
   `eventlog::scrub::scrub_local` before the write. A line that reaches it carrying a credential, a
   Jellyfin access token, a server's host name, a user name, a household name or anything about what
   is being watched is a valid report — see [PRIVACY.md](PRIVACY.md) for the contract that is meant
@@ -45,7 +45,7 @@ looking at:
   request is repeated with the chain-and-date check replaced by a pin on that key; the name check
   stays on. Telemetry and any host with no remembered key never take this path (`net.rs`,
   `net::keypin`). The product path talks only to the Jellyfin server whose address you enter.
-  Over `http://`, your password, access token and everything Native Jelly exchanges with that
+  Over `http://`, your password, access token and everything Native Stash exchanges with that
   server travel without encryption — enter `https://` for a server you reach over the internet.
   A token sent over plaintext to an origin the user did not enter, or to a server other than the
   one the token names, is in scope.

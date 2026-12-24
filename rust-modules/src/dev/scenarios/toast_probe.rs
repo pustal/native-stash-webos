@@ -1,4 +1,4 @@
-//! `/tmp/nativejelly-toast=<text>` — ask the television's notification service, in-process and jailed
+//! `/tmp/nativestash-toast=<text>` — ask the television's notification service, in-process and jailed
 //! as the app, whether it will show `<text>` as a system toast. A measurement, not a
 //! feature: it asks the service with arbitrary text, plain and as the app, logging each outcome.
 //!

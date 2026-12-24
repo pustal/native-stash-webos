@@ -20,7 +20,7 @@
 //! ([`note_ahead_hit`]) and `nwait_*` how long a Normal job waited behind an Ahead job that was
 //! already rendering ([`note_nwait`]; native rendering cannot be cancelled). The upload's own time is the `assup`
 //! span on `FRAMEDROP spans=` (spans print only on `FRAMEDROP` lines and only while the frame
-//! instrument is armed, `/tmp/nativejelly-framedrop`). A window closes on the first job at least a
+//! instrument is armed, `/tmp/nativestash-framedrop`). A window closes on the first job at least a
 //! second after it opened (an idle stretch emits no line, hence `window_ms`), and [`flush`] emits the partial window when the source is deselected.
 //! `tools/tv-sched-trace.sh --tid <tid>` follows the worker.
 //!

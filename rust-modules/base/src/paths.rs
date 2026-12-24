@@ -57,14 +57,14 @@ pub const ENV_STEERABLE: bool = cfg!(feature = "hostsim");
 ///
 /// It is a FALLBACK and a comparison value — never the answer on its own. See [`app_id`]: which
 /// app this process is depends on where it was installed, not on what it was compiled with.
-pub const STABLE_APP_ID: &str = "com.sostk.nativejelly";
+pub const STABLE_APP_ID: &str = "io.github.pustal.nativestash";
 
 /// The Developer Mode install dir. Only a last-resort fallback now — it is what the app used to
 /// hardcode, so it keeps the historical behaviour if `/proc` is somehow unreadable.
-const LEGACY_APP_DIR: &str = "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly";
+const LEGACY_APP_DIR: &str = "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash";
 
-/// **Which install this process is** — `com.sostk.nativejelly` for the app users get, or
-/// `com.sostk.nativejelly.<flavour>` for a developer build sitting beside it on the same television.
+/// **Which install this process is** — `io.github.pustal.nativestash` for the app users get, or
+/// `io.github.pustal.nativestash.<flavour>` for a developer build sitting beside it on the same television.
 ///
 /// Read from the INSTALL DIRECTORY, not compiled in, and that is the whole design.
 ///
@@ -79,7 +79,7 @@ const LEGACY_APP_DIR: &str = "/media/developer/apps/usr/palm/applications/com.so
 /// this repository can settle; `docs/two-installs.md` §6 keeps it on the device list rather than
 /// asserting it here.) Deriving the id here means:
 ///
-///   * `pkg/nativejelly` stays ONE artifact. Nothing about the flavour reaches codegen, so there is
+///   * `pkg/nativestash` stays ONE artifact. Nothing about the flavour reaches codegen, so there is
 ///     no second `--target-dir`, no second stamp, and no way for `make deploy` to ship a binary
 ///     compiled for the other install — the identity comes from where it LANDS. That matters here
 ///     specifically: this project's classic failure is the stale artifact that make thinks is
@@ -124,7 +124,7 @@ fn installed_app_id(exe: &Path) -> Option<String> {
 }
 
 /// The flavour suffix of [`app_id`] — `None` for the app users get, `Some("debug")` for
-/// `com.sostk.nativejelly.debug`.
+/// `io.github.pustal.nativestash.debug`.
 ///
 /// One definition, so no caller has to know how a flavour is spelled. Everything that must differ
 /// between two installs on one television — the runtime root, the session file, the plex.tv device
@@ -228,8 +228,8 @@ pub fn in_app_dir(name: &str) -> PathBuf {
 /// `None` — the one platform where the app's payload is not the executable's own directory.
 ///
 /// Structural, not name-based: it asks whether the two directories above the binary are literally
-/// `Contents/MacOS`, which is what makes something a bundle. A `NativeJelly.app` renamed by the
-/// person it was sent to still answers yes; a loose `nativejelly-sim` in `target-sim/debug` still
+/// `Contents/MacOS`, which is what makes something a bundle. A `NativeStash.app` renamed by the
+/// person it was sent to still answers yes; a loose `nativestash-sim` in `target-sim/debug` still
 /// answers no, so the dev loop is untouched.
 ///
 /// Must not log — [`runtime_dir`] calls the sibling below and that function's doc explains why a
@@ -280,7 +280,7 @@ fn macos_app_support() -> Option<PathBuf> {
     None
 }
 
-/// Where this instance's RUNTIME surfaces live — the `nativejelly-*` dev triggers, the remote FIFO,
+/// Where this instance's RUNTIME surfaces live — the `nativestash-*` dev triggers, the remote FIFO,
 /// and the logs Rust itself writes (the event log and the panic hook's crash log). Not the app's
 /// own files; that is [`app_dir`].
 ///
@@ -295,9 +295,9 @@ fn macos_app_support() -> Option<PathBuf> {
 ///
 /// `NJ_RUNTIME_DIR` overrides it for exactly one reason: the television serializes the whole
 /// dev loop. There is one set, one app instance, and `tests/run.py` jobs kill each other's app if
-/// two run at once — so the single global `/tmp/nativejelly-*` namespace has never cost anything. A
+/// two run at once — so the single global `/tmp/nativestash-*` namespace has never cost anything. A
 /// host build removes that constraint, and then the namespace becomes the constraint instead: two
-/// simulators booting different screens would read one `nativejelly-library` trigger and drain one
+/// simulators booting different screens would read one `nativestash-library` trigger and drain one
 /// FIFO. Pointing each instance at its own directory is what lets several run side by side, and
 /// keeps every existing recipe — the trigger names, the `ok`/`down`/`ck:X,Y` tokens — working
 /// verbatim inside it.
@@ -376,7 +376,7 @@ const DEFAULT_RUNTIME_DIR: &str = "/tmp";
 ///
 /// **A flavoured install gets its own root, and the app users get keeps `/tmp` byte for byte.**
 /// Two installs on one television otherwise share one event log (the launching one TRUNCATES it),
-/// one append-only crash log with nothing in it saying which binary faulted, one `nativejelly-remote`
+/// one append-only crash log with nothing in it saying which binary faulted, one `nativestash-remote`
 /// FIFO, one `:8910` capture listener and one trigger namespace — a set of collisions whose
 /// symptom is never an error, only evidence about the wrong process. Because every one of those
 /// surfaces already composes on [`in_runtime_dir`], moving the ROOT separates all of them at once,
@@ -384,10 +384,10 @@ const DEFAULT_RUNTIME_DIR: &str = "/tmp";
 /// exactly as they are — inside the new root.
 ///
 /// **The separator is a DOT and that is load-bearing.** `dev::any_trigger_present` scans this
-/// directory for entries beginning `nativejelly-` to decide whether the boot is automated, so a
-/// sibling root spelled with a HYPHEN after `nativejelly` would itself read as an armed trigger and
+/// directory for entries beginning `nativestash-` to decide whether the boot is automated, so a
+/// sibling root spelled with a HYPHEN after `nativestash` would itself read as an armed trigger and
 /// silently suppress the OTHER install's who's-watching picker — changing which screen it boots to,
-/// with no log line anywhere. The full app id contains no `nativejelly-`, so it cannot. (The bad name
+/// with no log line anywhere. The full app id contains no `nativestash-`, so it cannot. (The bad name
 /// is deliberately not written out here: the trigger catalog this project publishes is a `grep` for
 /// that very prefix over these sources, so spelling it would mint a catalog entry for a trigger
 /// that must never exist.) (That function also
@@ -463,14 +463,14 @@ pub unsafe extern "C" fn plx_runtime_path(
 /// test below extracts the C boot shim's sinks too, so adding one cannot leave Delete all local
 /// data with a stale second list.
 pub mod runtime_file {
-    pub const EVENTS: &str = "nativejelly-events.log";
-    pub const CRASH: &str = "nativejelly-crash.log";
-    pub const STDERR: &str = "nativejelly-stderr.log";
-    pub const STORAGE_DIAGNOSTICS: &str = "nativejelly-diag.log";
-    pub const ANIMATION: &str = "nativejelly-anim.log";
-    pub const GST: &str = "nativejelly-gst.log";
-    pub const GPU_TIME: &str = "nativejelly-gputime.jsonl";
-    pub const HARDWARE_COUNTERS: &str = "nativejelly-hwcnt.jsonl";
+    pub const EVENTS: &str = "nativestash-events.log";
+    pub const CRASH: &str = "nativestash-crash.log";
+    pub const STDERR: &str = "nativestash-stderr.log";
+    pub const STORAGE_DIAGNOSTICS: &str = "nativestash-diag.log";
+    pub const ANIMATION: &str = "nativestash-anim.log";
+    pub const GST: &str = "nativestash-gst.log";
+    pub const GPU_TIME: &str = "nativestash-gputime.jsonl";
+    pub const HARDWARE_COUNTERS: &str = "nativestash-hwcnt.jsonl";
 
     pub const LOGS: [&str; 8] = [
         EVENTS,
@@ -484,7 +484,7 @@ pub mod runtime_file {
     ];
 }
 
-/// A runtime surface inside [`runtime_dir`], addressed by its bare name (`nativejelly-…` included).
+/// A runtime surface inside [`runtime_dir`], addressed by its bare name (`nativestash-…` included).
 ///
 /// Everything that opens one of these goes through here, so the instance root has a single
 /// definition. `dev.rs` is still the only module allowed to name a TRIGGER — this is the path
@@ -511,7 +511,7 @@ pub fn in_runtime_dir(name: &str) -> PathBuf {
 /// (Dev Mode, no ssh) signed in successfully and then hit `session: could not persist to ANY
 /// candidate path` — none of `/media/developer`, `/media/internal` or the app dir accepted the
 /// write on that jail. But the app's own event log was reaching
-/// `/tmp/<app id>/nativejelly-events.log` on that same television: `/tmp` is `mount rw, mode 1777`
+/// `/tmp/<app id>/nativestash-events.log` on that same television: `/tmp` is `mount rw, mode 1777`
 /// in both jail profiles and the per-install runtime root under it is app-owned (see
 /// [`runtime_dir`]), so it is the one thing this jail class guarantees is writable. It is offered
 /// last, never first, because `/tmp` is swept on reboot — a save that lands only here is NOT
@@ -584,7 +584,7 @@ pub fn session_candidates() -> Vec<PathBuf> {
 /// channel DELETES its identifier rather than merely disabling it. Recorded in `PRIVACY.md`,
 /// because a user cannot audit a file they cannot reach.
 ///
-/// Outside the `nativejelly-` trigger namespace by construction, since it is not in the runtime root
+/// Outside the `nativestash-` trigger namespace by construction, since it is not in the runtime root
 /// at all — so it cannot suppress the who's-watching picker the way anything in `/tmp` would.
 /// Where the image cache may live (`imgcache`), best first: the session file's search
 /// order, as DIRECTORIES. `/media/developer` under the Developer Mode jail, `/media/internal`
@@ -629,7 +629,7 @@ pub fn telemetry_spool_candidates() -> Vec<PathBuf> {
 /// How much of the append-only crash log has already been reported, beside the spool.
 ///
 /// **A watermark rather than a truncation, and that is the whole reason this file exists.**
-/// `nativejelly-crash.log` is append-only and survives a relaunch BY DESIGN — `docs/agent-reference.md` names it the
+/// `nativestash-crash.log` is append-only and survives a relaunch BY DESIGN — `docs/agent-reference.md` names it the
 /// thing to read after a crash-and-restart and `tools/crash-report.sh` parses it — so the telemetry
 /// reader may not consume it. Recording a byte offset lets a human and this module read the same
 /// file without either disturbing the other.
@@ -759,32 +759,32 @@ mod tests {
     #[test]
     fn the_app_id_is_the_install_directory_and_only_a_real_one() {
         use std::path::Path;
-        let dev = "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly.debug/nativejelly";
-        let hbc = "/media/cryptofs/apps/usr/palm/applications/com.sostk.nativejelly/nativejelly";
+        let dev = "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash.debug/nativestash";
+        let hbc = "/media/cryptofs/apps/usr/palm/applications/io.github.pustal.nativestash/nativestash";
         let nightly =
-            "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly.nightly/nativejelly";
+            "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash.nightly/nativestash";
         assert_eq!(
             super::installed_app_id(Path::new(dev)).as_deref(),
-            Some("com.sostk.nativejelly.debug")
+            Some("io.github.pustal.nativestash.debug")
         );
         assert_eq!(
             super::installed_app_id(Path::new(hbc)).as_deref(),
-            Some("com.sostk.nativejelly")
+            Some("io.github.pustal.nativestash")
         );
         assert_eq!(
             super::installed_app_id(Path::new(nightly)).as_deref(),
-            Some("com.sostk.nativejelly.nightly")
+            Some("io.github.pustal.nativestash.nightly")
         );
         // A host build: the parent is `debug`, whose parent is `target-sim` — not `applications`.
         // Without this arm the simulator would mint an app called `debug`, take `/tmp/debug` as its
         // runtime root and look for a session file named after it.
         assert!(super::installed_app_id(Path::new(
-            "/repo/rust-modules/target-sim/debug/nativejelly-sim"
+            "/repo/rust-modules/target-sim/debug/nativestash-sim"
         ))
         .is_none());
         // The macOS bundle layout, for the same reason.
         assert!(super::installed_app_id(Path::new(
-            "/A/NativeJelly.app/Contents/MacOS/nativejelly-sim"
+            "/A/NativeStash.app/Contents/MacOS/nativestash-sim"
         ))
         .is_none());
         // …and the real process resolves to SOMETHING, on either platform, without panicking.
@@ -804,13 +804,13 @@ mod tests {
             None
         );
         assert_eq!(
-            "com.sostk.nativejelly.debug"
+            "io.github.pustal.nativestash.debug"
                 .strip_prefix(super::STABLE_APP_ID)
                 .and_then(|r| r.strip_prefix('.')),
             Some("debug")
         );
         assert_eq!(
-            "com.sostk.nativejelly.nightly"
+            "io.github.pustal.nativestash.nightly"
                 .strip_prefix(super::STABLE_APP_ID)
                 .and_then(|r| r.strip_prefix('.')),
             Some("nightly")
@@ -826,7 +826,7 @@ mod tests {
     /// exactly — every skill recipe, harness glob and doc line addresses those paths absolutely.
     ///
     /// The dot in the flavoured root is asserted on purpose: `dev::any_trigger_present` scans the
-    /// root for entries starting `nativejelly-`, so a root spelled with a hyphen there would read as
+    /// root for entries starting `nativestash-`, so a root spelled with a hyphen there would read as
     /// an armed trigger from the OTHER install and silently suppress its boot picker. (Asserted on
     /// the prefix rather than on a literal, for the catalog-grep reason `resolve_runtime_dir` gives.)
     #[test]
@@ -835,23 +835,23 @@ mod tests {
             return; // a host build answers from the environment first; this is the television rule
         }
         let stable = super::resolve_runtime_dir(None, None, super::STABLE_APP_ID);
-        let debug = super::resolve_runtime_dir(None, None, "com.sostk.nativejelly.debug");
-        let nightly = super::resolve_runtime_dir(None, None, "com.sostk.nativejelly.nightly");
+        let debug = super::resolve_runtime_dir(None, None, "io.github.pustal.nativestash.debug");
+        let nightly = super::resolve_runtime_dir(None, None, "io.github.pustal.nativestash.nightly");
         assert_eq!(stable, std::path::Path::new("/tmp"));
-        assert_eq!(debug, std::path::Path::new("/tmp/com.sostk.nativejelly.debug"));
-        assert_eq!(nightly, std::path::Path::new("/tmp/com.sostk.nativejelly.nightly"));
+        assert_eq!(debug, std::path::Path::new("/tmp/io.github.pustal.nativestash.debug"));
+        assert_eq!(nightly, std::path::Path::new("/tmp/io.github.pustal.nativestash.nightly"));
         assert_ne!(
-            stable.join("nativejelly-events.log"),
-            debug.join("nativejelly-events.log")
+            stable.join("nativestash-events.log"),
+            debug.join("nativestash-events.log")
         );
         assert_ne!(
-            debug.join("nativejelly-events.log"),
-            nightly.join("nativejelly-events.log")
+            debug.join("nativestash-events.log"),
+            nightly.join("nativestash-events.log")
         );
         for flavoured in [&debug, &nightly] {
             let name = flavoured.file_name().unwrap().to_string_lossy().into_owned();
             assert!(
-                !name.starts_with("nativejelly-"),
+                !name.starts_with("nativestash-"),
                 "{name} would read as an armed trigger to another install"
             );
         }
@@ -905,13 +905,13 @@ mod tests {
     fn only_a_real_contents_macos_layout_reads_as_a_bundle() {
         use std::path::Path;
         // No `Contents` above it → not a bundle, whatever it is called.
-        assert!(super::macos_bundle_resources(Path::new("/x/MacOS/nativejelly")).is_none());
+        assert!(super::macos_bundle_resources(Path::new("/x/MacOS/nativestash")).is_none());
         // Right shape, but `Resources/` does not exist on this filesystem → still None, because
         // the point of the probe is finding the payload, not recognising a layout.
-        assert!(super::macos_bundle_resources(Path::new("/x/Contents/MacOS/nativejelly")).is_none());
+        assert!(super::macos_bundle_resources(Path::new("/x/Contents/MacOS/nativestash")).is_none());
         // The dev-loop binary must keep resolving to its own directory.
         assert!(
-            super::macos_bundle_resources(Path::new("/repo/target-sim/debug/nativejelly-sim"))
+            super::macos_bundle_resources(Path::new("/repo/target-sim/debug/nativestash-sim"))
                 .is_none()
         );
     }
@@ -925,9 +925,9 @@ mod tests {
             return; // a television build cannot be redirected, by design
         }
         let a = super::resolve_runtime_dir(Some("/run/sim-a".into()), None, super::STABLE_APP_ID)
-            .join("nativejelly-library");
+            .join("nativestash-library");
         let b = super::resolve_runtime_dir(Some("/run/sim-b".into()), None, super::STABLE_APP_ID)
-            .join("nativejelly-library");
+            .join("nativestash-library");
         assert_ne!(a, b);
         assert!(a.is_absolute() && b.is_absolute());
     }
@@ -967,7 +967,7 @@ mod tests {
             ]
         };
         let a = named(super::STABLE_APP_ID);
-        let b = named("com.sostk.nativejelly.debug");
+        let b = named("io.github.pustal.nativestash.debug");
         assert!(
             a.iter().all(|p| !b.contains(p)),
             "{a:?} and {b:?} share a session file"
@@ -1148,7 +1148,7 @@ pub fn test_default_persistent_state_root() -> PathBuf {
     static PATH: OnceLock<PathBuf> = OnceLock::new();
     PATH.get_or_init(|| {
         let dir = std::env::temp_dir()
-            .join(format!("nativejelly-persistent-state-fallback-{}", std::process::id()));
+            .join(format!("nativestash-persistent-state-fallback-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         create_private_test_dir(&dir);
         dir

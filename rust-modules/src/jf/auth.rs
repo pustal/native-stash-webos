@@ -64,6 +64,17 @@ impl SignedIn {
     }
 }
 
+/// Whether a server that calls itself `product_name` is one this app can sign in to: a Stash
+/// server when the Stash backend is answering (`crate::stash::active`), a Jellyfin server otherwise.
+pub(crate) fn is_supported_product(product_name: &str) -> bool {
+    let name = product_name.to_ascii_lowercase();
+    if crate::stash::active() {
+        name == crate::stash::PRODUCT.to_ascii_lowercase()
+    } else {
+        name.contains("jellyfin")
+    }
+}
+
 /// Is `origin` a Jellyfin server, and what does it call itself? Anonymous.
 pub fn probe(origin: &Origin, client_id: &str) -> Result<PublicSystemInfo, AuthError> {
     let c = crate::catalog::unregistered_client(origin.clone(), "", client_id);
@@ -74,7 +85,7 @@ pub fn probe(origin: &Origin, client_id: &str) -> Result<PublicSystemInfo, AuthE
         return Err(AuthError::NotJellyfin);
     }
     let info: PublicSystemInfo = crate::http::compression::parse(&r.body).map_err(|_| AuthError::NotJellyfin)?;
-    if info.id.is_empty() || !info.product_name.to_ascii_lowercase().contains("jellyfin") {
+    if info.id.is_empty() || !is_supported_product(&info.product_name) {
         return Err(AuthError::NotJellyfin);
     }
     if !info.startup_wizard_completed {

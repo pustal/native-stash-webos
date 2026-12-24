@@ -175,14 +175,14 @@ def capture(binary, scene, defaults, hero, keep):
     """Boot one scene and return (png bytes, log text). Raises RuntimeError on any failure."""
     srv, pms = mock_pms.serve(0, catalog=CATALOG, hero=hero)
     port = srv.server_address[1]
-    rt = pathlib.Path(tempfile.mkdtemp(prefix=f"nativejelly-shot-{scene['name']}-"))
+    rt = pathlib.Path(tempfile.mkdtemp(prefix=f"nativestash-shot-{scene['name']}-"))
     try:
         triggers = {"plextv": f"http://127.0.0.1:{port}", "stillclock": str(defaults["stillclock_ms"])}
         if not scene.get("no_token"):
             triggers["token"] = PLACEHOLDER_TOKEN
         triggers.update(scene.get("triggers", {}))
         for name, value in triggers.items():
-            (rt / f"nativejelly-{name}").write_text(value)
+            (rt / f"nativestash-{name}").write_text(value)
         shot = rt / "shot.png"
         out = open(rt / "sim.out", "w")
         timeout = scene.get("timeout_s", defaults["timeout_s"])
@@ -195,7 +195,7 @@ def capture(binary, scene, defaults, hero, keep):
         finally:
             out.close()
         secs = time.monotonic() - t0
-        log_path = rt / "nativejelly-events.log"
+        log_path = rt / "nativestash-events.log"
         log = log_path.read_text(errors="replace") if log_path.exists() else ""
         problems = []
         if rc is None:
@@ -281,7 +281,7 @@ def render_set(jobs, render, dests, keep=False):
     non-zero, the mock not starting); the other scenes still run, so one run reports every
     failure. Returns the failed scene names; when there are any, no destination has been touched,
     so a failed run never leaves a half-regenerated set."""
-    stage = pathlib.Path(tempfile.mkdtemp(prefix="nativejelly-shots-"))
+    stage = pathlib.Path(tempfile.mkdtemp(prefix="nativestash-shots-"))
     for dest in dests:
         (stage / dest).mkdir()
     failed = []

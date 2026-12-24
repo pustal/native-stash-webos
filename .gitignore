@@ -6,13 +6,13 @@
 # stub .so files are generated from stub/*.c by the Makefile
 stub/*.so
 # cross-compiled binary + packaging output
-pkg/nativejelly
+pkg/nativestash
 # The names builds wrote before the rename (a07eaeb committed two by accident).
 pkg/plxnative
 pkg/plxnative-storage
 pkg/threadprobe
 pkg/mali-irq-sample
-pkg/nativejelly-stackwalk
+pkg/nativestash-stackwalk
 # Local opt-in profiler bundles: raw stacks/maps and device measurements are evidence, not source.
 pkg/diagnostics/
 pkg/*.ipk
@@ -56,7 +56,7 @@ rust-modules/target-lab/
 rust-modules/target-sim-lab/
 # `make screenshots-sim` — the documentation-screenshot simulator (hostsim + devtriggers).
 rust-modules/target-sim-shots/
-# pkg/nativejelly-storage's own target dir, deliberately separate from $(RUST_TDIR) — see the
+# pkg/nativestash-storage's own target dir, deliberately separate from $(RUST_TDIR) — see the
 # Makefile's STORAGE_TDIR comment. One glob for every RELEASE/LAB/SYMBOLS combination.
 rust-modules/target*-storage/
 
@@ -98,7 +98,7 @@ pkg/.flavor/
 # are ignored.
 #
 # Nobody should be making that symlink any more — `ci/build-ffmpeg.sh` keeps the 122 MB object
-# tree in a machine-wide, flag-keyed cache (`$NJ_BUILD_CACHE`, default `~/.cache/nativejelly`), so
+# tree in a machine-wide, flag-keyed cache (`$NJ_BUILD_CACHE`, default `~/.cache/nativestash`), so
 # a fresh worktree gets its own real prefix in about three seconds. The slashless form stays: it
 # costs nothing, and it is the pattern that was actually load-bearing when somebody did.
 # `vendor/ffmpeg-build` still holds one thing after that change — the pinned upstream TARBALL,
@@ -121,7 +121,7 @@ vendor/libass-prefix-host
 # branch bound for a PUBLIC repository. Caught in the pre-push scan; ignored here so the
 # next person seeding a fleet cannot repeat it.
 vendor/vendor/
-# ...and the copies staged into pkg/ for the package. Equally derived: pkg/nativejelly depends on
+# ...and the copies staged into pkg/ for the package. Equally derived: pkg/nativestash depends on
 # them, so a fresh clone rebuilds FFmpeg either way, and tracking them costs 2.1 MB per version
 # bump forever in a repo whose reproducibility rests on the pinned tarball.
 pkg/lib*-plx.so.*
@@ -138,21 +138,21 @@ pkg/auth.json
 # The Jellyfin sign-in (`jf::store`): a server address and its access token.
 pkg/jellyfin.json
 
-# The Lab Diagnostics session file (docs/lab-diagnostics.md), written by `tools/nativejelly-lab
+# The Lab Diagnostics session file (docs/lab-diagnostics.md), written by `tools/nativestash-lab
 # start` and staged into a `make LAB=1` package. It holds a live bearer secret and the developer's
 # own endpoint; `ci/check-package.py` refuses any non-LAB package that contains it.
 pkg/lab.json
 
 # `make macapp` output: the macOS application bundle, its zip, and the recipient's README copy.
-# Build products, like pkg/nativejelly and the .ipk above — and the bundle carries ~10 copied
+# Build products, like pkg/nativestash and the .ipk above — and the bundle carries ~10 copied
 # Homebrew dylibs, which are neither ours to commit nor meaningful outside the machine that
 # assembled them. ci/mkmacapp.py rebuilds all three in about a minute.
-pkg/NativeJelly.app/
-pkg/NativeJelly-*.zip
-pkg/NativeJelly-README.md
+pkg/NativeStash.app/
+pkg/NativeStash-*.zip
+pkg/NativeStash-README.md
 
 # Generated test media (tests/fixtures/make_fixtures.py, `make fixtures`). The default output
-# root is ~/nativejelly-fixtures and the generator REFUSES an --out anywhere inside this repo, so
+# root is ~/nativestash-fixtures and the generator REFUSES an --out anywhere inside this repo, so
 # these patterns should never match anything — they are here for the case where somebody points
 # a build at the tree by hand or the guard is ever weakened. Media is ~2.5 GB per set and is
 # reproducible from the script, so none of it belongs in a public repository's history.
@@ -187,17 +187,17 @@ pkg/*.dylib
 pkg/.ffabi-host-ok
 rust-modules/target-sym/
 rust-modules/target-release-sym/
-pkg/nativejelly.debug
+pkg/nativestash.debug
 pkg/telemetry.local.json
 tests/fixtures/softfloat/arm.tbl
 
 # Recordings (restructure spec §5.6): a recording taken against a real server never leaves this
 # machine; committed fixtures live under tests/fixtures/replay/ and pass the synthetic alphabet.
-**/nativejelly-recordings/
+**/nativestash-recordings/
 
 # Local byte-bound linker evidence (contains build paths; never package or publish raw).
 /pkg/*.link.*
 /pkg/link-evidence/
 
 # Independent native DB8 storage helper (built by Makefile).
-/pkg/nativejelly-storage
+/pkg/nativestash-storage

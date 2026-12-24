@@ -323,7 +323,7 @@ pub(crate) struct App {
     /// write, so it stays here rather than on `dev::scenarios::Scenarios`.
     pub(crate) t0: u32,
     /// The frame's instruments: the eight phase stamps, FRAMEDROP, the per-second peaks
-    /// (`diag::heartbeat`), armed by `nativejelly-framedrop`.
+    /// (`diag::heartbeat`), armed by `nativestash-framedrop`.
     instr: nj_base::diag::heartbeat::Instruments,
     /// Every dev-trigger arm's own state — oscillator phases, retry latches, boot-time flags
     /// (formerly `DevFlags`) — gathered on ONE struct (spec: `dev/scenarios.rs`'s module doc).
@@ -332,7 +332,7 @@ pub(crate) struct App {
     pub(crate) input: crate::ui::input::Input,
     /// `text::take_measure_fault` has been reported once (the report is once per process).
     measure_fault_logged: bool,
-    /// The recorder / replay driver (`nativejelly-rec` / `nativejelly-recplay`, spec §5.3/§5.5).
+    /// The recorder / replay driver (`nativestash-rec` / `nativestash-recplay`, spec §5.3/§5.5).
     pub(crate) rec: recorder::Recplay,
     pub(crate) boot_initial: Option<bootstrap::Initial>,
     pub(crate) telemetry_guard: Option<crate::telemetry::native::Guard>,
@@ -417,8 +417,8 @@ fn pre_boot_diagnostics() -> crate::telemetry::native::Guard {
     //
     // Two builds can sit on one television — the app users get, and a developer one beside it
     // (`paths::app_id`) — and until this line nothing in the system said which of them produced a
-    // given log. The obvious witnesses do not work: both binaries are named `nativejelly`, so
-    // `pidof` cannot tell them apart on this busybox set; `pkg/nativejelly` is a path EVERY
+    // given log. The obvious witnesses do not work: both binaries are named `nativestash`, so
+    // `pidof` cannot tell them apart on this busybox set; `pkg/nativestash` is a path EVERY
     // configuration writes, so an md5 against the local build proves only that some flavour of
     // some configuration matches. That ambiguity is the "plausible wrong data" failure this
     // project's testing section is built around: a harness that graded the other install's log
@@ -468,7 +468,7 @@ fn pre_boot_diagnostics() -> crate::telemetry::native::Guard {
     // a snapshot this publishes, and with none installed it refuses everything. So the ordering is
     // the fail-closed guarantee, not a convenience.
     let telemetry_guard = crate::telemetry::boot();
-    // …and then, if asked, DIE. `nativejelly-crashtest` is the instrument for the instrument: both
+    // …and then, if asked, DIE. `nativestash-crashtest` is the instrument for the instrument: both
     // the C fallback and (when consented/configured) the out-of-process native recorder are now
     // armed, so this trigger grades the reporter users actually run. It remains before SDL so a
     // playback/UI regression cannot make the instrument unreachable. Compiled out with
@@ -553,7 +553,7 @@ pub fn synthetic_home_initial(seed: u32, port: u16, settings: Option<String>)
         initial.content = Some(bootstrap::ContentInitial { detail:"1001".into(), detailsec:1,
             detailok:true, nowan:true });
         for name in ["detail", "detailsec", "detailok", "nowan"] {
-            initial.triggers.push(format!("nativejelly-{name}"));
+            initial.triggers.push(format!("nativestash-{name}"));
         }
         initial.validate()?;
     }

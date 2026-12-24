@@ -15,7 +15,7 @@ a shot at each rung, and a contact sheet out the other end:
     tools/glass-patterns.py --lens "off:2,0,0 a:10,10,0 b:14,18,0"   # …one instance per rung
 
 `--lens` is the second axis: each entry is `<name>:<bevel>,<lens>,<spec>`, written to that
-instance's `nativejelly-tracklens`, so a run photographs every geometry against every ground and the
+instance's `nativestash-tracklens`, so a run photographs every geometry against every ground and the
 per-ground sheets stack the rungs for comparison. It is read once per process, which is why a rung
 costs a whole simulator — and why they are launched together and driven in lockstep.
 
@@ -29,9 +29,9 @@ import argparse, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SIM = REPO / "rust-modules/target-sim/debug/nativejelly-sim"
+SIM = REPO / "rust-modules/target-sim/debug/nativestash-sim"
 # The tab track, in authored 1920x1080 coordinates — `draw_tab_row` logs this rect as `rect=` when
-# `nativejelly-groundlog` is armed, and these are the values it prints. Used for the crops and for
+# `nativestash-groundlog` is armed, and these are the values it prints. Used for the crops and for
 # sampling the drawn plate.
 TRACK = (686, 36, 547, 76)
 LADDER = ([f"flat:{l}" for l in range(0, 101, 10)]
@@ -59,21 +59,21 @@ def launch(root: Path, pkg: str, pms: str, port: str, lens: str = "", lift: str 
     root.mkdir(parents=True, exist_ok=True)
     # the container's lens geometry, one rung per instance — `gfx::standing_sweep` reads it once
     if lens:
-        (root / "nativejelly-tracklens").write_text(lens)
+        (root / "nativestash-tracklens").write_text(lens)
     # …and its diffuse floor, the same way; "0" is the material before the floor existed
     if lift:
-        (root / "nativejelly-tracklift").write_text(lift)
+        (root / "nativestash-tracklift").write_text(lift)
     # …and how much of the rim shows the page unblurred
     if sharp:
-        (root / "nativejelly-tracksharp").write_text(sharp)
+        (root / "nativestash-tracksharp").write_text(sharp)
     tok = re.search(r'^#define\s+PMS_TOKEN\s+"([^"]*)"', (REPO / "src/config.local.h").read_text(), re.M)
     if tok:
-        (root / "nativejelly-token").write_text(tok.group(1))
+        (root / "nativestash-token").write_text(tok.group(1))
     # `noidle` because a settled screen stops presenting and `shot` would then wait for a frame that
     # never comes; `groundlog` because the numbers below are read from it.
-    (root / "nativejelly-noidle").touch()
-    (root / "nativejelly-groundlog").touch()
-    (root / "nativejelly-testpat").write_text("flat:0")
+    (root / "nativestash-noidle").touch()
+    (root / "nativestash-groundlog").touch()
+    (root / "nativestash-testpat").write_text("flat:0")
     env = dict(os.environ, NJ_RUNTIME_DIR=str(root), NJ_APP_DIR=str(REPO / "pkg"),
                NJ_WIN="1920x1080")
     log = open(root / "stdout.log", "w")
@@ -82,7 +82,7 @@ def launch(root: Path, pkg: str, pms: str, port: str, lens: str = "", lift: str 
 
 def drive(root: Path, pats, settle):
     """Walk the ladder, one shot per rung, and return [(pat, shot_path)] in order."""
-    fifo = root / "nativejelly-remote"
+    fifo = root / "nativestash-remote"
     for _ in range(120):
         if fifo.exists():
             break
@@ -107,7 +107,7 @@ def drawn(root: Path):
     pat = re.compile(r"track_ground rgb=([\d.]+),([\d.]+),([\d.]+) L\*=([\d.-]+) "
                      r"tone=([\d.]+)->(\d) want=([\d.]+) drawn=([\d.]+)")
     seen = []
-    for line in (root / "nativejelly-events.log").read_text(errors="replace").splitlines():
+    for line in (root / "nativestash-events.log").read_text(errors="replace").splitlines():
         m = pat.search(line)
         if m:
             seen.append(tuple(float(x) for x in m.groups()))
@@ -154,7 +154,7 @@ def main():
     shots = {}
     try:
         # driven in lockstep so every package sees the same ground at the same moment
-        fifos = {pkg: open(roots[pkg] / "nativejelly-remote", "r+b", buffering=0) for pkg in pkgs}
+        fifos = {pkg: open(roots[pkg] / "nativestash-remote", "r+b", buffering=0) for pkg in pkgs}
         for pkg in pkgs:
             shots[pkg] = []
         for i, pat in enumerate(pats):

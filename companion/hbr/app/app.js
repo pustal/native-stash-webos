@@ -1,6 +1,6 @@
-/* Native Jelly HBR: the companion app's controller.
+/* Native Stash HBR: the companion app's controller.
  *
- * The app holds no root. Every action runs hbr/nativejelly-hbr.sh (shipped in this app) as root
+ * The app holds no root. Every action runs hbr/nativestash-hbr.sh (shipped in this app) as root
  * through the Homebrew Channel's exec service, which a rooted TV exposes to apps on the "public"
  * group. The script prints `hbr: active`, `hbr: removed` or `hbr: REFUSED: <why>` for an action,
  * and key=value lines for `status`.
@@ -12,8 +12,8 @@
 
   var EXEC = "luna://org.webosbrew.hbchannel.service/exec";
   var APPDIR = decodeURIComponent(window.location.pathname).replace(/\/[^\/]*$/, "");
-  var SCRIPT = "sh '" + APPDIR + "/hbr/nativejelly-hbr.sh'";
-  var APPS = ["com.sostk.nativejelly", "com.sostk.nativejelly.debug"];
+  var SCRIPT = "sh '" + APPDIR + "/hbr/nativestash-hbr.sh'";
+  var APPS = ["io.github.pustal.nativestash", "io.github.pustal.nativestash.debug"];
   var TESTED_KERNEL = /^4\.4\.84-/;
   var SEEN = "nj-hbr-seen"; // steps 4 and 5 are settings the owner makes; remember they read them
   var bridges = []; // a PalmServiceBridge that is garbage-collected never calls back
@@ -38,10 +38,10 @@
 
   var STEPS = [
     { label: "Root", title: "Rooted TV with the Homebrew Channel", icon: "shield" },
-    { label: "Native Jelly", title: "Native Jelly, opened once", icon: "box" },
+    { label: "Native Stash", title: "Native Stash, opened once", icon: "box" },
     { label: "Turn on HBR", title: "Turn on HBR", icon: "wave" },
     { label: "Sound output", title: "Send the sound to your receiver", icon: "speaker" },
-    { label: "Native Jelly setting", title: "Switch it on in Native Jelly", icon: "toggle" }
+    { label: "Native Stash setting", title: "Switch it on in Native Stash", icon: "toggle" }
   ];
   var selected = -1;   // the step the card shows
   var last = null;     // the last status, for re-rendering after a local change
@@ -120,13 +120,13 @@
       out.push({ state: "done", text: "Rooted, and on the webOS 6 kernel this module was built and tested for.", next: true });
     }
 
-    // 2. Native Jelly
+    // 2. Native Stash
     if (!root) {
-      out.push({ state: "waiting", text: "Install Native Jelly and open it once. That creates the sandbox HBR is added to." });
+      out.push({ state: "waiting", text: "Install Native Stash and open it once. That creates the sandbox HBR is added to." });
     } else if (opened.length) {
-      out.push({ state: "done", text: "Native Jelly is installed and has its sandbox, so HBR can reach it.", next: true });
+      out.push({ state: "done", text: "Native Stash is installed and has its sandbox, so HBR can reach it.", next: true });
     } else {
-      out.push({ state: "current", text: (apps.length ? "Native Jelly is installed but has never been opened." : "Native Jelly is not installed yet.") +
+      out.push({ state: "current", text: (apps.length ? "Native Stash is installed but has never been opened." : "Native Stash is not installed yet.") +
         " Install it if needed, open it once, then come back here.",
         actions: [{ id: "refresh", label: "Check again", primary: true }] });
     }
@@ -141,13 +141,13 @@
       out.push({ state: "done", text: "HBR is on. It comes back by itself after every restart of the TV.", next: true,
         actions: [{ id: "remove", label: "Turn off and remove", danger: true }] });
     } else if (active) {
-      out.push({ state: "current", text: "HBR is running, but Native Jelly cannot see it yet. That happens after Native Jelly is installed again.",
+      out.push({ state: "current", text: "HBR is running, but Native Stash cannot see it yet. That happens after Native Stash is installed again.",
         actions: [{ id: "install", label: "Fix it", primary: true }, { id: "remove", label: "Turn off and remove", danger: true }] });
     } else if (installed) {
       out.push({ state: "current", text: "HBR is installed but not running.",
         actions: [{ id: "install", label: "Turn on again", primary: true }, { id: "remove", label: "Remove", danger: true }] });
     } else {
-      out.push({ state: "current", text: "Loads the HBR module now, and again at every start of the TV. It only changes the sound path while Native Jelly plays a lossless track.",
+      out.push({ state: "current", text: "Loads the HBR module now, and again at every start of the TV. It only changes the sound path while Native Stash plays a lossless track.",
         actions: [{ id: "install", label: "Turn on HBR", primary: true }] });
     }
 
@@ -157,7 +157,7 @@
       text: "Connect the receiver by <b>HDMI eARC</b> and pick it in <i>Settings › Sound › Sound Out</i>. Then set <i>Advanced Settings › Digital Sound Output</i> to <b>Pass Through</b>.",
       actions: on ? [{ id: "seen4", label: "Done, next", primary: !seen(4) }] : null });
     out.push({ state: !on ? "waiting" : seen(5) ? "done" : seen(4) ? "current" : "ready",
-      text: "In Native Jelly open <i>Settings › Video &amp; playback</i> and turn on <b>DTS to receiver</b>, <b>Dolby TrueHD to receiver</b> or both. Native Jelly then uses HBR by itself.",
+      text: "In Native Stash open <i>Settings › Video &amp; playback</i> and turn on <b>DTS to receiver</b>, <b>Dolby TrueHD to receiver</b> or both. Native Stash then uses HBR by itself.",
       actions: on ? [{ id: "seen5", label: seen(5) ? "All set" : "Finish", primary: !seen(5) }] : null });
 
     return { steps: out, root: root, conflict: conflict, ready: ready, active: active, installed: installed, kernel: kernel };
@@ -182,7 +182,7 @@
     if (!model.root) pill("bad", "Needs a rooted TV");
     else if (model.conflict) pill("bad", "Another module is loaded");
     else if (model.ready) pill("on", "HBR is on");
-    else if (model.active) pill("warn", "On, Native Jelly not ready");
+    else if (model.active) pill("warn", "On, Native Stash not ready");
     else if (model.installed) pill("warn", "Installed, not running");
     else pill("off", "HBR is off");
     $("facts").textContent = "Kernel " + (model.kernel || "–") + "   ·   " + (model.installed ? "Starts with the TV" : "Not installed");
@@ -273,7 +273,7 @@
   function run(id) {
     if (busy) return;
     if (id === "next") { select(Math.min(selected + 1, STEPS.length - 1), false); return; }
-    if (id === "seen4" || id === "seen5") { markSeen(id.slice(4)); render(last, true); if (id === "seen5") toast("All set. Enjoy lossless sound in Native Jelly.", "ok"); return; }
+    if (id === "seen4" || id === "seen5") { markSeen(id.slice(4)); render(last, true); if (id === "seen5") toast("All set. Enjoy lossless sound in Native Stash.", "ok"); return; }
     if (id === "install") { shell("Turning on HBR", "install '" + APPDIR + "'"); return; }
     if (id === "remove") { shell("Removing HBR", "remove"); return; }
     if (id === "refresh") {
@@ -321,11 +321,11 @@
 
   function preview(args) {
     var states = {
-      fresh: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=0\nours=0\nenabled=0\napp.com.sostk.nativejelly=no-node",
-      on: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=1\nloaded=1\nours=1\nenabled=1\napp.com.sostk.nativejelly=node",
-      notopened: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=0\nours=0\nenabled=0\napp.com.sostk.nativejelly=not-opened",
+      fresh: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=0\nours=0\nenabled=0\napp.io.github.pustal.nativestash=no-node",
+      on: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=1\nloaded=1\nours=1\nenabled=1\napp.io.github.pustal.nativestash=node",
+      notopened: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=0\nours=0\nenabled=0\napp.io.github.pustal.nativestash=not-opened",
       noroot: "root=0\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=0\nours=0\nenabled=0",
-      conflict: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=1\nours=0\nenabled=1\napp.com.sostk.nativejelly=no-node"
+      conflict: "root=1\nkernel=4.4.84-229.kcl4tv.6\ninstalled=0\nloaded=1\nours=0\nenabled=1\napp.io.github.pustal.nativestash=no-node"
     };
     var name = window.location.hash.slice(1) || "fresh";
     if (/^install/.test(args)) { window.location.hash = "on"; return Promise.resolve("hbr: active"); }

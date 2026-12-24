@@ -38,7 +38,7 @@ class EnsureBinary(unittest.TestCase):
             root = pathlib.Path(directory)
             (root / "pkg").mkdir()
             (root / "tools").mkdir()
-            (root / "pkg" / "nativejelly").write_bytes(b"placeholder")
+            (root / "pkg" / "nativestash").write_bytes(b"placeholder")
             script_link = root / "tools" / "tv-session.sh"
             script_link.symlink_to(SCRIPT)
 
@@ -53,7 +53,7 @@ class EnsureBinary(unittest.TestCase):
                     #!/bin/sh
                     case " $* " in
                       *" print-flavor "*)
-                        printf '%s\\n' debug com.sostk.nativejelly.debug "$0/app" "$0/run" "$0/events" 8911 fake-host
+                        printf '%s\\n' debug io.github.pustal.nativestash.debug "$0/app" "$0/run" "$0/events" 8911 fake-host
                         ;;
                       *)
                         printf '%s\\n' deploy-called >> "{root / 'calls'}"
@@ -112,9 +112,9 @@ class EnsureBinary(unittest.TestCase):
                   [ "$presence" = missing ] && return 1
                   if [ "{remote_status}" -ne 0 ]; then return {remote_status}; fi
                   if [ "$(cat "{state}")" = deployed ]; then
-                    printf '%s  %s\\n' "{remote_after}" "$APPDIR/nativejelly"
+                    printf '%s  %s\\n' "{remote_after}" "$APPDIR/nativestash"
                   else
-                    printf '%s  %s\\n' "{remote_before}" "$APPDIR/nativejelly"
+                    printf '%s  %s\\n' "{remote_before}" "$APPDIR/nativestash"
                   fi
                 }}
                 ensure_binary
@@ -324,7 +324,7 @@ class GuestIdentity(unittest.TestCase):
             # parse time, in that exact order -- same shape as EnsureBinary's fake `make` above.
             (bin_dir / "make").write_text(
                 "#!/bin/sh\n"
-                "printf '%s\\n' debug com.sostk.nativejelly.debug /app /run /events 8911 fake-host\n",
+                "printf '%s\\n' debug io.github.pustal.nativestash.debug /app /run /events 8911 fake-host\n",
                 encoding="utf-8",
             )
             (bin_dir / "python3").write_text(
@@ -491,7 +491,7 @@ class HeartbeatWords(unittest.TestCase):
         # under test is the script's own -- a stub that just echoed the heartbeat back would
         # bypass the very expression this is about and pass for the wrong reason.
         with tempfile.TemporaryDirectory() as directory:
-            log = pathlib.Path(directory) / "nativejelly-events.log"
+            log = pathlib.Path(directory) / "nativestash-events.log"
             log.write_text(f"loop=60 {heartbeat} fps=0\n", encoding="utf-8")
             body = textwrap.dedent(
                 f"""\
@@ -538,8 +538,8 @@ class HeartbeatWords(unittest.TestCase):
         self.assertIn("RC:0", out)
 
     def test_a_caller_naming_only_a_page_tolerates_a_surface_over_it(self):
-        # `--screen detail=<rk>` with a panel trigger armed beside it (nativejelly-tracks,
-        # nativejelly-about) lands on the detail page with that panel up. The caller asked for
+        # `--screen detail=<rk>` with a panel trigger armed beside it (nativestash-tracks,
+        # nativestash-about) lands on the detail page with that panel up. The caller asked for
         # the page and got it; comparing an overlay it never named would turn the ordinary way
         # of reaching a page-owned panel into a permanent red line.
         out = self._assert_route("route=detail overlay=tracks", "detail")
@@ -562,7 +562,7 @@ class SoundSubcommand(unittest.TestCase):
     def _fake_make(bin_dir):
         (bin_dir / "make").write_text(
             "#!/bin/sh\n"
-            "printf '%s\\n' debug com.sostk.nativejelly.debug /app /run /events 8911 fake-host\n",
+            "printf '%s\\n' debug io.github.pustal.nativestash.debug /app /run /events 8911 fake-host\n",
             encoding="utf-8",
         )
         for command in bin_dir.iterdir():

@@ -46,9 +46,9 @@
 //! YouTube ships one so power users can argue about bitrate. This one is a support channel. The app
 //! is reviewed and used on televisions nobody here owns — the webOS 6/10 playback failure that
 //! prompted it was reported from hardware we cannot buy — and **every other diagnostic surface in
-//! this codebase is compiled out of the build a user installs**: the ~40 `/tmp/nativejelly-*`
+//! this codebase is compiled out of the build a user installs**: the ~40 `/tmp/nativestash-*`
 //! triggers, the remote FIFO and the capture stream all sit behind the `devtriggers` feature, which
-//! `RELEASE=1` drops. What is left is "ssh in as root and send us `/tmp/nativejelly-events.log`",
+//! `RELEASE=1` drops. What is left is "ssh in as root and send us `/tmp/nativestash-events.log`",
 //! which asks a stranger for shell access to their own television.
 //!
 //! A panel they can open with the remote and photograph with a phone needs none of that. So this
@@ -850,7 +850,7 @@ fn connection_line(ps: &crate::route::PlaybackSession) -> String {
         None => nj_platform::i18n::msg::browse_diagnostics_unknown_link(),
     };
     format!(
-        "{tier} · Jellyfin {}",
+        "{tier} · Stash {}",
         server_line(
             &crate::catalog::serverinfo::version_of(sid),
             crate::catalog::serverinfo::subscription_of(sid),
@@ -1288,7 +1288,7 @@ fn abr_quality(d: &crate::player::Diag, selected: crate::route::Quality) -> Stri
         crate::player::ABR_MODE_HLS => {
             let mut now = nj_platform::i18n::msg::browse_diagnostics_quality_request(abr_raster(d.abr_kbps), &abr_rate(d.abr_kbps));
             if d.abr_declared_kbps > 0 {
-                now.push_str(&format!(" · Jellyfin {}", abr_rate(d.abr_declared_kbps)));
+                now.push_str(&format!(" · Stash {}", abr_rate(d.abr_declared_kbps)));
             }
             now.push_str(&nj_platform::i18n::msg::browse_diagnostics_decoded(&decoded_raster(d)));
             now
@@ -2735,7 +2735,7 @@ mod tests {
         let v = build(&hls);
         assert_eq!(
             val(&v, "Quality"),
-            "request ≤4.0 Mbps / ≤720p · Jellyfin 3.5 Mbps · decoded 1280×720",
+            "request ≤4.0 Mbps / ≤720p · Stash 3.5 Mbps · decoded 1280×720",
         );
         assert_eq!(val(&v, "Sample"), "12.4 Mbps · stream-limited · ±20% · n=7");
         assert_eq!(
@@ -2763,7 +2763,7 @@ mod tests {
         });
         assert_eq!(
             val(&mismatched, "Quality"),
-            "request ≤22.0 Mbps / ≤4K · Jellyfin 896 kbps · decoded 720×404",
+            "request ≤22.0 Mbps / ≤4K · Stash 896 kbps · decoded 720×404",
         );
 
         // Every actuator on the ladder names its raster, including the ones added after this panel
@@ -2812,7 +2812,7 @@ mod tests {
         );
         assert_eq!(
             val(&build(&unavailable), "Reason"),
-            "Jellyfin refused Original source · HTTP 503",
+            "Stash refused Original source · HTTP 503",
         );
 
         let refreshing = crate::player::Diag {
@@ -2828,7 +2828,7 @@ mod tests {
         );
         assert_eq!(
             val(&build(&refreshing), "Reason"),
-            "Jellyfin output below request"
+            "Stash output below request"
         );
 
         // A fixed rung keeps the schema. Model-only rows state that they are inactive, while the
@@ -2874,7 +2874,7 @@ mod tests {
         );
         assert_eq!(
             val(&idle_after_original_failure, "Reason"),
-            "Jellyfin failed Original source · HTTP 500",
+            "Stash failed Original source · HTTP 500",
             "a controller restart must not hide the typed source failure behind a generic idle state",
         );
 

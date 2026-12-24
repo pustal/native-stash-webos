@@ -40,14 +40,14 @@ def touch(path, text="x", mtime=None):
 LOCK = """version = 4
 
 [[package]]
-name = "nativejelly-modules"
+name = "nativestash-modules"
 version = "0.7.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
-name = "nativejelly-storage"
+name = "nativestash-storage"
 version = "0.0.0"
 
 [[package]]
@@ -116,13 +116,13 @@ class SeedCase(unittest.TestCase):
         touch(os.path.join(t, "debug", "deps", "libserde-1111.rmeta"))
         touch(os.path.join(t, "debug", ".fingerprint", "serde-1111", "lib-serde"))
         touch(os.path.join(t, "debug", ".cargo-lock"), "")
-        touch(os.path.join(t, "debug", "deps", "libnativejelly_modules-9999.rlib"), "APP")
-        touch(os.path.join(t, "debug", "deps", "nativejelly_modules-9999"), "APP-TEST-BIN")
-        touch(os.path.join(t, "debug", "deps", "nativejelly_modules-9999.nativejelly_modules.cgu.0.rcgu.o"), "APP")
-        touch(os.path.join(t, "debug", ".fingerprint", "nativejelly-modules-9999", "lib-nativejelly_modules"))
-        touch(os.path.join(t, "debug", "build", "nativejelly-modules-9999", "output"), "APP")
+        touch(os.path.join(t, "debug", "deps", "libnativestash_modules-9999.rlib"), "APP")
+        touch(os.path.join(t, "debug", "deps", "nativestash_modules-9999"), "APP-TEST-BIN")
+        touch(os.path.join(t, "debug", "deps", "nativestash_modules-9999.nativestash_modules.cgu.0.rcgu.o"), "APP")
+        touch(os.path.join(t, "debug", ".fingerprint", "nativestash-modules-9999", "lib-nativestash_modules"))
+        touch(os.path.join(t, "debug", "build", "nativestash-modules-9999", "output"), "APP")
         touch(os.path.join(t, "debug", "build", "serde-2222", "output"), "serde-build")
-        touch(os.path.join(t, "debug", "nativejelly-sim"), "APP-SIM")
+        touch(os.path.join(t, "debug", "nativestash-sim"), "APP-SIM")
         touch(os.path.join(t, "debug", "incremental", "x", "work"), "inc")
         touch(os.path.join(t, ".lib-artifacts.json"), "{}")
         return t
@@ -148,7 +148,7 @@ class Harvest(SeedCase):
         self.build_tdir()
         self.harvest()
         files = tree(self.seed_dir())
-        leaked = sorted(f for f in files if "nativejelly" in f)
+        leaked = sorted(f for f in files if "nativestash" in f)
         self.assertEqual(leaked, [], "app artifacts in the seed")
         self.assertNotIn(".lib-artifacts.json", files)
         self.assertFalse(any("incremental" in f for f in files))
@@ -192,12 +192,12 @@ class Harvest(SeedCase):
         self.harvest()
         shutil.rmtree(self.tdir)
         touch(os.path.join(self.tdir, "arm-unknown-linux-gnueabi", "release", "deps", "libcore-3333.rlib"))
-        touch(os.path.join(self.tdir, "arm-unknown-linux-gnueabi", "release", "deps", "libnativejelly_modules-9999.a"))
+        touch(os.path.join(self.tdir, "arm-unknown-linux-gnueabi", "release", "deps", "libnativestash_modules-9999.a"))
         self.harvest()
         files = tree(self.seed_dir())
         self.assertIn(os.path.join("debug", "deps", "libserde-1111.rlib"), files)
         self.assertIn(os.path.join("arm-unknown-linux-gnueabi", "release", "deps", "libcore-3333.rlib"), files)
-        self.assertFalse(any("nativejelly" in f for f in files))
+        self.assertFalse(any("nativestash" in f for f in files))
         self.assertEqual(sorted(os.listdir(os.path.join(self.cache, "cargo-seed"))), ["target", "target.lock"])
 
     def test_a_version_bump_does_not_change_the_key(self):
@@ -272,10 +272,10 @@ class Harvest(SeedCase):
         self.assertIn(os.path.join("debug", "deps", "libserde-1111.rlib"), files)
 
     def test_a_third_party_crate_is_never_taken_for_a_local_one(self):
-        self.assertEqual(seed.local_packages(self.root), {"nativejelly-modules", "nativejelly-storage"})
-        keep = seed.local_matcher({"nativejelly-modules"})
+        self.assertEqual(seed.local_packages(self.root), {"nativestash-modules", "nativestash-storage"})
+        keep = seed.local_matcher({"nativestash-modules"})
         self.assertFalse(keep("libserde-1111.rlib"))
-        self.assertTrue(keep("libnativejelly_modules-9999.rlib"))
+        self.assertTrue(keep("libnativestash_modules-9999.rlib"))
 
     def test_a_lock_that_lists_no_package_refuses_the_harvest(self):
         touch(os.path.join(self.root, "rust-modules", "Cargo.lock"), "not a lock\n")
@@ -317,7 +317,7 @@ class Restore(SeedCase):
         self.restore()
         files = tree(self.tdir)
         self.assertIn(os.path.join("debug", "deps", "libserde-1111.rlib"), files)
-        self.assertFalse(any("nativejelly" in f for f in files))
+        self.assertFalse(any("nativestash" in f for f in files))
         self.assertNotIn(seed.KEY_FILE, files)
         self.assertNotIn(seed.USED_FILE, files)
         self.assertEqual(os.stat(os.path.join(self.tdir, "debug", "deps", "libserde-1111.rlib")).st_mtime, 1_000_000)

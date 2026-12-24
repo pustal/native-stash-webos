@@ -35,7 +35,7 @@
 //!
 //! # Sending twice is worse than not sending
 //!
-//! `nativejelly-crash.log` is append-only and survives relaunch **by design** — `docs/agent-reference.md` calls it the
+//! `nativestash-crash.log` is append-only and survives relaunch **by design** — `docs/agent-reference.md` calls it the
 //! thing to read after a crash-and-restart, and `tools/crash-report.sh` parses it. So this module
 //! may not truncate it. Instead it records how many bytes it has already reported and skips them,
 //! which means a human and this module can both read the file without either disturbing the other.
@@ -401,10 +401,10 @@ pub(crate) fn sentry_body(
         "event_id": event_id,
         "platform": "native",
         "level": "fatal",
-        "release": concat!("nativejelly@", env!("NJ_VERSION")),
+        "release": concat!("nativestash@", env!("NJ_VERSION")),
         "environment": super::sender::ENVIRONMENT,
         "dist": effective_build_id,
-        "sdk": {"name": "nativejelly-fallback", "version": env!("NJ_VERSION")},
+        "sdk": {"name": "nativestash-fallback", "version": env!("NJ_VERSION")},
         // **The value is built from the NAME and the ADDRESS, both of which this crate owns.** Not
         // the record's own line, which would be one line of code and would make the no-text
         // guarantee depend on what the C tracer happens to write.
@@ -468,9 +468,9 @@ pub(crate) fn panic_sentry_body(
         "event_id": event_id,
         "platform": "native",
         "level": "fatal",
-        "release": concat!("nativejelly@", env!("NJ_VERSION")),
+        "release": concat!("nativestash@", env!("NJ_VERSION")),
         "environment": super::sender::ENVIRONMENT,
-        "sdk": {"name": "nativejelly-fallback", "version": env!("NJ_VERSION")},
+        "sdk": {"name": "nativestash-fallback", "version": env!("NJ_VERSION")},
         "exception": {"values": [{
             "type": "panic",
             // The hash, NOT the message. See the module doc: this is the field a Rust panic would
@@ -674,7 +674,7 @@ fn prefix_hash_from(seed: u64, bytes: &[u8]) -> u64 {
 fn log_path() -> std::path::PathBuf {
     #[cfg(test)]
     if let Some(root) = TEST_ROOT.lock().unwrap().as_ref() {
-        return root.join("nativejelly-crash.log");
+        return root.join("nativestash-crash.log");
     }
     nj_base::paths::in_runtime_dir(nj_base::paths::runtime_file::CRASH)
 }
@@ -1079,7 +1079,7 @@ fn write_mark(mark: &Mark) -> bool {
 /// is one of two prefixes (`/media/developer/…` or `/media/cryptofs/…`) and reporting which would
 /// say how the person installed the app — a small fact about them rather than about the crash.
 /// Sentry only uses this string to label the image in the UI; the pairing is done by `debug_id`.
-const CODE_FILE: &str = "nativejelly";
+const CODE_FILE: &str = "nativestash";
 
 #[cfg(test)]
 mod tests {
@@ -1090,7 +1090,7 @@ mod tests {
                        *** SIGNAL 11 (SIGSEGV) addr=0x0 pc=0x88ef8 lr=0x4bccd0\n\
                        reg: sp=0xbe8f1a90 fp=0x0 ip=0x1 cpsr=0x60000010 r0=0x0 r1=0x2a\n\
                        at: b6f00000-b6f21000 r-xp 00000000 fe:01 1234 /lib/libc.so.6\n\
-                       bin: 00010000-00600000 r-xp 00000000 fe:01 99 /media/developer/x/nativejelly\n";
+                       bin: 00010000-00600000 r-xp 00000000 fe:01 99 /media/developer/x/nativestash\n";
 
     /// The one fault a log holds, for the tests that are about a fault rather than about ordering.
     fn only_fault(log: &str) -> Fault {
@@ -1271,7 +1271,7 @@ mod tests {
         assert_eq!(v["environment"], super::super::sender::ENVIRONMENT);
         assert_eq!(
             v["release"],
-            concat!("nativejelly@", env!("NJ_VERSION"))
+            concat!("nativestash@", env!("NJ_VERSION"))
         );
         assert_eq!(v["debug_meta"]["images"][0]["image_size"], 0x5f0000);
         assert_eq!(
@@ -1286,7 +1286,7 @@ mod tests {
     fn the_reported_image_path_says_nothing_about_the_install() {
         let body =
             String::from_utf8(sentry_body(&only_fault(REC), "e", "b", Some("d"), None)).unwrap();
-        assert!(body.contains("nativejelly"));
+        assert!(body.contains("nativestash"));
         assert!(
             !body.contains("/media/"),
             "the install prefix must not be reported"
@@ -1759,10 +1759,10 @@ mod tests {
             return; // a developer build with a DSN compiled in cannot exercise this branch
         }
         let dir = std::env::temp_dir()
-            .join(format!("nativejelly-crashreport-nodsn-{}", std::process::id()));
+            .join(format!("nativestash-crashreport-nodsn-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let log = dir.join("nativejelly-crash.log");
+        let log = dir.join("nativestash-crash.log");
         std::fs::write(&log, REC).unwrap();
         let spool_file = dir.join("spool.bin");
         spool::set_test_path(Some(spool_file.clone()));

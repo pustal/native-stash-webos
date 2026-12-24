@@ -51,11 +51,11 @@ script="$main/tools/build-gc.sh"
 if [ -n "${NJ_GC_LOG-}" ]; then
   log=$NJ_GC_LOG
 elif [ "$(uname -s 2>/dev/null)" = "Darwin" ]; then
-  log="$HOME/Library/Logs/nativejelly-build-gc.log"
+  log="$HOME/Library/Logs/nativestash-build-gc.log"
 elif [ -n "${XDG_STATE_HOME-}" ]; then
-  log="$XDG_STATE_HOME/nativejelly/build-gc.log"
+  log="$XDG_STATE_HOME/nativestash/build-gc.log"
 else
-  log="$HOME/.cache/nativejelly/build-gc.log"
+  log="$HOME/.cache/nativestash/build-gc.log"
 fi
 mkdir -p "$(dirname "$log")" 2>/dev/null || true
 

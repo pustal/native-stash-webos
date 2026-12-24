@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""companion/hbr/nativejelly-hbr.sh against a fake television root (NJ_HBR_ROOT).
+"""companion/hbr/nativestash-hbr.sh against a fake television root (NJ_HBR_ROOT).
 
 The module may be loaded by this script or, since DTS Enabler 2.86.9, by dts_restore_plus. Its
 `enabled` parameter is that package's switch for its own lease handling, so on a module this script
@@ -13,8 +13,8 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parent.parent / 'companion' / 'hbr' / 'nativejelly-hbr.sh'
-APP = 'com.sostk.nativejelly'
+SCRIPT = Path(__file__).resolve().parent.parent / 'companion' / 'hbr' / 'nativestash-hbr.sh'
+APP = 'io.github.pustal.nativestash'
 
 
 class Tv:
@@ -29,9 +29,9 @@ class Tv:
         mknod.chmod(0o755)
         (self.root / 'var/run').mkdir(parents=True)
         (self.root / f'var/palm/jail/{APP}/dev').mkdir(parents=True)
-        self.state = self.root / 'var/lib/webosbrew/nativejelly-hbr'
+        self.state = self.root / 'var/lib/webosbrew/nativestash-hbr'
         self.state.mkdir(parents=True)
-        (self.state / 'nativejelly-hbr.sh').write_text(SCRIPT.read_text())
+        (self.state / 'nativestash-hbr.sh').write_text(SCRIPT.read_text())
         # The loader stands in for insmod: it creates the module with the parameters of
         # Mokto's build (arc_type included, HBR off, enabled on).
         (self.state / 'earc-route-load.sh').write_text(
@@ -88,7 +88,7 @@ class Installer(unittest.TestCase):
         self.assertIn('hbr: REFUSED: could not copy the module', tv.run('install', str(app)))
 
         (app / 'hbr/earc-route-load.sh').write_text((tv.state / 'earc-route-load.sh').read_text())
-        (app / 'hbr/nativejelly-hbr.sh').write_text(SCRIPT.read_text())
+        (app / 'hbr/nativestash-hbr.sh').write_text(SCRIPT.read_text())
         # A file where the state directory goes fails every write under it, for root too.
         shutil.rmtree(tv.state)
         tv.state.write_text('')
@@ -98,7 +98,7 @@ class Installer(unittest.TestCase):
         self.assertEqual(tv.param('es_out'), '0', 'nothing is changed without the saved values')
 
         tv.state.unlink()
-        hook = tv.root / 'var/lib/webosbrew/init.d/nativejelly-hbr'
+        hook = tv.root / 'var/lib/webosbrew/init.d/nativestash-hbr'
         hook.mkdir(parents=True)  # a directory where the hook goes: it cannot be written
         self.assertEqual(tv.run('install', str(app)), 'hbr: REFUSED: the boot hook could not be written')
 
@@ -109,7 +109,7 @@ class Installer(unittest.TestCase):
                          ('1', '8', '192000', '6'))
         self.assertTrue((tv.root / f'var/palm/jail/{APP}/dev/earc_route').exists())
         st = tv.status()
-        self.assertEqual((st['owner'], st['hbr'], st['ours']), ('nativejelly', '1', '1'))
+        self.assertEqual((st['owner'], st['hbr'], st['ours']), ('nativestash', '1', '1'))
         self.assertEqual(tv.run('remove'), 'hbr: removed')
         self.assertEqual(tv.param('enabled'), '0', 'our module stays loaded, switched off')
         self.assertFalse((tv.root / f'var/palm/jail/{APP}/dev/earc_route').exists())

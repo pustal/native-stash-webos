@@ -20,7 +20,7 @@
     "description": "Playback preference title: HBR (8-channel high-bitrate) audio support on a rooted TV."
   },
   "settings.playback.hbr_support.copy": {
-    "value": "Needs a rooted TV with the Homebrew Channel. TrueHD and Atmos, DTS:X and full-rate DTS-HD MA need the TV's HDMI eARC link in its 8-channel high-bitrate (HBR) mode, which LG does not open to apps. Native Jelly does not include the kernel module that opens it: Download and install fetches it from Native Jelly's GitHub repository, checks it, and loads it into the TV's kernel now and at every start. Remove undoes it.",
+    "value": "Needs a rooted TV with the Homebrew Channel. TrueHD and Atmos, DTS:X and full-rate DTS-HD MA need the TV's HDMI eARC link in its 8-channel high-bitrate (HBR) mode, which LG does not open to apps. Native Stash does not include the kernel module that opens it: Download and install fetches it from Native Stash's GitHub repository, checks it, and loads it into the TV's kernel now and at every start. Remove undoes it.",
     "description": "HBR support explanation: what installing it does."
   },
   "settings.playback.hbr_support.installed": {
@@ -44,7 +44,7 @@
     "description": "Confirmation question before downloading and installing the HBR kernel module."
   },
   "settings.playback.hbr_support.body": {
-    "value": "Native Jelly will download the earc_route module (GPL-2.0, about 30 KB) from github.com/sostk/native-jelly, check it against the copy this version was built with, and install it as root through the Homebrew Channel. It runs in the TV's kernel and loads again at every start. It was tested on an LG C1; on a TV it was not built for, it refuses to load and nothing changes. Use it at your own risk.",
+    "value": "Native Stash will download the earc_route module (GPL-2.0, about 30 KB) from github.com/pustal/native-stash-webos, check it against the copy this version was built with, and install it as root through the Homebrew Channel. It runs in the TV's kernel and loads again at every start. It was tested on an LG C1; on a TV it was not built for, it refuses to load and nothing changes. Use it at your own risk.",
     "description": "Confirmation body: what will be downloaded and installed, and the risk."
   },
   "settings.playback.hbr_support.confirm": {

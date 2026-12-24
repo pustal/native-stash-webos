@@ -95,7 +95,7 @@ pub(crate) fn activate_initial(c: Consent) -> native::Guard {
 /// for the same reason: which of the two `/media` directories is writable depends on the jail
 /// profile, so the answer cannot be a literal.
 ///
-/// `nativejelly-consentstate` (dev builds) replaces what is stored, for the onboarding-report
+/// `nativestash-consentstate` (dev builds) replaces what is stored, for the onboarding-report
 /// captures — see `consent::state_override`. Never under test: a stray trigger in
 /// the shared runtime directory must not change what a test's redirected file says.
 pub(crate) fn capture_initial() -> Consent {
@@ -206,6 +206,17 @@ static RETRY_SCHEDULED: std::sync::atomic::AtomicBool = std::sync::atomic::Atomi
 /// on its way out. Raised BEFORE the `FLUSHING` swap, so a worker finishing between the two
 /// cannot miss it.
 static AGAIN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// **Whether this build can send optional reports at all**, and so whether the app may ask about
+/// them. Native Stash's own builds carry no reporting credentials (`sender`'s module doc), so in
+/// them the first-run question and the reporting page in Settings are not shown: asking for
+/// consent to reports that can never be sent would be a misleading question.
+///
+/// The host test suite answers `true`, so the consent screens and settings keep being tested as
+/// they behave in a build that does have a reporting service.
+pub(crate) fn reporting_available() -> bool {
+    cfg!(test) || sender::configured()
+}
 
 /// Drain the spool on a worker thread.
 ///
@@ -544,7 +555,7 @@ mod tests {
             }
         }
         let _g = nj_base::testlock::serial();
-        let dir = std::env::temp_dir().join(format!("nativejelly-forget-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nativestash-forget-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let _redirects = Redirects {
@@ -583,7 +594,7 @@ mod tests {
     #[test]
     fn an_upgraded_06_decision_is_kept_and_the_next_answer_does_not_narrow_it() {
         let _g = nj_base::testlock::serial();
-        let dir = std::env::temp_dir().join(format!("nativejelly-consent-upgrade-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nativestash-consent-upgrade-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         nj_base::paths::create_private_test_dir(&dir);
         let saved = consent::current();
@@ -632,7 +643,7 @@ mod tests {
         use std::os::unix::fs::symlink;
         let _g = nj_base::testlock::serial();
         let dir =
-            std::env::temp_dir().join(format!("nativejelly-consent-symlink-{}", std::process::id()));
+            std::env::temp_dir().join(format!("nativestash-consent-symlink-{}", std::process::id()));
         let _ = std::fs::create_dir(&dir);
         let victim = dir.join("attacker.json");
         let candidate = dir.join("consent.json");

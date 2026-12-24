@@ -27,7 +27,7 @@ use super::models::{de_bool, de_i64, de_str, de_vec};
 const PLEX_TV: &str = "https://plex.tv";
 
 /// plex.tv's base URL: [`PLEX_TV`], or — in a dev build only — a LOOPBACK stand-in named by
-/// `/tmp/nativejelly-plextv=http://127.0.0.1:<port>`. The screenshot pipeline's mock
+/// `/tmp/nativestash-plextv=http://127.0.0.1:<port>`. The screenshot pipeline's mock
 /// (`tests/mock_pms.py --catalog`) answers the sign-in pin and serves its QR there, so no
 /// documentation figure ever shows a live code minted by the real service. Anything that is not
 /// plain `http://` to `127.0.0.1`/`localhost` is refused and logged: this trigger must never be
@@ -37,7 +37,7 @@ pub(crate) fn plex_tv() -> &'static str {
     BASE.get_or_init(|| match nj_base::devtrig::read("plextv") {
         Some(v) if loopback_http(&v) => {
             #[cfg(feature = "devtriggers")]
-            nj_base::eventlog::log("account: plex.tv replaced by a loopback stand-in (/tmp/nativejelly-plextv)");
+            nj_base::eventlog::log("account: plex.tv replaced by a loopback stand-in (/tmp/nativestash-plextv)");
             v.trim_end_matches('/').to_string()
         }
         Some(_) => {

@@ -31,7 +31,7 @@ pub(crate) mod hbr_support; // HBR on rooted webOS 6 TVs: download, verify and i
 pub(crate) mod lifecycle;
 pub(crate) mod machine;
 pub(crate) mod native_stall; // the pre-picture watchdog for a swallowed native surround Opus feed
-pub(crate) mod playurl; // the `nativejelly-playurl` dev trigger: a stream and its Load declaration, parsed beside the engine that acts on it
+pub(crate) mod playurl; // the `nativestash-playurl` dev trigger: a stream and its Load declaration, parsed beside the engine that acts on it
 pub(crate) mod preview;
 pub(crate) mod segment_landing; // has a webOS 4 Segment seek reached the picture? (pure machine; the pump runs it)
 pub(crate) mod release; // the native object's off-frame release lifecycle (pure machine); `engine` runs it
@@ -103,7 +103,7 @@ fn raw_sink() -> &'static dyn nj_platform::tv::sink::VideoSink {
     &ffi_host::HostSink
 }
 
-/// `/tmp/nativejelly-tracknames[=<audio>;<subs>]` — **stand in for the container's own track names**,
+/// `/tmp/nativestash-tracknames[=<audio>;<subs>]` — **stand in for the container's own track names**,
 /// which nothing off-device can read.
 ///
 /// It exists because the data comes from a source no automated or host run can reach, so without a
@@ -153,7 +153,7 @@ pub(crate) fn seed_dev_track_names() {
     let (audio, subs) = (list(a), list(sub));
     #[cfg(feature = "devtriggers")]
     nj_base::eventlog::log(&format!(
-        "player: DEV track names seeded (a={} s={}) — /tmp/nativejelly-tracknames",
+        "player: DEV track names seeded (a={} s={}) — /tmp/nativestash-tracknames",
         audio.len(),
         subs.len()
     ));
@@ -690,7 +690,7 @@ pub(crate) fn state(ps: &crate::route::PlaybackSession) -> shared::PlaybackState
 }
 
 /// The one line that makes a phone photograph of the failure read-out a complete report:
-/// `Native Jelly 0.6.0-dev · webOS 4.10.2 · 43LM6300PVB · m3r · tv_pipeline`. It exists because
+/// `Native Stash 0.6.0-dev · webOS 4.10.2 · 43LM6300PVB · m3r · tv_pipeline`. It exists because
 /// issue #63 arrived as a title, a model name and nothing else — no version, no reason — and the
 /// only surface carrying those facts (Stats for nerds) is reachable from the player's overflow
 /// menu alone and is force-closed on leaving playback, so a failed session had no way to show them.
@@ -1248,7 +1248,7 @@ pub(crate) fn error_now(ps: &crate::route::PlaybackSession) -> ErrorShape {
 const FAILTEST_VERDICT: &str =
     "Cannot convert this item. Implementation for video encoder 'hevc' not found.";
 
-/// dev: `/tmp/nativejelly-failtest=<arm>` — force one variant of the failure read-out.
+/// dev: `/tmp/nativestash-failtest=<arm>` — force one variant of the failure read-out.
 ///
 /// The read-out is the one screen in the app that **cannot be reached on purpose**: it needs a
 /// server that refuses, which is exactly the state a working setup does not have. It is also the
@@ -1257,7 +1257,7 @@ const FAILTEST_VERDICT: &str =
 /// audience. So the arms are selectable, and there is no other way to grade them on a panel.
 ///
 /// Arms: `verdict` (the pre-flight refusal, with the server's own sentence quoted), `audio` (the
-/// audio-only transcode — pair with `/tmp/nativejelly-nopass` for the PLEX PASS capsule), `novideo`
+/// audio-only transcode — pair with `/tmp/nativestash-nopass` for the PLEX PASS capsule), `novideo`
 /// (an audio-only file that direct-played), `stream` (no usable media), `connection` (an interrupted
 /// transfer), `tv` (the native pipeline refused Load), `jail` (this device's jail is missing
 /// `/dev/rtkmem` — forces [`jail_error_shape`] regardless of the real device probe, since most
@@ -1267,7 +1267,7 @@ const FAILTEST_VERDICT: &str =
 /// `player_hud::busy` has the other half — the state itself — for the same reason.
 ///
 /// The subscription comes from [`playing_subscription`], the same reader the real path uses, so the
-/// arm being photographed is the real resolver on real state. `/tmp/nativejelly-nopass` is what makes
+/// arm being photographed is the real resolver on real state. `/tmp/nativestash-nopass` is what makes
 /// the capsule reachable and it applies to EVERY server, so the pairing `docs/agent-reference.md`
 /// documents is unaffected — but note the arm still has to be looked at from the player route,
 /// i.e. after a play, which is when `route::cur_sid` names a server at all.
@@ -1301,7 +1301,7 @@ fn failtest_arm(ps: &crate::route::PlaybackSession) -> Option<ErrorShape> {
         ),
     })
 }
-/// dev: the `policy` arm of `/tmp/nativejelly-failtest` stands for a Force Direct Play session, so
+/// dev: the `policy` arm of `/tmp/nativestash-failtest` stands for a Force Direct Play session, so
 /// the action table sees the Force the arm's shape claims.
 fn failtest_forced() -> bool {
     nj_base::devtrig::read("failtest").is_some_and(|a| a.trim() == "policy")
@@ -1309,7 +1309,7 @@ fn failtest_forced() -> bool {
 
 /// Publish the jail read-out fixture on the same session fact the owned confirmation reads.
 /// Only ordinary development scenarios call this; controlled replay never reads this trigger.
-/// It lives beside [`failtest_arm`], the other reader of `/tmp/nativejelly-failtest`, because it
+/// It lives beside [`failtest_arm`], the other reader of `/tmp/nativestash-failtest`, because it
 /// only reads that trigger and writes a `PlaybackSession` field — nothing of the app's.
 pub(crate) fn failure_fixture(session: &mut crate::route::PlaybackSession) {
     if nj_base::devtrig::read("failtest").is_some_and(|arm| arm.trim() == "jail") {
@@ -2397,7 +2397,7 @@ fn sf_on_event_inner(ty: c_int, num: i64, s: *const c_char, scope: shared::Event
         // through the fault it exists to catch is worse than no instrument, because it is quoted.
         //
         // The real per-frame cadence is only observable from LG's own tracing — `GST_DEBUG=
-        // dualsequencer:6` via `/tmp/nativejelly-gstlog`, whose `push_dual` and `lxvideosink`
+        // dualsequencer:6` via `/tmp/nativestash-gstlog`, whose `push_dual` and `lxvideosink`
         // timestamps give one line per frame. That was long avoided as perturbing; it is not, at
         // level 6: the same scene measured 123 LUT misses uninstrumented and 122 with the trace
         // running. Level 9 IS perturbing and is what that reputation came from.
@@ -2849,7 +2849,7 @@ mod tests {
         assert_eq!(
             line,
             format!(
-                "Native Jelly {} · webOS 4.10.2 · 43LM6300PVB · m3r · tv_pipeline",
+                "Native Stash {} · webOS 4.10.2 · 43LM6300PVB · m3r · tv_pipeline",
                 crate::catalog::identity::VERSION
             )
         );

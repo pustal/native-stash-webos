@@ -865,9 +865,9 @@ pub(crate) fn event_body(
         "event_id": event_id,
         "platform": "native",
         "level": "error",
-        "release": concat!("nativejelly@", env!("NJ_VERSION")),
+        "release": concat!("nativestash@", env!("NJ_VERSION")),
         "environment": super::sender::ENVIRONMENT,
-        "sdk": {"name": "nativejelly-handled", "version": env!("NJ_VERSION")},
+        "sdk": {"name": "nativestash-handled", "version": env!("NJ_VERSION")},
         "logger": "onboarding",
         "transaction": "onboarding",
         "culprit": format!("onboarding::{kind}"),
@@ -1539,7 +1539,7 @@ mod tests {
         use super::super::delivery::{self, DeliveryState};
         let _g = nj_base::testlock::serial();
         delivery::forget();
-        let dir = std::env::temp_dir().join(format!("nativejelly-standing-watch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nativestash-standing-watch-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         super::super::spool::set_test_path(Some(dir.join("spool.bin")));
@@ -1565,7 +1565,7 @@ mod tests {
         use delivery::DeliveryState;
         let _g = nj_base::testlock::serial();
         delivery::forget();
-        let dir = std::env::temp_dir().join(format!("nativejelly-standing-race-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nativestash-standing-race-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         spool::set_test_path(Some(dir.join("spool.bin")));
         let record = super::super::queue::Record {
@@ -1601,7 +1601,7 @@ mod tests {
     fn a_standing_report_needs_the_scope_and_never_carries_a_stall() {
         let _g = nj_base::testlock::serial();
         let saved = consent::current();
-        let dir = std::env::temp_dir().join(format!("nativejelly-incident-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nativestash-incident-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         super::super::spool::set_test_path(Some(dir.join("spool.bin")));

@@ -56,7 +56,7 @@ def safe_name(name):
     p = PurePosixPath(name)
     if not name or p.is_absolute() or '..' in p.parts or '\\' in name or str(p) != name:
         fail('unsafe archive path: ' + name)
-    if any(part in PRIVATE_NAMES or part in {'.git', 'nativejelly-recordings'} for part in p.parts):
+    if any(part in PRIVATE_NAMES or part in {'.git', 'nativestash-recordings'} for part in p.parts):
         fail('private path forbidden: ' + name)
     return p
 

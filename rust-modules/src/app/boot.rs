@@ -91,7 +91,7 @@ pub(crate) fn install_panic_logger() {
         {
             let _ = writeln!(f, "{line}");
         }
-        default(info); // preserve default behaviour (stderr -> nativejelly-stderr.log)
+        default(info); // preserve default behaviour (stderr -> nativestash-stderr.log)
     }));
 }
 
@@ -336,8 +336,8 @@ pub(crate) fn loop_tick(iters_ct: &mut i32, loop_t: &mut u32, loop_shown: &mut i
     *loop_t = now;
     true
 }
-/// How many times a finished `nativejelly-playurl` playback may start itself AGAIN — the
-/// `/tmp/nativejelly-replay` trigger's content, as a number (LG App Self Checklist #46).
+/// How many times a finished `nativestash-playurl` playback may start itself AGAIN — the
+/// `/tmp/nativestash-replay` trigger's content, as a number (LG App Self Checklist #46).
 ///
 /// A named function rather than a closure at the one call site, for `note_global_press`'s reason
 /// one step removed: the call site is inside the SDL event loop, which no host test can enter, and
@@ -439,7 +439,7 @@ mod replay_budget_tests {
 
 /// Resolve the server half of a direct dev-screen request.
 ///
-/// An absent trigger preserves the historical `nativejelly-play=<rk>` contract and uses the current
+/// An absent trigger preserves the historical `nativestash-play=<rk>` contract and uses the current
 /// server. Once an explicit slot was written, however, failure is terminal: rating keys are local
 /// to one PMS, so falling back could open a different item on another server.
 pub(crate) fn resolve_direct_server(
@@ -695,9 +695,9 @@ pub(crate) unsafe fn construct(
     // the first thing a desktop shows, so the two builds spell it differently: the device keeps
     // the process-shaped name every log, `pidof` recipe and skill already uses.
     #[cfg(feature = "hostsim")]
-    let title = c"Native Jelly";
+    let title = c"Native Stash";
     #[cfg(not(feature = "hostsim"))]
-    let title = c"nativejelly";
+    let title = c"nativestash";
     let win = SDL_CreateWindow(title.as_ptr(), wx, wy, ww_req, wh_req, SDL_WINDOW_FLAGS);
     if win.is_null() {
         log("CreateWindow failed");
@@ -709,7 +709,7 @@ pub(crate) unsafe fn construct(
         return Err(1);
     }
     nj_base::surface::probe(win);
-    // vsync on → the frame rate locks to the panel refresh. `/tmp/nativejelly-novsync` uncaps it so
+    // vsync on → the frame rate locks to the panel refresh. `/tmp/nativestash-novsync` uncaps it so
     // `fps=` reports the true GPU render rate. WSLg's X11/GLX swap accepts interval 1 without
     // blocking, so the software budget in `run` follows the same switch.
     let vsync_enabled = controlled || !crate::dev::scenarios::novsync_armed();
@@ -762,7 +762,7 @@ pub(crate) unsafe fn construct(
     ));
 
     nj_platform::tv::window::grab(win);
-    // EXPERIMENT (`/tmp/nativejelly-opaque`), no-op without the trigger: build the full-surface
+    // EXPERIMENT (`/tmp/nativestash-opaque`), no-op without the trigger: build the full-surface
     // wl_region once, so `opaque_route` below can declare the UI plane opaque on every screen
     // that has nothing behind it. See `system.rs`'s section on it.
     nj_platform::tv::window::arm_opaque_region();
@@ -796,7 +796,7 @@ pub(crate) unsafe fn construct(
 
     // NO token is compiled into this binary. PMS access comes from the signed-in session,
     // or — for automated runs only (the regression harness, headless captures) — from the
-    // /tmp/nativejelly-token dev trigger. The value is NEVER logged (only that one is in effect).
+    // /tmp/nativestash-token dev trigger. The value is NEVER logged (only that one is in effect).
     let dev_token = match &initial {
         Some(initial) => {
             let crate::auth::owner::BootstrapAuthority::DevPms { primary, .. } = &initial.session.authority
@@ -805,20 +805,20 @@ pub(crate) unsafe fn construct(
         }
         _ => crate::dev::scenarios::dev_token(),
     };
-    // dev: /tmp/nativejelly-servers — credentials for a SECOND (third, …) server, so an automated
+    // dev: /tmp/nativestash-servers — credentials for a SECOND (third, …) server, so an automated
     // run can reach a friend's SHARED server beside the one above. A shared server is its own
     // authority: its own machineIdentifier, its own per-(user,server) access token, and a 401
-    // for anybody else's — which is precisely what ONE `nativejelly-token` cannot express, and
+    // for anybody else's — which is precisely what ONE `nativestash-token` cannot express, and
     // why no two-source state could be graded headlessly before this.
     //
-    // ADDITIVE and nothing more. The primary is still `nativejelly-token` (or the stored session)
+    // ADDITIVE and nothing more. The primary is still `nativestash-token` (or the stored session)
     // against the configured host/port (or the explicit dev-only pms-origin fixture override),
     // so an ordinary run that names one server behaves as before. `dev::servers()` is the accessor — memoized, so the harness's
     // /tmp wipe cannot change what this boot was handed — and `dev::DevServer` is the shape.
     //
     // It is NOT on the DIAG exemption list (`dev.rs`), deliberately: unlike a log or the anim
     // overlay, this file names a host AND the token to trust it with, so it must mark the boot
-    // automated and skip the who's-watching picker exactly as `nativejelly-token` does. A run
+    // automated and skip the who's-watching picker exactly as `nativestash-token` does. A run
     // that landed on the picker instead of Home would grade the wrong screen.
     //
     // Tokens are never logged: `DevServer` has no `Debug`, and `describe()` prints all of it
@@ -828,7 +828,7 @@ pub(crate) unsafe fn construct(
         // `_e`: the only reader is the gated log line (see `dev.rs` on why literals are gated).
         Err(_e) => {
             #[cfg(feature = "devtriggers")]
-            log(&format!("servers: /tmp/nativejelly-servers IGNORED — not valid JSON: {_e}"));
+            log(&format!("servers: /tmp/nativestash-servers IGNORED — not valid JSON: {_e}"));
         }
         Ok(v) if !v.is_empty() => {
             let usable = v.iter().filter(|s| s.usable()).count();
@@ -876,14 +876,14 @@ pub(crate) unsafe fn construct(
     // so the boot who's-watching picker is skipped. Pure diagnostics (the logs, the profiler,
     // the anim overlay) don't count as automation.
     // The scan itself, and the DIAG exemption list that decides what does NOT count as
-    // automation, live in `dev::any_trigger_present` — together with the `nativejelly-anim.log`
+    // automation, live in `dev::any_trigger_present` — together with the `nativestash-anim.log`
     // bug that list was rewritten for. It is the one dev-trigger surface that names no file,
     // so it is also the one a release build had to be taught about explicitly.
     let automated_boot = || controlled || crate::dev::any_trigger_present();
 
     // Boot gate. Order matters:
-    //  1. /tmp/nativejelly-login forces the QR login screen (to exercise the flow on demand).
-    //  2. /tmp/nativejelly-token (the harness / headless runs) beats the stored session — automation
+    //  1. /tmp/nativestash-login forces the QR login screen (to exercise the flow on demand).
+    //  2. /tmp/nativestash-token (the harness / headless runs) beats the stored session — automation
     //     must run as the injected test identity no matter who is signed in on the TV.
     //  3. A stored session (offline-capable LAN server) → Home. A multi-user Plex Home roster
     //     still goes through the who's-watching picker first on interactive boots, unless
@@ -892,7 +892,7 @@ pub(crate) unsafe fn construct(
     //  4. Nothing → the QR sign-in flow (no credentials are compiled in — like a real client).
     // The destination itself is [`BootTo`], at module scope with the rest of the vocabulary.
     //
-    // dev: /tmp/nativejelly-pickuser=<index> — force the boot picker even on an automated boot and
+    // dev: /tmp/nativestash-pickuser=<index> — force the boot picker even on an automated boot and
     // auto-select that roster tile once it's up (headless exercise of the who's-watching flow).
     let pick_user: Option<usize> = if controlled { None } else { crate::dev::scenarios::pickuser_index() };
     let mut session = match &initial {
@@ -902,18 +902,18 @@ pub(crate) unsafe fn construct(
     // The remembered server keys of the session this boot runs on, handed over before any request
     // can leave: a captured session was never READ through the cache that projects them.
     crate::catalog::session::project_server_keys(&session, false);
-    // dev: /tmp/nativejelly-tls-selftest — exercises the wrong-clock TLS fallback on both planes with
+    // dev: /tmp/nativestash-tls-selftest — exercises the wrong-clock TLS fallback on both planes with
     // no account (a no-op without the trigger; absent in shipping builds). Armed HERE, after the
     // projection above, and not beside `global_init`: the projection replaces the key table
     // wholesale, and the self-test's pin is filed under a machine no session holds, so a projection
     // landing while round 1's first handshake is in flight would wipe it and the round be refused.
     #[cfg(feature = "devtriggers")]
     crate::dev::scenarios::tls_selftest::arm_at_boot();
-    // dev: /tmp/nativejelly-toast=<text> — asks the TV's notification service for a system toast,
+    // dev: /tmp/nativestash-toast=<text> — asks the TV's notification service for a system toast,
     // once plain and once as the app, and logs each full outcome (`toast-probe …`).
     #[cfg(feature = "devtriggers")]
     crate::dev::scenarios::toast_probe::arm_at_boot();
-    // dev: /tmp/nativejelly-restart, written while running — restart in place (`restart_watch`).
+    // dev: /tmp/nativestash-restart, written while running — restart in place (`restart_watch`).
     #[cfg(feature = "devtriggers")]
     crate::dev::scenarios::restart_watch::arm_at_boot();
     #[cfg(not(test))]
@@ -1010,7 +1010,7 @@ pub(crate) unsafe fn construct(
     // The subtitle tone rides the same file and the same moment: a preference, restored once.
     crate::player::restore_subtitle_tone(session.subtitle_tone());
     crate::player::restore_audio_enhancements(session.audio_enhancements());
-    // dev: /tmp/nativejelly-audioenh=off|boost|loudness — force the PERSISTED enhancement
+    // dev: /tmp/nativestash-audioenh=off|boost|loudness — force the PERSISTED enhancement
     // preference right after it was restored from whatever the install actually has saved, so a
     // harness case's starting preference never depends on what an earlier run's pick left behind.
     // Unlike every other boot override on this page, this one calls the real persisting setter —
@@ -1078,18 +1078,18 @@ pub(crate) unsafe fn construct(
         crate::player::acb_init(&mt);
         crate::ff::boot(); // Live playback resource boot; controlled Home cannot invoke ABI probes.
     }
-    // dev: the animation-diagnostic overlay is OFF by default; /tmp/nativejelly-anim enables it (its
-    // trace goes to /tmp/nativejelly-anim.log, a separate stream from the main event log)
+    // dev: the animation-diagnostic overlay is OFF by default; /tmp/nativestash-anim enables it (its
+    // trace goes to /tmp/nativestash-anim.log, a separate stream from the main event log)
     if !controlled { crate::dev::scenarios::arm_anim(); }
-    // dev: /tmp/nativejelly-stillclock=<ms> holds every free-running animation clock (spinners)
+    // dev: /tmp/nativestash-stillclock=<ms> holds every free-running animation clock (spinners)
     // still, so a screenshot of a waiting screen settles on one deterministic frame.
     if !controlled { crate::dev::scenarios::arm_stillclock(); }
     // dev: profile is asynchronous EXT_disjoint_timer_query timing; hwcnt is the serialized
     // direct Mali counter-attribution run. Their content names ONE phase (empty = frame.ui).
     // Combining them would perturb the timer result, so fail closed when both are present.
-    // dev: /tmp/nativejelly-glassload is the backdrop-glass LOAD DIAL — a sweep of glass-surface
+    // dev: /tmp/nativestash-glassload is the backdrop-glass LOAD DIAL — a sweep of glass-surface
     // count, size and refresh cadence that cycles its own steps inside one launch, so legs are
-    // interleaved by construction. /tmp/nativejelly-navblur is the blurred-route-transition
+    // interleaved by construction. /tmp/nativestash-navblur is the blurred-route-transition
     // prototype. Both live in `ui::glassload`; both are absent from a release build.
     // The plan is built HERE rather than in the `App` literal below so the dial is armed at the
     // point in boot it always was: `configure` logs what it will run, and that line's position in
@@ -1100,10 +1100,10 @@ pub(crate) unsafe fn construct(
         crate::dev::scenarios::arm_navblur(&mut glass);
     }
     // dev: the two OVERDRAW surfaces (`ui::overdraw`, docs/backdrop-blur-profiling.md Part 5).
-    // `nativejelly-overdraw` arms the CPU-side per-draw-class ledger — how much screen-visible
+    // `nativestash-overdraw` arms the CPU-side per-draw-class ledger — how much screen-visible
     // quad area this app submits, per primitive family, per frame. It is not billed for the
     // wayland compositor's work and is not `glFinish`-serialised, which is what the GPU's
-    // global FRAG_QUADS_RAST cannot say. `nativejelly-drawmask=<classes>` REFUSES every draw of
+    // global FRAG_QUADS_RAST cannot say. `nativestash-drawmask=<classes>` REFUSES every draw of
     // the named classes, so a whole-frame `frame.ui` A/B against the unmasked control prices
     // that class as the frame sees it; `all` draws nothing and is therefore the compositor
     // floor. A masked leg is a broken picture on purpose.
@@ -1112,19 +1112,19 @@ pub(crate) unsafe fn construct(
         crate::dev::scenarios::arm_drawmask();
         crate::dev::scenarios::arm_cardsplit();
     }
-    // dev: /tmp/nativejelly-heroground — draw the hero's photograph and BOTH of its scrim fields
+    // dev: /tmp/nativestash-heroground — draw the hero's photograph and BOTH of its scrim fields
     // in one pass instead of the art plus four blended gradient quads over it. Absent, the
     // shipped four-quad path draws, which is what makes this an A/B on one binary.
     if !controlled { crate::dev::scenarios::arm_heroground(); }
-    // dev: /tmp/nativejelly-nobudget — the frame budget's A/B CONTROL leg (spec §8.1). Read here
+    // dev: /tmp/nativestash-nobudget — the frame budget's A/B CONTROL leg (spec §8.1). Read here
     // with the other boot triggers; applied to the one `Budget` below, once the tree exists.
     let nobudget = !controlled && crate::dev::scenarios::nobudget_armed();
     if !controlled { crate::dev::scenarios::arm_profile_hwcnt(); }
-    // dev: /tmp/nativejelly-cpuprof — the render thread's OWN time per phase, every phase at
+    // dev: /tmp/nativestash-cpuprof — the render thread's OWN time per phase, every phase at
     // once, no glFinish. The one mode that can see a frame the frame-drop detector reports as
     // all `draw=` and no `swap=`; the two GPU modes above are blind to it by construction.
     if !controlled { crate::dev::scenarios::arm_cpuprof(); }
-    // dev: /tmp/nativejelly-noidle turns the whole-frame present gate (nj_machine::idle) OFF, so a still
+    // dev: /tmp/nativestash-noidle turns the whole-frame present gate (nj_machine::idle) OFF, so a still
     // screen goes back to repainting at panel rate. It is a DIAG trigger (see the list above)
     // precisely so an A/B costs one file and does not also change which screen you boot to —
     // and so that if a frame ever looks wrong on the panel, ruling this feature out is one
@@ -1136,10 +1136,10 @@ pub(crate) unsafe fn construct(
     if let Some(initial) = &initial {
         nj_machine::idle::set_enabled(!nj_base::devtrig::listed(&initial.triggers, "noidle"));
     } else { crate::dev::scenarios::arm_noidle(); }
-    // dev: /tmp/nativejelly-detailosc (read once at boot, like the other triggers) makes the detail scroll
+    // dev: /tmp/nativestash-detailosc (read once at boot, like the other triggers) makes the detail scroll
     // perpetually swing hero<->bottom so the FPS heartbeat samples the transition, not the ends.
     let detail_osc = !controlled && crate::dev::scenarios::detailosc_armed();
-    // dev: /tmp/nativejelly-homeosc — perpetually sweep the home grid focus DOWN to the bottom then
+    // dev: /tmp/nativestash-homeosc — perpetually sweep the home grid focus DOWN to the bottom then
     // UP to the top (~3s each way, one row per 350ms), so a headless run reproduces the top↔bottom
     // vertical-scroll judder for the frame-drop detector / retui profiler.
     let home_osc = !controlled && crate::dev::scenarios::homeosc_armed();
@@ -1153,26 +1153,26 @@ pub(crate) unsafe fn construct(
     let home_fold_osc = !controlled && crate::dev::scenarios::homefoldosc_armed();
     let home_fold_osc_last = 0u32;
     let home_fold_down = true;
-    // dev: /tmp/nativejelly-libosc — the Library twin of homeosc: sweep the browse grid focus
+    // dev: /tmp/nativestash-libosc — the Library twin of homeosc: sweep the browse grid focus
     // down↔up perpetually for the library_scroll FPS scene.
     let lib_osc = !controlled && crate::dev::scenarios::libosc_armed();
     let lib_osc_last = 0u32;
-    // dev: /tmp/nativejelly-libswitch — exercise EVERY Library switch on a timer (tab switch,
+    // dev: /tmp/nativestash-libswitch — exercise EVERY Library switch on a timer (tab switch,
     // sort menu open/move/close, unwatched on/off, filter open/close) for the library_switch
     // FPS scene, so the re-query + popover paths are perf-gated, not just the scroll.
     let lib_switch = !controlled && crate::dev::scenarios::libswitch_armed();
     let lib_switch_last = 0u32;
     let lib_switch_step = 0u32;
-    // dev: /tmp/nativejelly-searchosc — the Search twin of homeosc/libosc: sweep the result
+    // dev: /tmp/nativestash-searchosc — the Search twin of homeosc/libosc: sweep the result
     // shelves' focus down↔up perpetually for the `fps:search-type` scene. It does NOT reach the
-    // screen on its own — pair it with `/tmp/nativejelly-search=<query>`, and with a query the
+    // screen on its own — pair it with `/tmp/nativestash-search=<query>`, and with a query the
     // library actually matches, or there are no shelves to sweep and the scene grades nothing.
     let search_osc = !controlled && crate::dev::scenarios::searchosc_armed();
     let search_osc_last = 0u32;
-    // dev: /tmp/nativejelly-keyosc=<down|right> — `crate::dev::scenarios::key_osc_tick`.
+    // dev: /tmp/nativestash-keyosc=<down|right> — `crate::dev::scenarios::key_osc_tick`.
     let key_osc = if controlled { None } else { crate::dev::scenarios::keyosc_axis() };
     let key_osc_last = 0u32;
-    // dev: /tmp/nativejelly-settings=<root|home|privacy|legal|playback|picker-quality> opens the Settings modal (and,
+    // dev: /tmp/nativestash-settings=<root|home|privacy|legal|playback|picker-quality> opens the Settings modal (and,
     // optionally, one of its real child panels) once Home is available. `settingsosc` turns
     // that settled modal into a continuous render-throughput scene: it alternates the focused
     // row and explicitly keeps the present gate awake. Without the latter an efficient,
@@ -1187,19 +1187,19 @@ pub(crate) unsafe fn construct(
     let settings_osc = !controlled && crate::dev::scenarios::settingsosc_armed();
     let settings_osc_last = 0u32;
     let settings_osc_down = true;
-    // dev: /tmp/nativejelly-modalosc — with `nativejelly-settings=root`, OPEN and DISMISS the
+    // dev: /tmp/nativestash-modalosc — with `nativestash-settings=root`, OPEN and DISMISS the
     // Settings modal every 1500 ms through the same `open`/`on_back` the chip and BACK use, so
     // `fps:modal-ramp` grades the appear/disappear RAMP (host snapshot, scrim, ground) under
     // `worst_ceiling_ms` rather than a settled modal. It reverses on a clock because the ramp
     // itself has no end the app reports.
     let modal_osc = !controlled && crate::dev::scenarios::modalosc_armed();
     let modal_osc_last = 0u32;
-    // dev: /tmp/nativejelly-legaldoc — with `nativejelly-settings=legal`, press OK on the Legal
+    // dev: /tmp/nativestash-legaldoc — with `nativestash-settings=legal`, press OK on the Legal
     // index ONCE so the boot lands on a pushed DOCUMENT (the reader over the frozen ground),
     // which no boot trigger reached before: `fps:legal-document`.
     let legal_doc = !controlled && crate::dev::scenarios::legaldoc_armed();
     let legal_doc_tried = false;
-    // dev: /tmp/nativejelly-alert — with `nativejelly-settings=privacy`, open the "Delete all local
+    // dev: /tmp/nativestash-alert — with `nativestash-settings=privacy`, open the "Delete all local
     // data?" DECISION ALERT once the privacy panel is up. It is the one shared yes/no alert in
     // the app and nothing headless could reach it: `fps:decision-alert`. Opening it is all this
     // does — nothing is deleted, and Cancel is what a BACK would press.
@@ -1227,7 +1227,7 @@ pub(crate) unsafe fn construct(
     let onboard_osc = !controlled && crate::dev::scenarios::onboardosc_armed();
     let onboard_osc_last = 0u32;
     let onboard_osc_right = true;
-    // dev: /tmp/nativejelly-navosc — bounce the ROUTE on a timer, so the page cross-fade
+    // dev: /tmp/nativestash-navosc — bounce the ROUTE on a timer, so the page cross-fade
     // (`ui::nav`) is FPS-gated like every other motion in the app. These are the only scenes
     // that change route, and therefore the only ones that sample a whole-screen cascade alpha
     // over both screens' full draw. 1400 ms matches `libswitch`: long enough that the ~225 ms
@@ -1244,10 +1244,10 @@ pub(crate) unsafe fn construct(
     let nav_osc_rk = nav_osc_rk.unwrap_or_default();
     let nav_osc_last = 0u32;
 
-    // dev: /tmp/nativejelly-pushbench[=<n>[,<ratingKey>]] — the counted, deterministic stress
+    // dev: /tmp/nativestash-pushbench[=<n>[,<ratingKey>]] — the counted, deterministic stress
     // benchmark twin of `navosc` (spec: `docs/agent-reference.md`'s fps-scene section). Its
     // Detail leg reuses `navosc`'s own ratingKey when the bench's own trigger carries none, so
-    // `nativejelly-navosc=<rk>` alone is enough to point both oscillators at the same item.
+    // `nativestash-navosc=<rk>` alone is enough to point both oscillators at the same item.
     let push_bench = (!controlled)
         .then(crate::dev::scenarios::pushbench_value)
         .flatten()
@@ -1255,7 +1255,7 @@ pub(crate) unsafe fn construct(
             let rk = if rk.is_empty() { nav_osc_rk.clone() } else { rk };
             crate::dev::scenarios::bench::PushBench::new(n, rk)
         });
-    // dev: /tmp/nativejelly-modalbench[=<n>[,<ratingKey>]] — the modal-ramp twin of the above, same
+    // dev: /tmp/nativestash-modalbench[=<n>[,<ratingKey>]] — the modal-ramp twin of the above, same
     // n,rk shape. Its item-menu leg reuses `navosc`'s ratingKey ONLY when the bench's own trigger
     // carries none, exactly like the push leg above — see `modalbench_value`'s doc for why a
     // scene that wants the item menu but not navosc's own competing bounce sets its own rk here
@@ -1268,7 +1268,7 @@ pub(crate) unsafe fn construct(
             let rk = if rk.is_empty() { nav_osc_rk.clone() } else { rk };
             crate::dev::scenarios::bench::ModalBench::new(n, rk)
         });
-    // dev: /tmp/nativejelly-deepbench[=<depth>[,<ratingKey>]] — the DEEP-stack twin of the two
+    // dev: /tmp/nativestash-deepbench[=<depth>[,<ratingKey>]] — the DEEP-stack twin of the two
     // above: pushes `depth` pages with no pop in between (rotating Detail/Person — never Library,
     // see `bench::DeepBench::targets`'s doc), then pops all the way back to the root one page at a
     // time. Same empty-ratingKey resolution against `navosc`'s own value as the two legs above.
@@ -1280,7 +1280,7 @@ pub(crate) unsafe fn construct(
             crate::dev::scenarios::bench::DeepBench::new(depth, rk)
         });
 
-    // dev: /tmp/nativejelly-framedrop — the FRAME-DROP DETECTOR. When present, each frame is timed with
+    // dev: /tmp/nativestash-framedrop — the FRAME-DROP DETECTOR. When present, each frame is timed with
     // the high-res perf counter (pump / draw / swap, NO glFinish so it doesn't perturb the pipeline),
     // and any frame whose total exceeds a threshold (ms; file content overrides the 22ms default) is
     // logged with its phase breakdown + GL texture-upload count — so a scroll judder shows *what* stalled
@@ -1330,7 +1330,7 @@ pub(crate) unsafe fn construct(
     // OK edges go through unpaced, and `on_auto_repeat`'s doc for the one thing left on the
     // legacy side (the deferred press's liveness beat, and nothing else since phase 12).
     let hold = KeyHold::IDLE;
-    let marker_tried = false; // dev: the /tmp/nativejelly-marker jump has been resolved
+    let marker_tried = false; // dev: the /tmp/nativestash-marker jump has been resolved
     let player = crate::player::machine::Player::new();
     // The token stops being an argument here and becomes a field. `PlayerAdapter::new` CONSUMES
     // it, so the adapter is the only thing in the process that holds one, and a `&mut` to it is
@@ -1347,10 +1347,10 @@ pub(crate) unsafe fn construct(
     // values share one name (every `Route::Player` is "player"), and an overlay
     // opening is not a screen change.
     let last_route_reported: &'static str = "";
-    let press_tried = false; // dev: /tmp/nativejelly-press fires one simulated grid-card press
+    let press_tried = false; // dev: /tmp/nativestash-press fires one simulated grid-card press
     let press_release_at = 0u32; // …and the tick at which that simulated press releases
-    let itemmenu_tried = false; // dev: /tmp/nativejelly-itemmenu opens the card context menu once
-    let acct_tried = false; // dev: /tmp/nativejelly-acct opens the profile menu once
+    let itemmenu_tried = false; // dev: /tmp/nativestash-itemmenu opens the card context menu once
+    let acct_tried = false; // dev: /tmp/nativestash-acct opens the profile menu once
     let ptr = Pointer::IDLE;
 
     // Initial route from the boot gate: Login when we have no usable creds, Profiles for the
@@ -1365,9 +1365,9 @@ pub(crate) unsafe fn construct(
     // has a real answer by this line. An AUTOMATED boot is exempt for the reason the picker is
     // — a harness run must land on a deterministic Home.
     //
-    // dev: `/tmp/nativejelly-firstrun` forces it — a screen that is by definition asked once is
+    // dev: `/tmp/nativestash-firstrun` forces it — a screen that is by definition asked once is
     // otherwise unreachable the moment you have answered it, and the two-source roster it
-    // needs comes from `/tmp/nativejelly-servers`, which marks the boot automated. Both halves
+    // needs comes from `/tmp/nativestash-servers`, which marks the boot automated. Both halves
     // are why looking at this screen headlessly requires a trigger of its own.
     bridge.refresh_browse_directory();
     let ask_first_run = || !controlled && (crate::dev::scenarios::firstrun_armed()
@@ -1409,7 +1409,7 @@ pub(crate) unsafe fn construct(
         // soon as the account is authorized — earlier than here, and before the picker.
         BootTo::Login => AppArg::Login,
     };
-    // (dev: /tmp/nativejelly-acct used to open the profile menu HERE, beside a
+    // (dev: /tmp/nativestash-acct used to open the profile menu HERE, beside a
     // `route = Route::Account { over: BarHost::Home }`. The menu is a `ModalStack` surface since
     // phase 10 and the container does not exist yet at this point in the boot, so the trigger is
     // an ordinary per-frame arm — `dev::scenarios::acct_arm`, beside `itemmenu_arm`.)
@@ -1424,7 +1424,7 @@ pub(crate) unsafe fn construct(
     // `PageDip`.)
 
     let auto_tried = false;
-    // dev: `/tmp/nativejelly-replay[=N]` — how many times a finished `nativejelly-playurl`
+    // dev: `/tmp/nativestash-replay[=N]` — how many times a finished `nativestash-playurl`
     // playback may be started AGAIN (LG App Self Checklist #46, "replay after completion").
     //
     // A COUNTER re-arming `auto_tried`, rather than the latch being lifted: `auto_tried` also
@@ -1443,14 +1443,14 @@ pub(crate) unsafe fn construct(
     let grid_tried = false;
     let settings_tried = settings_boot.is_none();
     let seek_tried = false;
-    // /tmp/nativejelly-autoseek seek script (see the parse site): pending steps, the tick of
+    // /tmp/nativestash-autoseek seek script (see the parse site): pending steps, the tick of
     // the last fired step, the gap between steps, and the last REQUESTED target (the base
     // for "+10"/"-10" tap-relative steps, like taps on the HUD's frozen scrub playhead).
     let seek_script: Vec<String> = Vec::new();
     let seek_script_at = 0u32;
     let seek_gap_ms = 300u32;
     let seek_script_last = 0i64;
-    // /tmp/nativejelly-qualityswitch: the rungs still to switch to, the tick of the last one
+    // /tmp/nativestash-qualityswitch: the rungs still to switch to, the tick of the last one
     // fired, and the gap between them. Same shape as the seek script above, for the same
     // reason — a person changing quality mid-playback does it more than once.
     let quality_script: Vec<crate::catalog::session::PlaybackQuality> = Vec::new();
@@ -1465,7 +1465,7 @@ pub(crate) unsafe fn construct(
     let menupick_tried = false;
     let menupick_target = None;
     let pause_tried = false;
-    // `/tmp/nativejelly-autopause`: an authored Pause edge, plus the optional Resume edge which
+    // `/tmp/nativestash-autopause`: an authored Pause edge, plus the optional Resume edge which
     // owns the same script. External effects retry until the synchronized player state machine
     // accepts them; a busy native transition cannot silently consume the test operation.
     let pause_script: Option<(u32, Option<u32>, Option<u32>)> = None;
@@ -1478,7 +1478,7 @@ pub(crate) unsafe fn construct(
     let refresh_hubs_at = 0u32;
 
     let ev = [0u8; 128];
-    // dev/testing remote: drain any tokens written to /tmp/nativejelly-remote and push
+    // dev/testing remote: drain any tokens written to /tmp/nativestash-remote and push
     // them as synthetic key events BEFORE the poll loop, so they're consumed this frame
     // by the ONE real key handler (see crate::remote / tools/stream-screen.py).
     let remote = crate::remote::Remote::open();
@@ -1624,7 +1624,7 @@ pub(crate) unsafe fn construct(
             },
         },
     };
-    // dev: /tmp/nativejelly-nobudget — put the ONE frame budget (the tree's, spec §2.2) into its
+    // dev: /tmp/nativestash-nobudget — put the ONE frame budget (the tree's, spec §2.2) into its
     // pre-phase-11 shape for the A/B's control leg. The tree exists now, which is why this is
     // here rather than beside the trigger read.
     //
@@ -1634,7 +1634,7 @@ pub(crate) unsafe fn construct(
     if app.scenarios.dev.nobudget {
         app.pages.budget = crate::ui::frame::Budget::pre_phase_11();
         #[cfg(feature = "devtriggers")]
-        nj_base::eventlog::log("budget: pre-phase-11 admission (quota only) by /tmp/nativejelly-nobudget");
+        nj_base::eventlog::log("budget: pre-phase-11 admission (quota only) by /tmp/nativestash-nobudget");
     }
     if controlled {
         let initial = app.snapshot_init().expect("controlled constructor retains initial inputs");

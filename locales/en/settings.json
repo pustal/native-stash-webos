@@ -88,7 +88,7 @@
     "description": "Settings root, System section: the line under the Hold acceleration switch, explaining it"
   },
   "settings.about.title": {
-    "value": "About Native Jelly",
+    "value": "About Native Stash",
     "description": "Settings, account, onboarding or privacy UI: settings.about.title"
   },
   "settings.about.section": {
@@ -237,7 +237,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.language.title"
   },
   "settings.language.detail": {
-    "value": "Choose the language used by Native Jelly.",
+    "value": "Choose the language used by Native Stash.",
     "description": "Settings, account, onboarding or privacy UI: settings.language.detail"
   },
   "settings.language.system": {
@@ -245,11 +245,11 @@
     "description": "Settings, account, onboarding or privacy UI: settings.language.system"
   },
   "settings.language.copy": {
-    "value": "Choose the app language for everyone on this television. Changes apply after restarting Native Jelly.",
+    "value": "Choose the app language for everyone on this television. Changes apply after restarting Native Stash.",
     "description": "Settings, account, onboarding or privacy UI: settings.language.copy"
   },
   "settings.language.pending": {
-    "value": "Restart Native Jelly to apply this change.",
+    "value": "Restart Native Stash to apply this change.",
     "description": "Settings, account, onboarding or privacy UI: settings.language.pending"
   },
   "settings.language.save_failed": {
@@ -281,11 +281,11 @@
     "description": "Settings, account, onboarding or privacy UI: settings.consent.product.title"
   },
   "settings.consent.crash.body": {
-    "value": "If Native Jelly crashes, or signing in fails, it can send technical details that help find and fix the problem. Reports may include the signal, code addresses, thread information and device compatibility details, or which sign-in step failed and how the connection answered, plus a random crash report identifier, created when you turn this on and deleted when you turn it off or delete all local data, so that repeated crashes under one crash report identifier are counted once rather than once each. They never include titles, account names, searches, server names or addresses, tokens, subtitle text, or the product analytics identifier.",
+    "value": "If Native Stash crashes, or signing in fails, it can send technical details that help find and fix the problem. Reports may include the signal, code addresses, thread information and device compatibility details, or which sign-in step failed and how the connection answered, plus a random crash report identifier, created when you turn this on and deleted when you turn it off or delete all local data, so that repeated crashes under one crash report identifier are counted once rather than once each. They never include titles, account names, searches, server names or addresses, tokens, subtitle text, or the product analytics identifier.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.crash.body"
   },
   "settings.consent.product.body": {
-    "value": "Native Jelly can share which screens and features are used and broad sign-in and playback outcomes. Reports carry a random Analytics ID, created when you turn this on and deleted when you turn it off or delete all local data, and can include the app version, webOS version, television model and SoC, and whether a selected server is local, remote or relayed. They never include titles, account names, searches, server names or addresses, tokens, subtitle text, or exact viewing history.",
+    "value": "Native Stash can share which screens and features are used and broad sign-in and playback outcomes. Reports carry a random Analytics ID, created when you turn this on and deleted when you turn it off or delete all local data, and can include the app version, webOS version, television model and SoC, and whether a selected server is local, remote or relayed. They never include titles, account names, searches, server names or addresses, tokens, subtitle text, or exact viewing history.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.product.body"
   },
   "settings.consent.crash.row": {
@@ -333,11 +333,11 @@
     "description": "Settings, account, onboarding or privacy UI: settings.consent.delete"
   },
   "settings.consent.delete_scope": {
-    "value": "This signs out and removes Native Jelly data stored on this television. It does not delete data already sent to your Jellyfin server, Sentry or PostHog.",
+    "value": "This signs out and removes Native Stash data stored on this television. It does not delete data already sent to your Stash server, Sentry or PostHog.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.delete_scope"
   },
   "settings.consent.settings_copy": {
-    "value": "Control optional reporting, review exactly what may be shared, and manage data stored by Native Jelly on this television.",
+    "value": "Control optional reporting, review exactly what may be shared, and manage data stored by Native Stash on this television.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.settings_copy"
   },
   "settings.consent.reporting": {
@@ -361,7 +361,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.consent.preview_usage"
   },
   "settings.consent.preview_policy": {
-    "value": "The complete Native Jelly privacy policy for this build.",
+    "value": "The complete Native Stash privacy policy for this build.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.preview_policy"
   },
   "settings.consent.preview_errors_id": {
@@ -373,7 +373,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.consent.preview_analytics_id"
   },
   "settings.consent.delete_detail": {
-    "value": "Sign out and remove Native Jelly data from this TV.",
+    "value": "Sign out and remove Native Stash data from this TV.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.delete_detail"
   },
   "settings.consent.errors_subtitle": {
@@ -385,7 +385,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.consent.analytics_subtitle"
   },
   "settings.consent.policy_subtitle": {
-    "value": "How Native Jelly handles local data, your Jellyfin server and optional reporting.",
+    "value": "How Native Stash handles local data, your Stash server and optional reporting.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.policy_subtitle"
   },
   "settings.consent.crash_subtitle": {
@@ -433,7 +433,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.ffmpeg.title"
   },
   "settings.legal.source.title": {
-    "value": "Native Jelly source code",
+    "value": "Native Stash source code",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.source.title"
   },
   "settings.legal.trademarks.title": {
@@ -445,7 +445,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.contact.title"
   },
   "settings.legal.privacy.subtitle": {
-    "value": "How Native Jelly handles local data and optional reports.",
+    "value": "How Native Stash handles local data and optional reports.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.subtitle"
   },
   "settings.legal.opensource.subtitle": {
@@ -473,27 +473,27 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.section"
   },
   "settings.legal.copy": {
-    "value": "Read the notices that apply to this build, its open-source components and its relationship with Jellyfin, PlxNative and LG.",
+    "value": "Read the notices that apply to this build, its open-source components and its relationship with Stash, Native Jelly, PlxNative and LG.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.copy"
   },
   "settings.about.subtitle": {
-    "value": "A native media client built for LG webOS.",
+    "value": "A native Stash client built for LG webOS.",
     "description": "Settings, account, onboarding or privacy UI: settings.about.subtitle"
   },
   "settings.legal.privacy.responsible": {
-    "value": "RESPONSIBLE FOR NATIVE JELLY DATA",
+    "value": "RESPONSIBLE FOR NATIVE STASH DATA",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.responsible"
   },
   "settings.legal.privacy.responsible_body": {
-    "value": "sostk is responsible only for data Native Jelly stores locally and for optional reports you choose to share.",
+    "value": "pustal, who makes Native Stash, is responsible only for the data Native Stash stores on this television. Native Stash has no account or online service of its own.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.responsible_body"
   },
   "settings.legal.privacy.servers": {
-    "value": "YOUR JELLYFIN SERVER",
+    "value": "YOUR STASH SERVER",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.servers"
   },
   "settings.legal.privacy.servers_body": {
-    "value": "Native Jelly is an independent client for Jellyfin. Apart from the optional reports described below, it has no account or online service of its own: signing in, browsing and playing media, watch progress and every other server feature go directly to the Jellyfin server whose address you enter, and are handled by that server and whoever operates it. Native Jelly’s developer does not receive any of it.",
+    "value": "Native Stash is an independent client for Stash. Apart from the optional reports described below, it has no account or online service of its own: signing in, browsing and playing media, watch progress and every other server feature go directly to the Stash server whose address you enter, and are handled by that server and whoever operates it. Native Stash’s developer does not receive any of it.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.servers_body"
   },
   "settings.legal.privacy.local": {
@@ -501,7 +501,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.local"
   },
   "settings.legal.privacy.local_body": {
-    "value": "Native Jelly stores the address, name, identifier and version of the Jellyfin server you signed in to, and for each person signed in on this television (up to twelve, listed on the Who's watching? screen) their user name, user identifier and profile picture tag there, the access token that server issued to this television and the device identifier it was issued under. It never stores your password. It also keeps downloaded artwork (posters, backdrops, cast images and the profile pictures of the people signed in, cached as bounded files for reuse across restarts), each person's Home library choices and recent searches, kept apart from everyone else's, your playback quality, Direct Play and app language preferences, and local technical logs: a small rotating event log and a bounded storage status snapshot. It also stores your answers to the two optional-reporting questions, the random Crash report ID if you turned crash reports on, the random Analytics ID if you turned product analytics on, any report waiting to be sent, and a marker recording how much of the crash log has already been read. It keeps no bookmark of its own for where you stopped watching: playback position is held by your Jellyfin server. Delete all local data in Settings signs out and removes Native Jelly data from this television.",
+    "value": "Native Stash stores the address, name, identifier and version of the Stash server you signed in to, and for each person signed in on this television (up to twelve, listed on the Who's watching? screen) their user name, user identifier and profile picture tag there, the access token that server issued to this television and the device identifier it was issued under. It never stores your password. It also keeps downloaded artwork (posters, backdrops, cast images and the profile pictures of the people signed in, cached as bounded files for reuse across restarts), each person's Home library choices and recent searches, kept apart from everyone else's, your playback quality, Direct Play and app language preferences, and local technical logs: a small rotating event log and a bounded storage status snapshot. It also stores your answers to the two optional-reporting questions, the random Crash report ID if you turned crash reports on, the random Analytics ID if you turned product analytics on, any report waiting to be sent, and a marker recording how much of the crash log has already been read. It keeps no bookmark of its own for where you stopped watching: playback position is held by your Stash server. Delete all local data in Settings signs out and removes Native Stash data from this television.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.local_body"
   },
   "settings.legal.privacy.crashes": {
@@ -509,7 +509,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.crashes"
   },
   "settings.legal.privacy.crashes_body": {
-    "value": "If enabled, technical crash details are sent to Sentry in Germany. They can include the signal, code addresses, thread information and device compatibility details. Each report carries a random Crash report ID created on this television when you turned crash reports on, so that repeated crashes under one Crash report ID are counted once rather than once each. It is not derived from your account, your television or anything about you, and it is never sent with product analytics. Settings shows it as your Crash report ID while crash reports are on.",
+    "value": "Native Stash's own releases have no crash-report service, so they send no crash reports and Settings does not offer them. A build made with a reporting service would send technical crash details to Sentry in Germany: the signal, code addresses, thread information and device compatibility details. Each report would carry a random Crash report ID created on this television when you turned crash reports on, not derived from your account, your television or anything about you, and never sent with product analytics. Settings shows it as your Crash report ID while crash reports are on.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.crashes_body"
   },
   "settings.legal.privacy.analytics": {
@@ -517,7 +517,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.analytics"
   },
   "settings.legal.privacy.analytics_body": {
-    "value": "If enabled, screen and feature events and broad sign-in and playback outcomes are sent to PostHog in Germany with a random Analytics ID created when you turned product analytics on. Settings shows that identifier as your Analytics ID while product analytics is on. Sign-in events from before you answered are held in memory and sent only if you choose to share.",
+    "value": "Native Stash's own releases have no analytics service either, so they send no usage data and Settings does not offer it. A build made with one would send screen and feature events and broad sign-in and playback outcomes to PostHog in Germany, with a random Analytics ID created when you turned product analytics on. Settings shows that identifier as your Analytics ID while product analytics is on.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.analytics_body"
   },
   "settings.legal.privacy.excluded": {
@@ -533,7 +533,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.retention"
   },
   "settings.legal.privacy.retention_body": {
-    "value": "Different things here have different lifetimes, so this is stated for each. Signing out removes that one person's Jellyfin sign-in from this television (their user name and identifier there, and the access token) and asks the server to revoke the token; everyone else signed in stays. When the last person signs out, the address, name and identifier of the server signed in to last are kept, with no user or token, so the sign-in screen can offer it under Recent; signing in to another server replaces it. Each person's library choices, searches and subtitle adjustments are kept apart from everyone else's. Signing out does not currently remove anything else Native Jelly keeps, including that server, the signed-out person's library choices and searches, your answers to the two optional-reporting questions and the Crash report ID and Analytics ID if they exist: turn a category off, or use Delete all local data, to remove those. A report waiting to be sent is deleted once it is sent, and a queued report of a category you switch off is deleted at that moment; one report that the sender had already picked up at that moment may still be sent, and no further report is picked up after it. The event log rotates continuously and the storage snapshot is replaced when its bounded status changes. Delete all local data removes all of it. A report that has already been sent is held by the service that received it, under that service’s own retention schedule; ask through the contact below what those periods currently are. The app language preference belongs to this television and is kept when you sign out; Delete all local data resets it.",
+    "value": "Different things here have different lifetimes, so this is stated for each. Signing out removes that one person's Stash sign-in from this television (their user name and identifier there, and the access token) and asks the server to revoke the token; everyone else signed in stays. When the last person signs out, the address, name and identifier of the server signed in to last are kept, with no user or token, so the sign-in screen can offer it under Recent; signing in to another server replaces it. Each person's library choices, searches and subtitle adjustments are kept apart from everyone else's. Signing out does not currently remove anything else Native Stash keeps, including that server, the signed-out person's library choices and searches, your answers to the two optional-reporting questions and the Crash report ID and Analytics ID if they exist: turn a category off, or use Delete all local data, to remove those. A report waiting to be sent is deleted once it is sent, and a queued report of a category you switch off is deleted at that moment; one report that the sender had already picked up at that moment may still be sent, and no further report is picked up after it. The event log rotates continuously and the storage snapshot is replaced when its bounded status changes. Delete all local data removes all of it. A report that has already been sent is held by the service that received it, under that service’s own retention schedule; ask through the contact below what those periods currently are. The app language preference belongs to this television and is kept when you sign out; Delete all local data resets it.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.retention_body"
   },
   "settings.legal.privacy.choices": {
@@ -541,7 +541,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.choices"
   },
   "settings.legal.privacy.choices_body": {
-    "value": "Both optional reports are off until you turn them on, and either can be turned off again at any time in Settings. A one-off sign-in problem report is sent only when you press Send report. Delete all local data removes what Native Jelly stored on this television; it does not reach anything already sent. To ask what crash reports or product analytics hold for your installation, or to have them deleted, ask through the contact below and quote your Crash report ID or Analytics ID from Settings, or the Report ID shown after a one-off report. Each identifier is the only handle its reports carry. Turning a category off deletes its identifier from this television, and so does Delete all local data; reports already sent keep the old one, so copy it down first if you intend to ask for their deletion.",
+    "value": "Both optional reports are off until you turn them on, and either can be turned off again at any time in Settings. A one-off sign-in problem report is sent only when you press Send report. Delete all local data removes what Native Stash stored on this television; it does not reach anything already sent. To ask what crash reports or product analytics hold for your installation, or to have them deleted, ask through the contact below and quote your Crash report ID or Analytics ID from Settings, or the Report ID shown after a one-off report. Each identifier is the only handle its reports carry. Turning a category off deletes its identifier from this television, and so does Delete all local data; reports already sent keep the old one, so copy it down first if you intend to ask for their deletion.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.choices_body"
   },
   "settings.legal.privacy.processing": {
@@ -549,7 +549,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.processing"
   },
   "settings.legal.privacy.processing_body": {
-    "value": "Optional crash reports are processed by Sentry in Germany and optional product analytics by PostHog in Germany. A Jellyfin server you connect to may be located anywhere and is operated by whoever runs it, not by Native Jelly’s developer.",
+    "value": "Optional crash reports are processed by Sentry in Germany and optional product analytics by PostHog in Germany. A Stash server you connect to may be located anywhere and is operated by whoever runs it, not by Native Stash’s developer.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.processing_body"
   },
   "settings.legal.privacy.uninstall": {
@@ -557,7 +557,7 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.uninstall"
   },
   "settings.legal.privacy.uninstall_body": {
-    "value": "Removing Native Jelly removes the application, but webOS gives an application no way to run code as it is removed, so anything kept outside the application’s own directory can survive. Your sign-in is deliberately kept there so that reinstalling does not sign you out. Your optional-reporting answers and their Crash report ID and Analytics ID are kept with that sign-in, so that a decision you have already made is not put to you again after a reinstall. Your app language preference is also kept there. Use Delete all local data BEFORE uninstalling if you want nothing of Native Jelly left on this television.",
+    "value": "Removing Native Stash removes the application, but webOS gives an application no way to run code as it is removed, so anything kept outside the application’s own directory can survive. Your sign-in is deliberately kept there so that reinstalling does not sign you out. Your optional-reporting answers and their Crash report ID and Analytics ID are kept with that sign-in, so that a decision you have already made is not put to you again after a reinstall. Your app language preference is also kept there. Use Delete all local data BEFORE uninstalling if you want nothing of Native Stash left on this television.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.uninstall_body"
   },
   "settings.legal.privacy.contact": {
@@ -565,34 +565,34 @@
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.contact"
   },
   "settings.legal.privacy.contact_body": {
-    "value": "Privacy questions: github.com/sostk/native-jelly/issues",
+    "value": "Privacy questions: github.com/pustal/native-stash-webos/issues",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.privacy.contact_body"
   },
   "settings.legal.ffmpeg.body": {
-    "value": "This software uses libraries from the FFmpeg project under the LGPLv2.1. FFmpeg is copyright (c) the FFmpeg developers; Native Jelly does not own FFmpeg.\n\nThe FFmpeg libraries are unmodified and loaded dynamically, and may be replaced with an interface-compatible build. The complete corresponding FFmpeg 9.0 source, exact configure line and build script are published with every Native Jelly release.",
+    "value": "This software uses libraries from the FFmpeg project under the LGPLv2.1. FFmpeg is copyright (c) the FFmpeg developers; Native Stash does not own FFmpeg.\n\nThe FFmpeg libraries are unmodified and loaded dynamically, and may be replaced with an interface-compatible build. The complete corresponding FFmpeg 9.0 source, exact configure line and build script are published with every Native Stash release.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.ffmpeg.body"
   },
   "settings.legal.trademarks.body": {
-    "value": "Jellyfin and the Jellyfin logo belong to the Jellyfin project. They are used here only to say which server software Native Jelly works with.\n\nLG and webOS are trademarks of LG Electronics Inc.\n\nNative Jelly is based on PlxNative by Gleb Linnik. The PlxNative name, logo and artwork are not used as Native Jelly’s identity.\n\nNative Jelly is an independent, unofficial application. It is not produced by, endorsed by, or affiliated with the Jellyfin project, LG Electronics Inc. or the PlxNative developer.",
+    "value": "Stash and the Stash logo belong to the Stash project. They are used here only to say which server software Native Stash works with.\n\nLG and webOS are trademarks of LG Electronics Inc.\n\nNative Stash is based on Native Jelly by sostk, which is based on PlxNative by Gleb Linnik. The Native Jelly and PlxNative names, logos and artwork are not used as Native Stash's identity.\n\nNative Stash is an independent, unofficial application. It is not produced by, endorsed by, or affiliated with the Stash project, the Native Jelly or PlxNative developers, or LG Electronics Inc.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.trademarks.body"
   },
   "settings.legal.contact.body": {
-    "value": "Privacy questions can be asked through github.com/sostk/native-jelly/issues. Issues there are public, so do not post anything you would not want others to read.\n\nSecurity vulnerabilities may be reported privately through GitHub Security Advisories for sostk/native-jelly. Please do not include access tokens, server addresses or personal media information in a report.",
+    "value": "Privacy questions can be asked through github.com/pustal/native-stash-webos/issues. Issues there are public, so do not post anything you would not want others to read.\n\nSecurity vulnerabilities may be reported privately through GitHub Security Advisories for pustal/native-stash-webos. Please do not include access tokens, server addresses or personal media information in a report.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.contact.body"
   },
   "settings.legal.opensource.body": {
-    "value": "Native Jelly is open-source software licensed under GPL-3.0-or-later. Copyright (c) 2026 sostk. Based on PlxNative, copyright (c) 2026 Gleb Linnik and contributors. You may modify and redistribute it under these terms. There is no warranty, to the extent permitted by law.\n\nThird-party components retain their own licences. The package includes THIRD-PARTY-NOTICES.md and licence texts for the Rust runtime and crates, FFmpeg, Sentry Native, libunwind, NanoSVG, fonts and icons. Platform libraries have separate terms.",
+    "value": "Native Stash is open-source software licensed under GPL-3.0-or-later. Copyright (c) 2026 pustal. Based on Native Jelly, copyright (c) 2026 sostk, and on PlxNative, copyright (c) 2026 Gleb Linnik and contributors. You may modify and redistribute it under these terms. There is no warranty, to the extent permitted by law.\n\nThird-party components retain their own licences. The package includes THIRD-PARTY-NOTICES.md and licence texts for the Rust runtime and crates, FFmpeg, Sentry Native, libunwind, NanoSVG, fonts and icons. Platform libraries have separate terms.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.opensource.body"
   },
   "settings.legal.source.body": {
-    "value": "Source for build {build}:\n\nhttps://github.com/sostk/native-jelly/tree/{build}\n\nNative Jelly is based on PlxNative, whose source is at https://github.com/GLinnik21/plx-native.\n\nLocal migration candidates may contain unpublished changes. Their matching source snapshot is provided with the candidate evidence. A published binary must be accompanied by its version-specific complete source bundle and build instructions; a moving branch is not the corresponding-source record. See LICENSING.md in the package.",
+    "value": "Source for build {build}:\n\nhttps://github.com/pustal/native-stash-webos/tree/{build}\n\nNative Stash is based on Native Jelly, whose source is at https://github.com/sostk/native-jelly, and on PlxNative, whose source is at https://github.com/GLinnik21/plx-native.\n\nA published binary is accompanied by its version-specific complete source bundle and build instructions; a moving branch is not the corresponding-source record. See LICENSING.md in the package.",
     "description": "Settings, account, onboarding or privacy UI: settings.legal.source.body",
     "args": {
       "build": "str"
     }
   },
   "settings.about.body": {
-    "value": "Version {version}\nBuild {build}\n\nDeveloped by sostk\n© 2026 sostk\n\nBased on PlxNative by Gleb Linnik\nPlxNative © 2026 Gleb Linnik\n\nOpen source under GPL-3.0-or-later\ngithub.com/sostk/native-jelly\n\nNative Jelly is an independent, unofficial application. It is not produced by, endorsed by, or affiliated with the Jellyfin project, LG Electronics Inc. or the PlxNative developer.",
+    "value": "Version {version}\nBuild {build}\n\nDeveloped by pustal\n© 2026 pustal\n\nBased on Native Jelly by sostk\nNative Jelly © 2026 sostk\n\nBased on PlxNative by Gleb Linnik\nPlxNative © 2026 Gleb Linnik\n\nOpen source under GPL-3.0-or-later\ngithub.com/pustal/native-stash-webos\n\nNative Stash is an independent, unofficial application. It is not produced by, endorsed by, or affiliated with the Stash project, the Native Jelly or PlxNative developers, or LG Electronics Inc.",
     "description": "Settings, account, onboarding or privacy UI: settings.about.body",
     "args": {
       "build": "str",
@@ -627,7 +627,7 @@
     }
   },
   "settings.consent.analytics.present": {
-    "value": "YOUR ANALYTICS ID\n\n{id}\n\nWHAT IT IS\n\nA random identifier created on this television when you turned product analytics on. It is attached to analytics events so they can be counted as coming from one Analytics ID: one uninterrupted opt-in on one television. It is not derived from your account, your television or anything about you, and it is never sent with crash reports, which carry a separate Crash report ID of their own.\n\nHOW TO HAVE THESE EVENTS DELETED\n\nAsk through {contact} and quote the identifier above. It is the only handle these events carry, so a request without it cannot be matched to anything.\n\nHOW IT ENDS\n\nTurning product analytics off deletes this identifier, and turning analytics on again creates a different one. Delete all local data removes it as well. Signing out of Jellyfin does not, so turn analytics off first if you want it gone when you sign out. Events already sent keep the old identifier, which is why it is worth copying down before you turn analytics off if you intend to ask for their deletion.",
+    "value": "YOUR ANALYTICS ID\n\n{id}\n\nWHAT IT IS\n\nA random identifier created on this television when you turned product analytics on. It is attached to analytics events so they can be counted as coming from one Analytics ID: one uninterrupted opt-in on one television. It is not derived from your account, your television or anything about you, and it is never sent with crash reports, which carry a separate Crash report ID of their own.\n\nHOW TO HAVE THESE EVENTS DELETED\n\nAsk through {contact} and quote the identifier above. It is the only handle these events carry, so a request without it cannot be matched to anything.\n\nHOW IT ENDS\n\nTurning product analytics off deletes this identifier, and turning analytics on again creates a different one. Delete all local data removes it as well. Signing out of Stash does not, so turn analytics off first if you want it gone when you sign out. Events already sent keep the old identifier, which is why it is worth copying down before you turn analytics off if you intend to ask for their deletion.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.analytics.present",
     "args": {
       "contact": "str",
@@ -642,7 +642,7 @@
     }
   },
   "settings.consent.errors.present": {
-    "value": "YOUR CRASH REPORT ID\n\n{id}\n\nWHAT IT IS\n\nA random identifier created on this television when you turned crash reports on. It is attached to every crash and error report so that repeated crashes under one Crash report ID are counted once, which is what tells a problem that hit many people apart from one television that hit it many times. It is not derived from your account, your television or anything about you, and it is never sent with product analytics, which has a separate Analytics ID of its own.\n\nHOW TO HAVE THESE REPORTS DELETED\n\nAsk through {contact} and quote the identifier above. It is the only handle these reports carry, so a request without it cannot be matched to anything.\n\nHOW IT ENDS\n\nTurning crash reports off deletes this identifier, and turning them on again creates a different one. Delete all local data removes it as well. Signing out of Jellyfin does not, so turn crash reports off first if you want it gone when you sign out. Reports already sent keep the old identifier, which is why it is worth copying down before you turn crash reports off if you intend to ask for their deletion.",
+    "value": "YOUR CRASH REPORT ID\n\n{id}\n\nWHAT IT IS\n\nA random identifier created on this television when you turned crash reports on. It is attached to every crash and error report so that repeated crashes under one Crash report ID are counted once, which is what tells a problem that hit many people apart from one television that hit it many times. It is not derived from your account, your television or anything about you, and it is never sent with product analytics, which has a separate Analytics ID of its own.\n\nHOW TO HAVE THESE REPORTS DELETED\n\nAsk through {contact} and quote the identifier above. It is the only handle these reports carry, so a request without it cannot be matched to anything.\n\nHOW IT ENDS\n\nTurning crash reports off deletes this identifier, and turning them on again creates a different one. Delete all local data removes it as well. Signing out of Stash does not, so turn crash reports off first if you want it gone when you sign out. Reports already sent keep the old identifier, which is why it is worth copying down before you turn crash reports off if you intend to ask for their deletion.",
     "description": "Settings, account, onboarding or privacy UI: settings.consent.errors.present",
     "args": {
       "contact": "str",
@@ -731,7 +731,7 @@
   },
   "settings.playback.subtitle_font.copy": {
     "value": "The font for text subtitles, from your server's fallback fonts. Picture and styled subtitles keep their own.",
-    "description": "Explanation under the title of the Subtitle font picker. The fonts are files the server administrator offers as Jellyfin fallback fonts; PGS/VobSub picture subtitles and ASS/SSA styled subtitles are not affected."
+    "description": "Explanation under the title of the Subtitle font picker. The fonts are files the server administrator offers as Stash fallback fonts; PGS/VobSub picture subtitles and ASS/SSA styled subtitles are not affected."
   },
   "settings.playback.subtitle_font.default": {
     "value": "Default (Inter)",
@@ -812,10 +812,10 @@
   },
   "settings.audio.default_track": {
     "value": "Default audio track",
-    "description": "Settings, Audio & subtitle languages: row title for Jellyfin's PlayDefaultAudioTrack (play the track the file marks as default even when it is not in the preferred audio language)"
+    "description": "Settings, Audio & subtitle languages: row title for Stash's PlayDefaultAudioTrack (play the track the file marks as default even when it is not in the preferred audio language)"
   },
   "settings.playback.force_body": {
-    "value": "Bypasses playback compatibility checks and always uses original quality. Playback may have no sound, display incorrectly, freeze, or crash the app. Native Jelly will not automatically switch to compatible playback and may not recover gracefully.\n\nEnable this only if you understand these risks and know how to restart the app and return Direct Play to Auto.",
+    "value": "Bypasses playback compatibility checks and always uses original quality. Playback may have no sound, display incorrectly, freeze, or crash the app. Native Stash will not automatically switch to compatible playback and may not recover gracefully.\n\nEnable this only if you understand these risks and know how to restart the app and return Direct Play to Auto.",
     "description": "Settings, consent or sign-in UI: settings.playback.force_body"
   },
   "settings.playback.force_note": {
@@ -823,7 +823,7 @@
     "description": "Settings, consent or sign-in UI: settings.playback.force_note"
   },
   "settings.audio.account_note": {
-    "value": "Saved to your Jellyfin user on the server, so your other Jellyfin apps use them too. Changes apply from the next playback.",
+    "value": "Saved to your Stash user on the server, so your other Stash apps use them too. Changes apply from the next playback.",
     "description": "Settings, consent or sign-in UI: settings.audio.account_note"
   },
   "settings.playback.copy": {
@@ -831,11 +831,11 @@
     "description": "Explanation under the title of the Video & playback page itself. Each picker opened from it has its own explanation (settings.playback.<field>.copy), so this one is about the page as a whole, not about any single setting."
   },
   "settings.playback.quality.copy": {
-    "value": "The highest quality a video plays at. Larger files are converted by your Jellyfin server to fit. Also available in the player's More menu.",
+    "value": "The highest quality a video plays at. Larger files are converted by your Stash server to fit. Also available in the player's More menu.",
     "description": "Explanation under the title of the Default quality picker (Settings, Video & playback). Describes the ceiling and says the same control is in the player's More menu (the More menu drops its Quality section only under Forced Direct Play, where this text is replaced by the Force note)."
   },
   "settings.playback.direct_play.copy": {
-    "value": "Auto plays the original file when this television can; otherwise your Jellyfin server converts it. Disabled always converts. Force skips every check: for troubleshooting only.",
+    "value": "Auto plays the original file when this television can; otherwise your Stash server converts it. Disabled always converts. Force skips every check: for troubleshooting only.",
     "description": "Explanation under the title of the Direct Play picker. Names its three modes in order: Auto, Disabled and Force (the picker's third option, 'Force Direct Play (advanced)'). While Force is on the Force note replaces it."
   },
   "settings.playback.subtitle_size.copy": {
@@ -896,7 +896,7 @@
   },
   "settings.audio.mode_default": {
     "value": "As the file marks them",
-    "description": "Subtitles picker option (Jellyfin SubtitleMode Default): load subtitles the file flags as default or forced"
+    "description": "Subtitles picker option (Stash SubtitleMode Default): load subtitles the file flags as default or forced"
   },
   "settings.audio.mode_default.short": {
     "value": "As the file marks them",
@@ -1015,7 +1015,7 @@
     "description": "Title of the alert offered after a different app language was saved."
   },
   "settings.language.restart_body": {
-    "value": "The new language applies when Native Jelly restarts.",
+    "value": "The new language applies when Native Stash restarts.",
     "description": "Body of that alert: the language changes only when the app starts again."
   },
   "settings.language.restart_now": {
@@ -1035,7 +1035,7 @@
   },
   "settings.legal.privacy.plaintext_body": {
     "description": "In-app privacy disclosure, aligned with PRIVACY.md.",
-    "value": "When you enter an address without http:// or https://, Native Jelly tries plain http first for an address on your home network and https first for a domain name, and falls back to the other if the first does not answer. Over http, your password, access token and everything Native Jelly exchanges with the server travel over the network without encryption. Enter the full https:// address for a server you reach over the internet. Native Jelly sends nothing that signs you in over plain http until you allow it for that server. It asks once; the answer covers that server at that address only. Each time it connects, it first checks that the same server answers there. The answers are kept when you sign out; Settings › Unencrypted connections turns each one off, and Delete all local data removes them."
+    "value": "When you enter an address without http:// or https://, Native Stash tries plain http first for an address on your home network and https first for a domain name, and falls back to the other if the first does not answer. Over http, your password, access token and everything Native Stash exchanges with the server travel over the network without encryption. Enter the full https:// address for a server you reach over the internet. Native Stash sends nothing that signs you in over plain http until you allow it for that server. It asks once; the answer covers that server at that address only. Each time it connects, it first checks that the same server answers there. The answers are kept when you sign out; Settings › Unencrypted connections turns each one off, and Delete all local data removes them."
   },
   "settings.legal.privacy.signin_body": {
     "description": "In-app privacy disclosure, aligned with PRIVACY.md.",
@@ -1211,19 +1211,19 @@
   },
   "settings.account.switch_user": {
     "value": "Switch user",
-    "description": "Account menu row: show the screen of everyone signed in to Jellyfin on this TV and switch to one of them"
+    "description": "Account menu row: show the screen of everyone signed in to Stash on this TV and switch to one of them"
   },
   "settings.account.add_user": {
     "value": "Add user",
-    "description": "Account menu row and Who's watching tile: sign another person in to the same Jellyfin server"
+    "description": "Account menu row and Who's watching tile: sign another person in to the same Stash server"
   },
   "settings.account.loading": {
-    "value": "Your account is still loading. If this stays, restart Native Jelly.",
+    "value": "Your account is still loading. If this stays, restart Native Stash.",
     "description": "Account menu note shown while the app's saved sign-in cannot be read yet (its storage service has not answered); Settings is still offered below it"
   },
   "settings.account.sign_out_of": {
     "value": "Sign out of {name}",
-    "description": "Account menu row: sign this one user out of Jellyfin on this TV; others stay signed in. {name} is the user's own name",
+    "description": "Account menu row: sign this one user out of Stash on this TV; others stay signed in. {name} is the user's own name",
     "args": {
       "name": "str"
     }

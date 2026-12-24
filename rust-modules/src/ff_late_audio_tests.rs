@@ -46,7 +46,7 @@
 //! plain suite. It skips (returns, loudly) when the `ffmpeg` / `ffprobe` command line tools are
 //! absent, except under `CI`, where that is a failure. Run it with:
 //! `cd rust-modules && NJ_FFMPEG_DIR=<dir holding libav*-plx.*.dylib> CARGO_INCREMENTAL=0
-//! cargo +nightly test --lib -p nativejelly-modules ff::late_audio_tests -- --ignored`
+//! cargo +nightly test --lib -p nativestash-modules ff::late_audio_tests -- --ignored`
 //! (`make check-ffmpeg` stages the libraries into `pkg/`, which is the default directory).
 
 use super::*;

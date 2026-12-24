@@ -3,8 +3,8 @@ name = "nj_net"
 version = "0.0.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Native Jelly net layer: the two transports, libcurl HTTPS (bound at run time, nothing linked) and the plaintext socket stream."
-repository = "https://github.com/sostk/native-jelly"
+description = "Native Stash net layer: the two transports, libcurl HTTPS (bound at run time, nothing linked) and the plaintext socket stream."
+repository = "https://github.com/pustal/native-stash-webos"
 publish = false
 
 [lib]

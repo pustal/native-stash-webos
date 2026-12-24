@@ -19,7 +19,7 @@ class StorageServicePackage(unittest.TestCase):
 
     def test_built_helper_packages_for_every_flavor_when_available(self):
         repo = Path(__file__).resolve().parent.parent
-        if not (repo / "pkg/nativejelly-storage").is_file():
+        if not (repo / "pkg/nativestash-storage").is_file():
             self.skipTest("cross-built helper not available")
         for flav in mkipk.flavor.FLAVORS:
             with self.subTest(flavor=flav), tempfile.TemporaryDirectory() as tmp:
@@ -39,7 +39,7 @@ class StorageServicePackage(unittest.TestCase):
             with self.subTest(app_id=app_id), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 (root / "pkg").mkdir()
-                (root / "pkg/nativejelly-storage").write_bytes(b"\x7fELF\x01\x01" + bytes(12) + b"\x28\x00")
+                (root / "pkg/nativestash-storage").write_bytes(b"\x7fELF\x01\x01" + bytes(12) + b"\x28\x00")
                 app = {"id": app_id, "title": "PlxNative", "vendor": "PlxNative", "version": "0.6.6"}
                 data = root / "data"
                 self.stage_app(data, app)
@@ -61,13 +61,13 @@ class StorageServicePackage(unittest.TestCase):
                     self.assertEqual(application["requiredPermissions"], package["requiredPermissions"])
                     self.assertFalse(any("/state" in m.name for m in tf.getmembers()))
                     helpers = ["/" + m.name for m in tf.getmembers()
-                               if m.name.endswith("/nativejelly-storage")]
+                               if m.name.endswith("/nativestash-storage")]
                     self.assertEqual(len(helpers), 1)
                     # Execute the real Rust path validator, not a Python copy of its allowlist.
                     result = subprocess.run(
                         ["cargo", "+" + (os.environ.get("RUST_NIGHTLY") or "nightly"), "test", "--manifest-path",
                          str(Path(__file__).resolve().parent.parent / "rust-modules/Cargo.toml"),
-                         "-p", "nativejelly-storage", "--bin", "nativejelly-storage", "runtime::tests::packaged_app_identity",
+                         "-p", "nativestash-storage", "--bin", "nativestash-storage", "runtime::tests::packaged_app_identity",
                          "--", "--exact"],
                         env={**os.environ, "CARGO_INCREMENTAL": "0",
                              "PATH": str(Path.home() / ".cargo" / "bin") + os.pathsep + os.environ.get("PATH", ""),
@@ -79,14 +79,14 @@ class StorageServicePackage(unittest.TestCase):
     def test_archive_checker_rejects_obsolete_state_and_foreign_service(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "usr/palm/applications/com.sostk.nativejelly/state").mkdir(parents=True)
-            foreign = root / "usr/palm/services/com.sostk.nativejelly.debug.storage"
+            (root / "usr/palm/applications/io.github.pustal.nativestash/state").mkdir(parents=True)
+            foreign = root / "usr/palm/services/io.github.pustal.nativestash.debug.storage"
             foreign.mkdir(parents=True)
             (foreign / "auth.json").write_text('{"token":"synthetic-fixture"}')
             archive = root.parent / (root.name + ".tar.gz")
             try:
                 mkipk.write_targz(archive, root, "")
-                errors = mkipk.storage_archive_errors(archive.read_bytes(), "com.sostk.nativejelly")
+                errors = mkipk.storage_archive_errors(archive.read_bytes(), "io.github.pustal.nativestash")
                 self.assertIn("obsolete writable app state is forbidden", errors)
                 self.assertIn("runtime credentials or rendezvous files must not be packaged", errors)
                 self.assertIn("service payload must contain exactly this flavor's descriptor and helper", errors)
@@ -97,18 +97,18 @@ class StorageServicePackage(unittest.TestCase):
         for name in ("session.json", "consent.json"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                data = root / "data/usr/palm/applications/com.sostk.nativejelly"
+                data = root / "data/usr/palm/applications/io.github.pustal.nativestash"
                 data.mkdir(parents=True)
                 (data / name).write_text("{}")
                 archive = root / "data.tar.gz"
                 mkipk.write_targz(archive, root / "data", "")
-                errors = mkipk.storage_archive_errors(archive.read_bytes(), "com.sostk.nativejelly")
+                errors = mkipk.storage_archive_errors(archive.read_bytes(), "io.github.pustal.nativestash")
                 self.assertIn("runtime credentials or rendezvous files must not be packaged", errors)
 
     def test_missing_helper_is_a_build_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit):
-                mkipk.stage_storage_service(Path(tmp), Path(tmp) / "data", {"id": "com.sostk.nativejelly"})
+                mkipk.stage_storage_service(Path(tmp), Path(tmp) / "data", {"id": "io.github.pustal.nativestash"})
 
 
 if __name__ == "__main__":

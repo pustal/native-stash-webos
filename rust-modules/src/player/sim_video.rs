@@ -1,4 +1,4 @@
-//! **The simulator's picture** (`nativejelly-simvideo`, with the clock sink armed): the video access
+//! **The simulator's picture** (`nativestash-simvideo`, with the clock sink armed): the video access
 //! units the clock sink already accepts are ALSO piped to a system `ffmpeg` child process, decoded
 //! there, and the frame whose presentation time the sink's clock has reached is composited UNDER
 //! the finished UI frame — exactly the arithmetic the television's compositor applies to its

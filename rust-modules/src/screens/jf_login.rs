@@ -359,6 +359,12 @@ impl JfLoginScreen {
 
     /// Every focusable element, in the order focus walks it: down the panel, or along Quick
     /// Connect's row.
+    /// Whether the credentials step offers Jellyfin's Quick Connect. Stash has nothing like it (it
+    /// signs in with an API key), so with the Stash backend answering the button is not shown.
+    fn offers_quick_connect() -> bool {
+        !crate::stash::active()
+    }
+
     fn order(&self) -> Vec<u32> {
         match self.stage {
             Stage::Server => {
@@ -374,7 +380,10 @@ impl JfLoginScreen {
                     v.push(CHANGE);
                 }
                 v.extend_from_slice(self.fields());
-                v.extend([SIGN_IN, QUICK]);
+                v.push(SIGN_IN);
+                if Self::offers_quick_connect() {
+                    v.push(QUICK);
+                }
                 v
             }
             Stage::QuickConnect if self.offers_change() => vec![USE_PASSWORD, CHANGE],
@@ -555,7 +564,8 @@ impl JfLoginScreen {
     fn sign_in<H: AppLike>(&mut self, fx: &mut Effects<'_, H>) {
         let Some(origin) = self.origin.clone() else { return };
         let username = self.user.text().trim().to_owned();
-        if username.is_empty() {
+        // Stash signs in with an API key in the password field and no username.
+        if username.is_empty() && !crate::stash::active() {
             self.reseat(USER, fx);
             self.open(USER, fx);
             return;
@@ -919,11 +929,14 @@ impl JfLoginScreen {
                 form.status.y = y;
                 y += STATUS_H;
                 form.buttons.push((SIGN_IN, Rect::new(x, y, w, WIDE_H)));
-                y += WIDE_H + theme::space::MD;
-                form.recent_caption = Some(Rect::new(x, y, w, LABEL_H));
-                y += LABEL_H + theme::space::MD;
-                form.buttons.push((QUICK, Rect::new(x, y, w, WIDE_H)));
                 y += WIDE_H;
+                if Self::offers_quick_connect() {
+                    y += theme::space::MD;
+                    form.recent_caption = Some(Rect::new(x, y, w, LABEL_H));
+                    y += LABEL_H + theme::space::MD;
+                    form.buttons.push((QUICK, Rect::new(x, y, w, WIDE_H)));
+                    y += WIDE_H;
+                }
             }
             Stage::QuickConnect => {
                 form.card = Some(Rect::new(x, y, w, LABEL_H));

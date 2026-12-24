@@ -1,15 +1,15 @@
 //! The `/tmp` developer-trigger surface, behind one door.
 //!
-//! This app is driven headlessly by ~44 files under `/tmp/nativejelly-*`: which screen to boot to,
+//! This app is driven headlessly by ~44 files under `/tmp/nativestash-*`: which screen to boot to,
 //! which item to play, which URL to stream, whether to auto-press OK, which PMS token to use.
 //! That is how `tests/run.py` and every capture scene work, and it is not going away.
 //!
 //! It must not exist in a public build. `/tmp` is the SHARED system `/tmp` in the production jail
 //! too (mode 1777, both jail profiles), so on an ordinary user's TV every one of those files is a
 //! behaviour switch any co-resident process can throw. Three are outright takeovers:
-//! `nativejelly-token` beats the signed-in session (`app.rs`'s boot gate), `nativejelly-servers` hands
+//! `nativestash-token` beats the signed-in session (`app.rs`'s boot gate), `nativestash-servers` hands
 //! the app a whole additional server — an address AND the token to trust it with (see [`servers`])
-//! — and `nativejelly-url` replaces the stream the player feeds.
+//! — and `nativestash-url` replaces the stream the player feeds.
 //!
 //! So every read goes through [`nj_base::devtrig`] — the primitives (`flag`, `read`, `latched_flag!`,
 //! `read_sample`, `no_wan`, …), a base-layer module no application type can leak into — and that
@@ -24,13 +24,13 @@
 //! `nobudget` flag on `DevFlags`), the optimizer may keep the branch and its string literals
 //! in a release build, and `ci/check-package.py` fails the package because it greps the shipped
 //! bytes for every trigger name this module's [`DIAG`] and `devtrig`'s `CONTROLLED` list. So every
-//! statement whose literal names a trigger (a log line saying `/tmp/nativejelly-…`) carries its own
+//! statement whose literal names a trigger (a log line saying `/tmp/nativestash-…`) carries its own
 //! `#[cfg(feature = "devtriggers")]`. Never rely on constant folding for this.
 //!
 //! Two rules for anything added later:
 //!
 //! 1. **Never open a `/tmp` path directly.** Read through `nj_base::devtrig`. The grep that audits
-//!    this (`/tmp/nativejelly-` outside this module and the unconditional log sinks) is the only
+//!    this (`/tmp/nativestash-` outside this module and the unconditional log sinks) is the only
 //!    thing keeping the property true. The two profiler logs are dev-only and listed in [`DIAG`]
 //!    below.
 //! 2. **A gate is not always a path.** `any_trigger_present` scans the whole directory and names
@@ -54,8 +54,8 @@ pub(crate) mod scenarios;
 
 /// Files that are pure diagnostics rather than automation — see [`any_trigger_present`].
 ///
-/// Every log this app writes belongs here, not just its trigger. `nativejelly-anim` was listed and
-/// `nativejelly-anim.log` was not, while arming the overlay creates exactly that file and nothing
+/// Every log this app writes belongs here, not just its trigger. `nativestash-anim` was listed and
+/// `nativestash-anim.log` was not, while arming the overlay creates exactly that file and nothing
 /// ever removes it (`make run` clears only the event log; `tests/run.py` spares every `*.log` by
 /// design) — so a single historical anim session skipped the who's-watching picker on every later
 /// boot, interactive ones included.
@@ -63,108 +63,108 @@ pub(crate) mod scenarios;
 // release build, but the test below asserts this list's contents and runs with default features.
 #[cfg(any(feature = "devtriggers", test))]
 const DIAG: [&str; 42] = [
-    "nativejelly-diag.log",
-    "nativejelly-events.log",
-    "nativejelly-stderr.log",
-    "nativejelly-crash.log",
-    "nativejelly-anim.log",
-    "nativejelly-profile",
-    "nativejelly-gputime.jsonl",
-    "nativejelly-hwcnt",
-    "nativejelly-hwcnt.jsonl",
+    "nativestash-diag.log",
+    "nativestash-events.log",
+    "nativestash-stderr.log",
+    "nativestash-crash.log",
+    "nativestash-anim.log",
+    "nativestash-profile",
+    "nativestash-gputime.jsonl",
+    "nativestash-hwcnt",
+    "nativestash-hwcnt.jsonl",
     // The render thread's own per-phase clock ([`crate::ui::profile`]'s CPU mode). DIAG for the
     // reason the two GPU profilers are: it observes a screen, and must not move the boot away
     // from the screen it was armed to observe.
-    "nativejelly-cpuprof",
-    "nativejelly-anim",
-    "nativejelly-remote",
-    "nativejelly-capture",
-    "nativejelly-noidle",
+    "nativestash-cpuprof",
+    "nativestash-anim",
+    "nativestash-remote",
+    "nativestash-capture",
+    "nativestash-noidle",
     // The focus fingerprint ([`crate::focusprobe`]). Diagnostic for `noidle`'s reason and one of
     // its own: it only READS focus and writes a log line, and a (route × key) characterization
     // harness has to be able to observe the who's-watching picker, which a non-DIAG trigger would
     // suppress — the observer would remove the screen it was armed to watch.
-    "nativejelly-focus",
+    "nativestash-focus",
     // The two OVERDRAW surfaces and the hero-ground fold ([`nj_gfx::overdraw`],
     // `docs/backdrop-blur-profiling.md` Part 5). All three are measurement knobs whose whole
     // method is an A/B against an unmasked control leg — and a non-DIAG trigger suppresses the
     // who's-watching picker, so the control leg and the masked leg would boot to DIFFERENT
     // SCREENS and the difference between them would be the screen, not the class being priced.
     // That is the exact failure this list exists to stop, and it is invisible in the numbers.
-    "nativejelly-overdraw",
-    "nativejelly-drawmask",
-    "nativejelly-nocardsplit",
-    "nativejelly-heroground",
+    "nativestash-overdraw",
+    "nativestash-drawmask",
+    "nativestash-nocardsplit",
+    "nativestash-heroground",
     // The FRAME BUDGET's A/B control leg (`ui/frame/budget.rs`, spec §8.1): admission as it was
     // before phase 11 — quota only, no time ceiling, no solo rule. DIAG for exactly the argument
     // the three above make: its whole method is an A/B against an unmasked control leg, and a
     // non-DIAG trigger would boot the two legs to DIFFERENT SCREENS, so what the numbers measured
     // would be the screen and not the admission rule.
-    "nativejelly-nobudget",
+    "nativestash-nobudget",
     // LG's own GStreamer logging ([`arm_gst_logging`]) and the file it writes. Both are DIAG for
-    // the same reason `nativejelly-profile` is: the whole point is to observe a playback that would
+    // the same reason `nativestash-profile` is: the whole point is to observe a playback that would
     // otherwise be unobservable, and a non-DIAG trigger would silently move the boot screen out
     // from under the very session being measured.
-    "nativejelly-gstlog",
-    "nativejelly-gst.log",
+    "nativestash-gstlog",
+    "nativestash-gst.log",
     // The forced Stats-for-nerds overlay. It only changes presentation, and grading a playback
     // case without the read-out risks a failure whose evidence was never put on screen.
-    "nativejelly-stats",
+    "nativestash-stats",
     // A deliberate crash happens before the picker could ever be reached, so whether it suppresses
     // one is moot — but leaving it out of this list would be a silent inconsistency for the next
     // reader, and the honest reading is that it changes no screen.
-    "nativejelly-crashtest",
+    "nativestash-crashtest",
     // The FRAME-DROP DETECTOR (`app.rs`, the `FRAMEDROP` line and `worstframe=`). It observes the
     // frame it is armed on and changes no screen; the harness's `worst_ceiling_ms` /
     // `stall_ceiling_ms` gates arm it under every fps scene, and a scene whose gate moved the boot
     // away from the screen it grades would fail as "never entered this screen".
-    "nativejelly-framedrop",
+    "nativestash-framedrop",
     // The compositor frame-callback probe (`system.rs`): extra fields on that same line, from one
     // `wl_surface.frame` request per present. An observer for the reason `framedrop` is.
-    "nativejelly-framecb",
+    "nativestash-framecb",
     // The detector's context ring: which of the same lines are written, never which screen they
     // are written about.
-    "nativejelly-framering",
+    "nativestash-framering",
     // libwayland's own protocol log ([`arm_wayland_debug`]): an observer of the present path.
-    "nativejelly-wldebug",
+    "nativestash-wldebug",
     // The poster pipeline's observers: the cache counters and the per-image timeline
     // (`app/adapters/poster/trace.rs`). Both only READ the store and write log lines, and the boot
     // they exist to trace is the owner's everyday one — who's-watching picker, then Home. A
     // non-DIAG trigger suppresses that picker, so the trace would observe a different boot from
     // the one it was armed to explain.
-    "nativejelly-imagecache-stats",
-    "nativejelly-imgtrace",
+    "nativestash-imagecache-stats",
+    "nativestash-imgtrace",
     // Poster A/B controls and placeholder counts must observe the same boot route.
-    "nativejelly-phcount",
-    "nativejelly-lookahead",
-    "nativejelly-cardspeed",
-    "nativejelly-imagecache-bypass",
+    "nativestash-phcount",
+    "nativestash-lookahead",
+    "nativestash-cardspeed",
+    "nativestash-imagecache-bypass",
     // The deterministic RECORDER and its replay trigger (`ui/rec.rs`, NOT YET IN THE TREE — reserved
     // here first so the recorder cannot land as a non-DIAG trigger and move the boot screen out
     // from under the session it records; restructure spec §5.3). Both observe or reproduce a session and must not decide
     // which screen it starts on — a recording of the who's-watching picker has to be possible.
-    // `recplay` is a NEW name: `nativejelly-replay[=N]` is the EOS replay COUNTER, non-DIAG, and
+    // `recplay` is a NEW name: `nativestash-replay[=N]` is the EOS replay COUNTER, non-DIAG, and
     // stays exactly as it is.
-    "nativejelly-rec",
-    "nativejelly-recplay",
-    "nativejelly-guard", // diagnostic policy only; never changes the boot screen
+    "nativestash-rec",
+    "nativestash-recplay",
+    "nativestash-guard", // diagnostic policy only; never changes the boot screen
     // Boot-latched Dolby Vision capability A/B. They alter only the platform answer used by the
     // route policy, so an experiment must not independently replace Home with the profile picker.
-    "nativejelly-dvcaps0",
-    "nativejelly-dvcaps1",
+    "nativestash-dvcaps0",
+    "nativestash-dvcaps1",
     // The AV1 framing A/B (`ff`'s `av1obu` tokens: notd, noseq, raw). It alters only how an AV1
     // packet is framed before the decoder sees it, so an on-device comparison of the variants must
     // not move the boot screen out from under the playback being compared.
-    "nativejelly-av1obu",
+    "nativestash-av1obu",
     // Send VP9's sourceInfo envelope as the pipeline made it, without the container-derived HDR10
     // declaration (`player::vp9_hdr`): the A/B for whether the television switches to HDR.
-    "nativejelly-novp9hdr",
+    "nativestash-novp9hdr",
     // The in-place restart (`scenarios::restart_watch`): written while the app runs and removed
     // when seen, and a restarted boot must come up on the screen an ordinary launch would.
-    "nativejelly-restart",
+    "nativestash-restart",
 ];
 
-/// **Turn on the TELEVISION'S OWN GStreamer logging** — `/tmp/nativejelly-gstlog`.
+/// **Turn on the TELEVISION'S OWN GStreamer logging** — `/tmp/nativestash-gstlog`.
 ///
 /// This is the only instrument that can see inside LG's Dolby Vision chain. That chain is
 /// `dvbin` → `h265parse` → `dvsplitter` → {`lxvideodec`, `dvmdparse`} → `dualsequencer`, all of it
@@ -204,10 +204,10 @@ pub(crate) fn arm_gst_logging() {
 #[cfg(not(feature = "devtriggers"))]
 pub(crate) fn arm_gst_logging() {}
 
-/// **Turn on libwayland-client's protocol log** — `/tmp/nativejelly-wldebug`.
+/// **Turn on libwayland-client's protocol log** — `/tmp/nativestash-wldebug`.
 ///
 /// `WAYLAND_DEBUG` makes the client library print every request it sends and every event it
-/// dispatches, each with a microsecond wall-clock stamp, to stderr (`nativejelly-stderr.log`). It is
+/// dispatches, each with a microsecond wall-clock stamp, to stderr (`nativestash-stderr.log`). It is
 /// the one place the compositor's side of a present is visible from inside the app: when
 /// `wl_buffer.release` and `wl_callback.done` actually arrive, against when the driver's
 /// `attach`/`commit` went out. libwayland reads the variable in `wl_display_connect`, so this has
@@ -239,9 +239,9 @@ pub(crate) fn arm_wayland_debug() {
 #[cfg(not(feature = "devtriggers"))]
 pub(crate) fn arm_wayland_debug() {}
 
-/// Parse `/tmp/nativejelly-server=<slot>`, the optional server half of a direct-screen trigger.
+/// Parse `/tmp/nativestash-server=<slot>`, the optional server half of a direct-screen trigger.
 ///
-/// A Plex `ratingKey` is only unique together with its server.  The original `nativejelly-play`
+/// A Plex `ratingKey` is only unique together with its server.  The original `nativestash-play`
 /// trigger predated the multi-server registry and therefore meant "that key on the current
 /// server".  Keeping the slot in a separate trigger preserves that wire format for the regression
 /// harness while allowing `tv-session --server N` to name the other half explicitly.
@@ -278,7 +278,7 @@ pub(crate) fn server_slot() -> Option<Result<u16, String>> {
     None
 }
 
-/// **Crash the app on purpose** — `nativejelly-crashtest=<segv|abrt|bus|ill|trap|panic|unwind>`.
+/// **Crash the app on purpose** — `nativestash-crashtest=<segv|abrt|bus|ill|trap|panic|unwind>`.
 ///
 /// Not a feature. An INSTRUMENT for the instrument, and it exists because of the rule this repo
 /// keeps re-learning: prove the instrument can see the thing before you read its silence, and
@@ -363,9 +363,9 @@ pub(crate) fn crash_on_purpose() {
 #[cfg(not(feature = "devtriggers"))]
 pub(crate) fn crash_on_purpose() {}
 
-/// `nativejelly-softfloat`: the ARM half of `nj_machine::motion`'s differential claim (spec §4.2). Runs the
+/// `nativestash-softfloat`: the ARM half of `nj_machine::motion`'s differential claim (spec §4.2). Runs the
 /// 4,096-operand table through this binary's own arithmetic, logs its hash beside the host's
-/// pinned one, and writes the words to `nativejelly-softfloat.tbl` in the runtime root so a
+/// pinned one, and writes the words to `nativestash-softfloat.tbl` in the runtime root so a
 /// divergence can be diffed word by word. `make softfloat-probe` is the recipe.
 #[cfg(feature = "devtriggers")]
 pub(crate) fn softfloat_probe() {
@@ -382,7 +382,7 @@ pub(crate) fn softfloat_probe() {
     let mut t = Vec::new();
     nj_machine::motion::differential_table(&mut t);
     let body: String = t.iter().map(|w| format!("{w:08x}\n")).collect();
-    let path = nj_base::paths::runtime_dir().join("nativejelly-softfloat.tbl");
+    let path = nj_base::paths::runtime_dir().join("nativestash-softfloat.tbl");
     if let Err(e) = std::fs::write(&path, body) {
         nj_base::eventlog::log(&format!("softfloat: table write failed: {e}"));
     }
@@ -390,7 +390,7 @@ pub(crate) fn softfloat_probe() {
 #[cfg(not(feature = "devtriggers"))]
 pub(crate) fn softfloat_probe() {}
 
-/// A test-only playback policy override from `nativejelly-quality`.
+/// A test-only playback policy override from `nativestash-quality`.
 ///
 /// The server matrix grades established direct-play/remux/transcode routes. It must not silently
 /// become an Auto-HLS matrix because the television happened to persist that user preference in
@@ -434,7 +434,7 @@ fn parse_playback_quality(value: &str) -> Option<crate::catalog::session::Playba
     }
 }
 
-/// **Switch the playback quality MID-PLAYBACK** — `nativejelly-qualityswitch=[gap=<ms>,]<q>[,<q>…]`.
+/// **Switch the playback quality MID-PLAYBACK** — `nativestash-qualityswitch=[gap=<ms>,]<q>[,<q>…]`.
 ///
 /// The one thing [`playback_quality_override`] above cannot do. That is a BOOT override: it decides
 /// what the playback starts as and is read once. What a person actually does at the television is
@@ -443,9 +443,9 @@ fn parse_playback_quality(value: &str) -> Option<crate::catalog::session::Playba
 /// way out of Auto) tears down a running ABR controller. None of that is reachable from a boot
 /// value, and none of it was reachable from a test at all.
 ///
-/// Same vocabulary as `nativejelly-quality`, deliberately — one spelling of a rung across both
+/// Same vocabulary as `nativestash-quality`, deliberately — one spelling of a rung across both
 /// triggers, so a case cannot name a quality one of them accepts and the other silently ignores.
-/// Same grammar as `nativejelly-autoseek`: an optional leading `gap=<ms>` then comma-separated steps
+/// Same grammar as `nativestash-autoseek`: an optional leading `gap=<ms>` then comma-separated steps
 /// fired one per gap. There is no default gap and none is invented: with a single step no cadence
 /// exists to state, and a case wanting several states its own, in the manifest, where a reader can
 /// see it beside the assertions it enables.
@@ -453,7 +453,7 @@ fn parse_playback_quality(value: &str) -> Option<crate::catalog::session::Playba
 /// **This writes the stored preference, and that is not incidental.** `route::set_quality` persists
 /// through `plex::session::update`, because a person picking a rung means it. A test therefore
 /// leaves the value behind — on the `debug` flavour's own session, never the install you watch
-/// with, and `tests/run.py` writes `nativejelly-quality` on every server case, so the next boot
+/// with, and `tests/run.py` writes `nativestash-quality` on every server case, so the next boot
 /// overrides whatever this left. Both halves are load-bearing; neither alone would make it safe.
 fn parse_quality_switch_script(
     raw: &str,
@@ -492,7 +492,7 @@ pub(crate) fn quality_switch_script() -> Option<(u32, Vec<crate::catalog::sessio
 }
 
 /// One synchronized user Pause, optionally followed by Resume —
-/// `nativejelly-autopause=[delay=<ms>,][at=<ms>,][hold=<ms>]`.
+/// `nativestash-autopause=[delay=<ms>,][at=<ms>,][hold=<ms>]`.
 ///
 /// An empty file preserves the original paused-HUD capture contract: pause at the player's
 /// ordinary six-second dev gate and stay paused. A non-empty script may delay that edge and name a
@@ -604,7 +604,7 @@ pub(crate) struct DevServer {
     pub(crate) tier: Option<crate::catalog::probe::Location>,
     /// This identity's per-(user,server) access token **for this server**. A shared server is a
     /// separate authority: the account token gets a 401 from it, which is the whole reason one
-    /// `nativejelly-token` cannot express two servers. A SECRET — never logged.
+    /// `nativestash-token` cannot express two servers. A SECRET — never logged.
     #[serde(default)]
     pub(crate) token: String,
     /// The owner's plex.tv handle (`sourceTitle` on the wire) — "friend". EMPTY means **your own
@@ -615,7 +615,7 @@ pub(crate) struct DevServer {
     pub(crate) handle: String,
     /// The literal to dial `host` at WITHOUT resolving it — the `Connection.address` plex.tv
     /// advertises beside a `plex.direct` `uri`, which is what a stored session persists. This is
-    /// how a headless run puts a pinned TLS origin through the registry (`/tmp/nativejelly-nowan`
+    /// how a headless run puts a pinned TLS origin through the registry (`/tmp/nativestash-nowan`
     /// beside it is the offline reproduction). It is validated exactly as a session's address is
     /// ([`crate::catalog::ResolvePin::for_origin`]): a value the `host` label does not encode pins
     /// nothing. Omitted: no pin, unchanged behaviour for every overlay written before it existed.
@@ -631,7 +631,7 @@ impl DevServer {
     /// Everything about this server except the token, for the event log.
     pub(crate) fn describe(&self) -> String {
         // A SHARED server is someone else's machine, and this line goes to
-        // `/tmp/nativejelly-events.log` — the file that gets pasted into issues and PR bodies. Four
+        // `/tmp/nativestash-events.log` — the file that gets pasted into issues and PR bodies. Four
         // PR bodies leaked exactly these fields on 2026-08-14 and had to be redacted after the
         // fact, which a public repository does not really allow. So a share names NOTHING that
         // identifies it or its owner: not the server's name, not the plex.tv handle, not the
@@ -736,14 +736,14 @@ fn parse_servers(s: &str) -> Result<Vec<DevServer>, String> {
     }
 }
 
-/// The EXTRA servers this boot was given credentials for — `/tmp/nativejelly-servers`.
+/// The EXTRA servers this boot was given credentials for — `/tmp/nativestash-servers`.
 ///
-/// Purely ADDITIVE: the primary server is still the compiled-in host plus `nativejelly-token` (or the
+/// Purely ADDITIVE: the primary server is still the compiled-in host plus `nativestash-token` (or the
 /// signed-in session), untouched, so a run that names one server behaves exactly as it always has.
 /// This is the channel for the *second* authority — a friend's shared server, which has its own
 /// `machineIdentifier` and its own access token and answers 401 to anybody else's.
 ///
-/// Read and parsed **once**. `tests/run.py` wipes `/tmp/nativejelly-*` between cases and again on
+/// Read and parsed **once**. `tests/run.py` wipes `/tmp/nativestash-*` between cases and again on
 /// exit (pass, fail or Ctrl-C — that is how a live token stops surviving in world-readable `/tmp`),
 /// so a second read could legitimately see the file gone. The credentials a boot was handed are a
 /// property of that boot, not of what `/tmp` happens to hold when someone asks.
@@ -769,11 +769,11 @@ pub(crate) fn servers() -> Result<Vec<DevServer>, String> {
 /// screen from a squatted file — after every named read had been compiled out.
 ///
 /// **A trigger is a FILE.** Nothing else here names a path, so nothing else could have caught a
-/// non-file entry whose name happens to match: a directory called `nativejelly-anything` sitting in
+/// non-file entry whose name happens to match: a directory called `nativestash-anything` sitting in
 /// the runtime root would read as an armed trigger and permanently suppress the boot picker,
 /// silently changing which screen this install comes up on with no line in any log. That became
 /// reachable the moment two installs could share `/tmp` — the obvious name for a second install's
-/// runtime root is exactly `nativejelly-<flavour>`, which is why `paths::resolve_runtime_dir` spells
+/// runtime root is exactly `nativestash-<flavour>`, which is why `paths::resolve_runtime_dir` spells
 /// it with a DOT instead. Two independent reasons is the right number for a failure this quiet.
 #[cfg(feature = "devtriggers")]
 pub(crate) fn any_trigger_present() -> bool {
@@ -783,7 +783,7 @@ pub(crate) fn any_trigger_present() -> bool {
         .unwrap_or(false)
 }
 
-/// Every `nativejelly-*` FILE in the runtime root, by name (DIAG entries included), sorted — the
+/// Every `nativestash-*` FILE in the runtime root, by name (DIAG entries included), sorted — the
 /// recorder's header lists them so a replay can say what the recording boot had armed. Names
 /// only: a trigger's CONTENT can be a query or a path and never enters a recording.
 #[cfg(feature = "devtriggers")]
@@ -800,7 +800,7 @@ fn armed_triggers_in(root: &std::path::Path) -> Vec<String> {
                 .filter_map(|e| {
                     let n = e.file_name().to_string_lossy().into_owned();
                     // Runtime logs share the prefix and are not triggers
-                    (n.starts_with("nativejelly-") && !n.ends_with(".log")).then_some(n)
+                    (n.starts_with("nativestash-") && !n.ends_with(".log")).then_some(n)
                 })
                 .collect()
         })
@@ -820,7 +820,7 @@ fn is_armed_trigger(entry: &std::fs::DirEntry) -> bool {
     }
     let name = entry.file_name();
     let name = name.to_string_lossy();
-    name.starts_with("nativejelly-") && !DIAG.contains(&name.as_ref())
+    name.starts_with("nativestash-") && !DIAG.contains(&name.as_ref())
 }
 #[cfg(not(feature = "devtriggers"))]
 pub(crate) fn any_trigger_present() -> bool {
@@ -887,8 +887,8 @@ mod tests {
         let entry = std::fs::read_dir(&root).unwrap().next().unwrap().unwrap();
         assert!(!super::is_armed_trigger(&entry));
         assert!(super::armed_triggers_in(&root).is_empty());
-        std::fs::write(root.join("nativejelly-home"), b"").unwrap();
-        assert_eq!(super::armed_triggers_in(&root), vec!["nativejelly-home"]);
+        std::fs::write(root.join("nativestash-home"), b"").unwrap();
+        assert_eq!(super::armed_triggers_in(&root), vec!["nativestash-home"]);
     }
 
     /// The poster pipeline's two observers — the per-image timeline and the cache counters — must
@@ -906,8 +906,8 @@ mod tests {
             fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
         }
         let _cleanup = Cleanup(root.clone());
-        for name in ["nativejelly-imgtrace", "nativejelly-imagecache-stats", "nativejelly-phcount",
-            "nativejelly-lookahead", "nativejelly-cardspeed"] {
+        for name in ["nativestash-imgtrace", "nativestash-imagecache-stats", "nativestash-phcount",
+            "nativestash-lookahead", "nativestash-cardspeed"] {
             std::fs::write(root.join(name), b"").unwrap();
         }
         // `is_armed_trigger` is the predicate `any_trigger_present` (the picker suppression) applies
@@ -941,7 +941,7 @@ mod tests {
         // other `cargo test` on this Mac, and two suites running at once (a second checkout's
         // `make check`) removed each other's entry between the create and the read_dir.
         let d = nj_base::paths::in_runtime_dir(&format!(
-            "nativejelly-notatrigger-{}",
+            "nativestash-notatrigger-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&d);
@@ -961,7 +961,7 @@ mod tests {
     }
 
     /// **How an https origin is exercised without a plex.tv account that has one.** The
-    /// `nativejelly-servers` trigger is the only surface that can inject a server the app did not
+    /// `nativestash-servers` trigger is the only surface that can inject a server the app did not
     /// discover, so it is also the only way any lane or the integrator can put a TLS origin
     /// through `plex::register_origin` headlessly.
     ///
@@ -1229,26 +1229,26 @@ mod tests {
         assert_eq!(v[0].describe(), "SHARED ref=71c955 port_set=true");
     }
 
-    /// `nativejelly-servers` must NOT be exempt from the picker-suppression scan: it names a host and
+    /// `nativestash-servers` must NOT be exempt from the picker-suppression scan: it names a host and
     /// carries the token to trust it with, which is automation of the strongest kind. Listing it in
     /// DIAG would let a headless run boot to the who's-watching picker instead of Home.
     #[test]
     fn servers_trigger_is_not_diagnostic() {
-        assert!(!super::DIAG.contains(&"nativejelly-servers"));
+        assert!(!super::DIAG.contains(&"nativestash-servers"));
     }
 
-    // ---- nativejelly-playurl (the pipeline test tier's one trigger) ----
+    // ---- nativestash-playurl (the pipeline test tier's one trigger) ----
 
     /// The trigger decides WHAT THE APP PLAYS. Listing it in DIAG would leave a headless pipeline
     /// run booting to the who's-watching picker — with no session, to the sign-in screen — instead
     /// of into the player.
     #[test]
     fn playurl_trigger_is_not_diagnostic() {
-        assert!(!super::DIAG.contains(&"nativejelly-playurl"));
+        assert!(!super::DIAG.contains(&"nativestash-playurl"));
     }
 
-    /// **One vocabulary for a rung, in both directions.** `nativejelly-quality` and
-    /// `nativejelly-qualityswitch` accept these strings and `quality: switch → …` prints them, so a
+    /// **One vocabulary for a rung, in both directions.** `nativestash-quality` and
+    /// `nativestash-qualityswitch` accept these strings and `quality: switch → …` prints them, so a
     /// case states its rung once and asserts on the same word. A one-way table would let the log
     /// drift from what the trigger accepts and the drift would show up as a case that arms
     /// correctly and then matches nothing — indistinguishable from the feature not working.
@@ -1275,7 +1275,7 @@ mod tests {
 
     /// The script grammar, including the two ways it must FAIL CLOSED. A typo that resolved to a
     /// default would switch the playback to something the case never asked for — the same hazard
-    /// `nativejelly-abrpin` documents for its own value.
+    /// `nativestash-abrpin` documents for its own value.
     #[test]
     fn a_quality_script_fails_closed_and_never_substitutes() {
         use crate::catalog::session::PlaybackQuality as Q;

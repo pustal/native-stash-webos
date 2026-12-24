@@ -47,7 +47,7 @@ fn signing_out_leaves_no_consent_and_no_identifier_for_the_next_account() {
     }
     let _g = nj_base::testlock::serial();
     let dir =
-        std::env::temp_dir().join(format!("nativejelly-signout-consent-{}", std::process::id()));
+        std::env::temp_dir().join(format!("nativestash-signout-consent-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a writable temp dir");
     let _redirects = Redirects {

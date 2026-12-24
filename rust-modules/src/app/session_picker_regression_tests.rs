@@ -317,7 +317,7 @@ fn change_profile_then_back_cannot_restore_the_protected_profile_it_left() {
 /// is `cfg!(feature = "hostsim")`, so `NJ_RUNTIME_DIR` is only honoured in that build; off
 /// it, `dev::any_trigger_present()` scans the literal shared `/tmp` regardless of the env var this
 /// test sets, and `make check`'s first (non-`hostsim`) pass grades this test against whatever
-/// stray `nativejelly-*` file another process or an earlier run left there instead of a private root.
+/// stray `nativestash-*` file another process or an earlier run left there instead of a private root.
 #[cfg(feature = "hostsim")]
 #[test]
 fn first_run_consent_over_the_picker_does_not_flip_mounts_every_frame() {
@@ -325,7 +325,7 @@ fn first_run_consent_over_the_picker_does_not_flip_mounts_every_frame() {
     let _g = nj_base::testlock::serial();
     let saved_consent = crate::telemetry::consent::current();
     crate::telemetry::consent::install(crate::telemetry::consent::Consent::default());
-    // Any `nativejelly-*` file in the runtime root suppresses the question (`dev::any_trigger_present`);
+    // Any `nativestash-*` file in the runtime root suppresses the question (`dev::any_trigger_present`);
     // run under `--features hostsim` with a private `NJ_RUNTIME_DIR`, as `make check` does.
     assert!(!crate::dev::any_trigger_present(), "a stray trigger in {:?} suppresses the consent question",
         nj_base::paths::runtime_dir());

@@ -1,81 +1,75 @@
-# Native Jelly Privacy Policy
+# Native Stash Privacy Policy
 
-Applies to Native Jelly 0.7.0. Last updated 4 October 2026.
+Applies to Native Stash 0.1.0. Last updated 24 December 2026.
 
-Native Jelly is based on PlxNative by Gleb Linnik. This policy covers Native Jelly only.
+Native Stash is based on Native Jelly by sostk, which is based on PlxNative by Gleb Linnik. This
+policy covers Native Stash only.
 
-## Who is responsible for Native Jelly data
+## Who is responsible for Native Stash data
 
-sostk is responsible only for data Native Jelly stores locally and for optional reports you choose
-to share. Contact: <https://github.com/sostk/native-jelly/issues> (issues there are public).
+pustal, who makes Native Stash, is responsible only for the data Native Stash stores on this
+television. Native Stash has no account or online service of its own. Contact:
+<https://github.com/pustal/native-stash-webos/issues> (issues there are public).
 
-## Your Jellyfin server
+## Your Stash server
 
-Native Jelly is an independent client for Jellyfin. Apart from the optional reports described
-below, it has no account or online service of its own: signing in, browsing and playing media,
-watch progress and every other server feature go directly to the Jellyfin server whose address you
-enter, and are handled by that server and whoever operates it. Native Jelly’s developer does not
-receive any of it.
+Native Stash is an independent client for Stash. Signing in, browsing and playing media, watch
+progress and every other server feature go directly to the Stash server whose address you enter,
+and are handled by that server and whoever operates it. Native Stash's developer does not receive
+any of it.
 
-When you enter an address without `http://` or `https://`, Native Jelly tries plain http first for
+When you enter an address without `http://` or `https://`, Native Stash tries plain http first for
 an address on your home network and https first for a domain name, and falls back to the other if
-the first does not answer. Over http, your password, access token and everything Native Jelly
-exchanges with the server travel over the network without encryption. Enter the full `https://`
-address for a server you reach over the internet.
+the first does not answer. Over http, your API key and everything Native Stash exchanges with the
+server travel over the network without encryption. Enter the full `https://` address for a server
+you reach over the internet.
 
-Native Jelly sends nothing that signs you in over plain http until you allow it for that server.
-It asks once, naming the server and saying whether its address is on your home network or the
-internet. The answer covers that server at that address only. Each time Native Jelly connects —
-when it starts and when it returns to the screen — it first checks, without sending anything that
-signs you in, that the same server answers there. The answers are stored on this television without
-any user name or token. They are kept when you sign out. Settings › Unencrypted connections lists
-them and turns each one off, and Delete all local data removes them.
+Native Stash sends nothing that signs you in over plain http until you allow it for that server. It
+asks once, naming the server and saying whether its address is on your home network or the
+internet. The answer covers that server at that address only. Each time Native Stash connects, it
+first checks, without sending anything that signs you in, that the same server answers there.
+Settings → Unencrypted connections lists and turns off each answer, and Delete all local data
+removes them.
+
+## No reports leave this television
+
+Native Stash's own releases contain no crash-reporting or analytics service. They send no crash
+reports, no usage data and no diagnostics to anyone, and Settings offers no reporting choices. (The
+code Native Stash inherits from Native Jelly can send such reports, but only in a build made with a
+reporting service's credentials, which Native Stash's releases are not.)
 
 ## Data stored on this television
 
-Native Jelly has a developer-only input/frame recorder used to reproduce and test bugs. It is not
-part of the app you installed: a release build has the developer-trigger inputs, including the
-recorder, compiled out — there is no code path in a release binary that can open, write or read a
-recording, on this television or off it. The unconditional `nativejelly-*.log` files are create-only
-diagnostics, not trigger inputs. The recorder exists only in development builds used to build and
-test Native Jelly itself, is started only by explicitly arming it on that build, and its recordings
-never leave the device it was made on.
+Native Stash stores the address, name, identifier and version of the Stash server you signed in to,
+the API key you entered, and a device identifier, in one file created with mode 0600. It never
+stores a password. It also keeps downloaded artwork (covers and performer pictures, cached as
+bounded files for reuse across restarts); your Home library choices, recent searches, last library,
+sort choices and subtitle timing adjustments; your playback quality, Direct Play and app language
+preferences; and local technical logs: a small rotating event log and a bounded storage status
+snapshot. It keeps no bookmark of its own for where you stopped watching: your resume point and
+play count are kept by your Stash server.
 
-Native Jelly stores the address, name, identifier and version of the Jellyfin server you signed in
-to, and for each person signed in on this television their user name, user identifier and profile
-picture tag there, the access token that server issued to this television and the device identifier it was issued
-under, in one file created with mode 0600. It never stores your password. Up to twelve people can
-be signed in at once; the Who's watching? screen lists them by name. It also keeps downloaded
-artwork (posters, backdrops, cast images and the profile pictures of the people signed in, cached as
-bounded files for reuse across restarts);
-for each person their Home library choices, recent searches, last library, sort choices and
-subtitle timing adjustments, kept apart from everyone else's; your playback quality, Direct Play
-and app language preferences, which the whole television shares; and local technical
-logs: a small rotating event log and a bounded storage status snapshot. It also stores your answers
-to the two optional-reporting questions, the random Crash report ID if you turned crash reports on,
-the random Analytics ID if you turned product analytics on, any report waiting to be sent, and a
-marker recording how much of the crash log has already been read.
-It keeps no bookmark of its own for where you stopped watching: playback position is held by your
-Jellyfin server. The Settings screen can sign out and remove Native Jelly data from this television.
+Signing out removes the sign-in (the API key) from this television. When you sign out, Native Stash
+keeps the address and name of the server, with no key, so the sign-in screen can offer it under
+Recent; signing in to another server replaces it. Delete all local data signs out and removes
+everything listed here. **webOS gives an application no way to run code as it is removed**, so the
+sign-in can survive an uninstall: use Delete all local data before uninstalling if you want nothing
+of Native Stash left on the television.
 
-Those lifetimes differ. Signing out removes that one person's Jellyfin sign-in from this
-television (their user name and identifier there, and the access token) and asks the server to
-revoke the token; everyone else signed in stays. When the last person signs out, Native Jelly keeps
-the address, name and identifier of the server signed in to last, with no user or token, so the
-sign-in screen can offer it under Recent; signing in to another server replaces it.
-**Signing out does not currently remove anything else Native Jelly keeps**, including that
-server, the signed-out person's library choices, searches and subtitle adjustments, your
-optional-reporting answers, both identifiers and any queued report: turn a category off, or use
-Delete all local data, to remove those. Delete all local data signs everyone out, asks the server
-to revoke every token, and removes the server under Recent too. A queued report is deleted once sent, or at the moment you
-switch its category off. The event log rotates continuously and the storage snapshot is replaced
-when its bounded status changes. **webOS gives an application no way to run code as it is
-removed**, so the sign-in and the reporting answers can survive an uninstall — use Delete all local
-data before uninstalling if you want nothing of Native Jelly left on the television.
+Development builds also have an input and frame recorder used to reproduce bugs. A release build
+has it compiled out: there is no code path in a release binary that can open, write or read a
+recording.
 
-## Optional crash reports
+## Appendix: what a build with a reporting service would send
 
-Crash reporting is off until you choose to share it. If enabled, Native Jelly sends technical crash
+This section does not describe anything Native Stash's releases do. It documents, field by field,
+what the reporting code Native Stash inherits from Native Jelly would send in a build made with a
+reporting service's credentials, so that anyone making such a build can see exactly what it sends
+before it ships. The app's tests check this list against the code.
+
+### Optional crash reports
+
+Crash reporting is off until you choose to share it. If enabled, Native Stash sends technical crash
 details to Sentry in Germany. A report may include the signal, code addresses, thread information,
 internal component labels, app and webOS versions, television model and hardware compatibility
 details needed to reproduce and symbolicate the failure.
@@ -134,7 +128,7 @@ also carries fixed startup, connection, activation or backend stages and wire/DB
 (`helper`), and up to eight failed storage-candidate errno numbers (`candidate_errnos`). It carries
 no candidate paths, file owners or helper generation identifiers.
 The fields in the rest of this paragraph that describe plex.tv discovery are produced only by the
-Plex sign-in inherited from PlxNative, which a Jellyfin sign-in never uses.
+Plex sign-in inherited from PlxNative, which a Stash sign-in never uses.
 When a server was found but answered only over an unencrypted connection, it also carries a fixed
 outcome class (`absent`, `timeout`, `dns`, `tls`, `refused` and the like) for each secure route to
 that server — `https_lan`, `https_public`, `https_custom` and `https_relay` — and, about the
@@ -161,10 +155,10 @@ Crash report ID and with a random **Report ID** shown on screen that identifies 
 report — not you or this television. A stalled wait is only ever reported that way, never
 automatically.
 
-## Optional product analytics
+### Optional product analytics
 
 Product analytics is a separate choice and is off until you choose to share it. If enabled,
-Native Jelly sends typed screen and feature events and broad sign-in and playback outcome classes to
+Native Stash sends typed screen and feature events and broad sign-in and playback outcome classes to
 PostHog in Germany. Reports carry a random Analytics ID created when you turn product analytics on
 and may include the app version, webOS version, television model and SoC, and whether the selected
 server is local, remote or relayed. Turning product analytics off, or Delete all local data,
@@ -182,7 +176,7 @@ Every product analytics event also carries this bounded compatibility and connec
 
 | property | value |
 |---|---|
-| `app_version` | the Native Jelly package version |
+| `app_version` | the Native Stash package version |
 | `webos_release` | the webOS release reported by nyx |
 | `webos_api` | the webOS API version reported by nyx |
 | `webos_codename` | the webOS firmware family reported by nyx |
@@ -212,31 +206,17 @@ Every product analytics event also carries this bounded compatibility and connec
 | `playback.quality` | `playback_id` — a random number minted per attempt, never stored and never reused; `rebuffers` — `0` / `1` / `2-3` / `4+`; `buffering` — `none` / `<2s` / `2-10s` / `10s+` — never the interval |
 | `playback.ended` | `playback_id` — a random number minted per attempt, never stored and never reused; `mode` — `direct` / `transcode` / `unknown` — `unknown` when no route was installed, as for a plan the server or a playback setting refused; `watched` — `abandoned` / `some` / `most` / `finished` — never a position or a duration |
 
-## Never included in optional reports
+### Never included in optional reports
 
 Optional reports have no fields for media titles, account or profile names, searches, server
 names or addresses, access tokens, subtitle text, or exact viewing history.
 
-## Your choices
-
-Crash reports and product analytics are independent. You can enable either, both or neither during
-setup, and change either choice later in Settings → Privacy & data. Withdrawing a choice stops new
-reports of that category, removes queued records that are no longer permitted, and deletes that
-category's identifier from this television. Delete all local data does the same for both categories at once.
-One report that the sender had already picked up at the moment you withdraw may still
-be sent; no further report is picked up after it.
-
-To ask what a category holds for your installation, or to have it deleted, ask through the contact
-below and quote the identifier Settings shows for that category — the Crash report ID for crash
-and error reports, the Analytics ID for product analytics. Each identifier is the only handle its
-reports carry, so a request without it cannot be matched to anything. A one-off sign-in problem
-report is sent only when you press Send report; quote the Report ID it showed to ask about it.
-
 ## Contact and non-affiliation
 
-Privacy questions can be asked through <https://github.com/sostk/native-jelly/issues>. Issues there
-are public, so do not post anything you would not want others to read. Security vulnerabilities may
-be reported privately through GitHub Security Advisories for `sostk/native-jelly`.
+Privacy questions can be asked through <https://github.com/pustal/native-stash-webos/issues>. Issues
+there are public, so do not post anything you would not want others to read. Security
+vulnerabilities may be reported privately through GitHub Security Advisories for
+`pustal/native-stash-webos`.
 
-Native Jelly is an independent, unofficial application. It is not produced by, endorsed by, or
-affiliated with the Jellyfin project, LG Electronics Inc. or the PlxNative developer.
+Native Stash is an independent, unofficial application. It is not produced by, endorsed by, or
+affiliated with the Stash project, the Native Jelly or PlxNative developers, or LG Electronics Inc.

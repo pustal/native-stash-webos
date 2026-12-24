@@ -12,7 +12,7 @@ use crate::catalog::{
     Client, Origin, SectionQuery, TimelineReport, TimelineState, TranscodeOffset, TranscodeSpec,
 };
 
-const CLIENT_ID: &str = "nativejelly-jf-live-test";
+const CLIENT_ID: &str = "nativestash-jf-live-test";
 
 pub(crate) struct Live {
     pub(crate) client: Client,

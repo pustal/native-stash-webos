@@ -848,7 +848,7 @@ mod tests {
     fn fixture() -> Snapshot {
         Snapshot {
             seq: 1,
-            app_id: Identifier::new("com.sostk.nativejelly"),
+            app_id: Identifier::new("io.github.pustal.nativestash"),
             flavour: Identifier::new("stable"),
             version: Identifier::new("0.6.0"),
             uid: 6303,
@@ -1163,7 +1163,7 @@ mod tests {
         );
         assert_eq!(std::fs::read(&unrelated).unwrap(), b"sentinel");
         assert_eq!(std::fs::read_dir(&root.0).unwrap().count(), 1);
-        assert!(!unique().to_str().unwrap().starts_with("nativejelly-"));
+        assert!(!unique().to_str().unwrap().starts_with("nativestash-"));
         assert_eq!(
             probe(Directory::Runtime, &root.0.join("absent")).open,
             libc::ENOENT

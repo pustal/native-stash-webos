@@ -12,9 +12,9 @@
 # It is a CI job, not a checklist item, for the reason the whole exercise exists: v0.2.1 was
 # published by hand, which skipped every gate, and a checklist would have been skipped with them.
 #
-# `com.sostk.nativejelly` is written out three times below and every one is deliberate, not a leftover
-# the FLAVOR work missed: a release is always the STABLE flavour, never `com.sostk.nativejelly.debug`
-# (docs/two-installs.md). The trailing `/` in the `applications/com.sostk.nativejelly/` payload path is
+# `io.github.pustal.nativestash` is written out three times below and every one is deliberate, not a leftover
+# the FLAVOR work missed: a release is always the STABLE flavour, never `io.github.pustal.nativestash.debug`
+# (docs/two-installs.md). The trailing `/` in the `applications/io.github.pustal.nativestash/` payload path is
 # load-bearing for the flip side of the same fact — the stable id is a PREFIX of the debug id, so an
 # unanchored match would also walk a debug install's directory if one ever landed in an archive.
 set -uo pipefail
@@ -45,7 +45,7 @@ if true; then
 
   gh release download "$TAG" -D "$WORK" --clobber >/dev/null 2>&1 \
     || { bad "release $TAG has downloadable assets"; exit 1; }
-  IPK="$WORK/com.sostk.nativejelly_${VER}_arm.ipk"
+  IPK="$WORK/io.github.pustal.nativestash_${VER}_arm.ipk"
   [ -f "$IPK" ] && ok "the .ipk is published" || { bad "no .ipk asset named for $VER"; exit 1; }
 
   SHA=$(shasum -a 256 "$IPK" | cut -d' ' -f1)
@@ -57,7 +57,7 @@ if true; then
 
   # Four copies of the hash must agree: the artifact, the checksum file, the manifest, the note.
   grep -q "$SHA" "$WORK/ipk.sha256" 2>/dev/null && ok "checksum file matches the artifact" || bad "checksum file disagrees with the artifact"
-  python3 - "$WORK/com.sostk.nativejelly.manifest.json" "$SHA" "$IPK" <<'PY' && ok "manifest hash and size match the artifact" || bad "manifest disagrees with the artifact"
+  python3 - "$WORK/io.github.pustal.nativestash.manifest.json" "$SHA" "$IPK" <<'PY' && ok "manifest hash and size match the artifact" || bad "manifest disagrees with the artifact"
 import json, sys, os
 m = json.load(open(sys.argv[1]))
 sys.exit(0 if m["ipkHash"]["sha256"] == sys.argv[2] and m["ipkSize"] == os.path.getsize(sys.argv[3]) else 1)
@@ -66,17 +66,17 @@ PY
     && ok "the release note quotes this hash" || bad "the note's hash is not the published artifact's"
 
   # Who built it. A person's name here means the gates did not run.
-  UP=$(gh api "repos/sostk/native-jelly/releases/tags/$TAG" --jq '[.assets[].uploader.login] | unique | join(",")' 2>/dev/null)
+  UP=$(gh api "repos/pustal/native-stash-webos/releases/tags/$TAG" --jq '[.assets[].uploader.login] | unique | join(",")' 2>/dev/null)
   [ "$UP" = "github-actions[bot]" ] && ok "assets uploaded by CI" \
     || bad "assets uploaded by '$UP' — hand-published, so the build/verify gates were skipped"
 
-  # Every payload file, not just the binary. check-elf.sh only ever looked at pkg/nativejelly, which
+  # Every payload file, not just the binary. check-elf.sh only ever looked at pkg/nativestash, which
   # is how the maintainer's working directory shipped inside three FFmpeg libraries.
   ( cd "$WORK" && python3 -c "
 d=open('$(basename "$IPK")','rb').read(); i=d.find(b'data.tar.gz')
 open('data.tar.gz','wb').write(d[i+60:i+60+int(d[i+48:i+58])])" && tar xzf data.tar.gz ) >/dev/null 2>&1
   DIRTY=0
-  for f in "$WORK"/usr/palm/applications/com.sostk.nativejelly/*; do
+  for f in "$WORK"/usr/palm/applications/io.github.pustal.nativestash/*; do
     [ -f "$f" ] || continue
     scan_paths "$f" || { bad "$(basename "$f") carries a build-machine path"; DIRTY=1; }
   done

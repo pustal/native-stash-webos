@@ -15,7 +15,7 @@ explicitly armed, and the stack/IRQ helpers are temporary root processes that ne
 ## First split: dead or alive
 
 Resolve the selected install through `make -s print-appdir print-rundir print-eventlog FLAVOR=<f>`
-and find its process with `fuser <appdir>/nativejelly`, never `pidof nativejelly` (stable and debug have
+and find its process with `fuser <appdir>/nativestash`, never `pidof nativestash` (stable and debug have
 the same executable name).
 
 - No matching PID: use **`crash-triage`**.
@@ -28,10 +28,10 @@ tools also wrap themselves in `tv-lock.sh with` when invoked alone.
 ## Live stacks
 
 ```bash
-tools/nativejelly-sample snapshot                         # all LWPs once
-tools/nativejelly-sample profile --seconds 5 --hz 10      # render/main statistical sample
-tools/nativejelly-sample profile --all-threads            # invasive, when ownership is unclear
-tools/nativejelly-sample watch --stall-ms 2500             # foreground opt-in watchdog
+tools/nativestash-sample snapshot                         # all LWPs once
+tools/nativestash-sample profile --seconds 5 --hz 10      # render/main statistical sample
+tools/nativestash-sample profile --all-threads            # invasive, when ownership is unclear
+tools/nativestash-sample watch --stall-ms 2500             # foreground opt-in watchdog
 ```
 
 `watch` captures three all-thread snapshots for each heartbeat-stall episode and rearms only after
@@ -72,9 +72,9 @@ The bundle has three deliberately different meanings:
 3. **Mali HWCNT:** phase-attributable JM/tiler/shader/L2 counters. Its `glFinish` boundaries
    serialize the pipeline, so never quote FPS from this leg.
 
-If layer 1 says frames are slow, use `/tmp/nativejelly-framedrop` and then
-`/tmp/nativejelly-cpuprof` to localize render-thread wall time. Use asynchronous
-`/tmp/nativejelly-profile` for GPU phase time. Arm only one profiler mode per launch. The HWCNT and
+If layer 1 says frames are slow, use `/tmp/nativestash-framedrop` and then
+`/tmp/nativestash-cpuprof` to localize render-thread wall time. Use asynchronous
+`/tmp/nativestash-profile` for GPU phase time. Arm only one profiler mode per launch. The HWCNT and
 GL-timer triggers invalidate production pacing even when their output looks plausible.
 
 ## What counts as verification

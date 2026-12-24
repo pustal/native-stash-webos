@@ -68,7 +68,7 @@ if "--no-run" in args:
     print(json.dumps({"reason": "compiler-artifact", "package_id": "path+file:///r/rust-modules/platform#nj_platform@0.0.0", "fresh": fresh}))
     print(json.dumps({"reason": "compiler-artifact", "package_id": "path+file:///r/rust-modules/gfx#nj_gfx@0.0.0", "fresh": fresh}))
     print(json.dumps({"reason": "compiler-artifact", "package_id": "path+file:///r/rust-modules/net#nj_net@0.0.0", "fresh": fresh}))
-    print(json.dumps({"reason": "compiler-artifact", "package_id": "path+file:///r/rust-modules#nativejelly-modules@0.7.0", "fresh": fresh}))
+    print(json.dumps({"reason": "compiler-artifact", "package_id": "path+file:///r/rust-modules#nativestash-modules@0.7.0", "fresh": fresh}))
 elif args[:2] == ["test", "--lib"]:
     print("running 5432 tests")
     print("test result: ok. 5300 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1.00s")
@@ -78,7 +78,7 @@ elif args[0] == "rustc":
     tdir = args[args.index("--target-dir") + 1]
     out = os.path.join(tdir, tgt, "release")
     os.makedirs(out, exist_ok=True)
-    open(os.path.join(out, "libnativejelly_modules.a"), "wb").write(b"!<arch>\nfake archive")
+    open(os.path.join(out, "libnativestash_modules.a"), "wb").write(b"!<arch>\nfake archive")
     print(json.dumps({"reason": "compiler-artifact", "fresh": False}))
 '''
 FAKE_RUSTC = "#!/bin/sh\necho 'rustc 1.99.0-nightly (fake 2026-01-01)'\n"
@@ -88,7 +88,7 @@ FAKE_SYSCTL = ('#!/bin/sh\ncase "$2" in\n'
                '  *) echo "Fake CPU";;\nesac\n')
 SCRATCH_MAKEFILE = r'''print-bench-config:
 	@printf '%s\n' 'RUST_NIGHTLY=nightly' 'RUST_TDIR=target' 'RUST_TARGET=arm-unknown-linux-gnueabi' \
-	  'RUST_FEATFLAGS=' 'RUST_LIB=rust-modules/target/arm-unknown-linux-gnueabi/release/libnativejelly_modules.a' \
+	  'RUST_FEATFLAGS=' 'RUST_LIB=rust-modules/target/arm-unknown-linux-gnueabi/release/libnativestash_modules.a' \
 	  'RUST_ENV=RUSTFLAGS="-C target-cpu=fake -C x"' 'TEST_FAST_TDIR=target-fast' 'RELEASE=$(RELEASE)'
 '''
 LEAF = "rust-modules/base/src/cbuf.rs"
@@ -226,7 +226,7 @@ class ShapeTests(unittest.TestCase):
     def test_cargo_is_called_the_way_the_makefile_does(self):
         with Sandbox() as sb:
             (sb.repo / "rust-modules" / "target-fast").mkdir(parents=True)
-            lib = sb.repo / "rust-modules/target/arm-unknown-linux-gnueabi/release/libnativejelly_modules.a"
+            lib = sb.repo / "rust-modules/target/arm-unknown-linux-gnueabi/release/libnativestash_modules.a"
             lib.parent.mkdir(parents=True)
             lib.write_bytes(b"old")
             proc = sb.run("--runs", "1", "--only", "noop,leaf-inc,tests,arm")

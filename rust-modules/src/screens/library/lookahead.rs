@@ -2,10 +2,10 @@
 //! painted window resident, so a short scroll reveals loaded posters instead of dark tiles.
 //!
 //! Hidden rows previously began fetching only when drawn. This adapts upstream plx-native PR
-//! #583 to Native Jelly's Library and Jellyfin artwork keys. The default is [`DEFAULT_ROWS`]
-//! rows ahead and one behind; Native Jelly TV performance remains to be measured.
+//! #583 to Native Stash's Library and Jellyfin artwork keys. The default is [`DEFAULT_ROWS`]
+//! rows ahead and one behind; Native Stash TV performance remains to be measured.
 //!
-//! The dev trigger `nativejelly-lookahead=<0-4>` overrides the depth, to measure against another
+//! The dev trigger `nativestash-lookahead=<0-4>` overrides the depth, to measure against another
 //! one: the number of rows to keep warm beyond the painted window in the last direction of travel
 //! (one row the other way is always kept as well). `0` turns the lookahead off — [`rows`] answers
 //! `0`, `GridPart::prepare` returns at once and nothing here is read again — which is how the
@@ -41,7 +41,7 @@ const SETTLE_FRAMES: u8 = 2;
 
 /// How many rows to keep warm ahead: [`DEFAULT_ROWS`], or the dev trigger's count; `0` is off.
 /// Read ONCE. This crate's own unit tests never read the host's trigger file (a leftover
-/// `/tmp/nativejelly-lookahead` on a dev machine would otherwise change what they assert): they see
+/// `/tmp/nativestash-lookahead` on a dev machine would otherwise change what they assert): they see
 /// the default, and [`rows_for`] is the pure rule they grade.
 pub(super) fn rows() -> usize {
     static SEEN: OnceLock<usize> = OnceLock::new();
@@ -53,10 +53,10 @@ pub(super) fn rows() -> usize {
         let (rows, how) = match trigger {
             None => (DEFAULT_ROWS, "default"),
             Some(text) => match parse_rows(&text) {
-                Some(rows) => (rows, "nativejelly-lookahead"),
+                Some(rows) => (rows, "nativestash-lookahead"),
                 None => {
                     nj_base::eventlog::log(&format!(
-                        "library: nativejelly-lookahead {:?} ignored (want a row count 0-{ROWS_MAX}); lookahead stays at {DEFAULT_ROWS}",
+                        "library: nativestash-lookahead {:?} ignored (want a row count 0-{ROWS_MAX}); lookahead stays at {DEFAULT_ROWS}",
                         text.trim()));
                     (DEFAULT_ROWS, "default")
                 }

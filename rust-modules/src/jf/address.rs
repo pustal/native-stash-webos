@@ -1,5 +1,8 @@
 //! **What a typed server address could mean**, as the origins to try in order.
 //!
+//! For Stash the server's own port is 9999 ([`server_ports`]); the rest of this note describes the
+//! Jellyfin defaults this module began with, which still apply when the Stash backend is off.
+//!
 //! `Origin::parse` fills a missing port with PMS's 32400, which is never where Jellyfin listens, and
 //! a person at a television types `192.168.1.20` or `jellyfin.example.com` far more often than a
 //! whole URL. So a missing scheme or port becomes a short list instead of one guess: Jellyfin's own
@@ -30,14 +33,15 @@ pub fn candidates(input: &str) -> Vec<Origin> {
     }
     let plain = |p: i32| (false, p);
     let tls = |p: i32| (true, p);
+    let (own, own_tls) = server_ports();
     let tries: Vec<(bool, i32)> = match (scheme, port) {
         (Some(t), Some(p)) => vec![(t, p)],
-        (Some(false), None) => vec![plain(8096), plain(80)],
-        (Some(true), None) => vec![tls(443), tls(8920)],
-        (None, Some(p)) if p == 443 || p == 8920 => vec![tls(p), plain(p)],
+        (Some(false), None) => vec![plain(own), plain(80)],
+        (Some(true), None) => vec![tls(443), tls(own_tls)],
+        (None, Some(p)) if p == 443 || p == own_tls && own_tls != own => vec![tls(p), plain(p)],
         (None, Some(p)) => vec![plain(p), tls(p)],
-        (None, None) if looks_local(host) => vec![plain(8096), tls(8920), plain(80), tls(443)],
-        (None, None) => vec![tls(443), plain(8096), tls(8920), plain(80)],
+        (None, None) if looks_local(host) => vec![plain(own), tls(own_tls), plain(80), tls(443)],
+        (None, None) => vec![tls(443), plain(own), tls(own_tls), plain(80)],
     };
     tries
         .into_iter()
@@ -45,6 +49,12 @@ pub fn candidates(input: &str) -> Vec<Origin> {
             Origin::new(if tls { Scheme::Https } else { Scheme::Http }, host, port).with_mount(&mount)
         })
         .collect()
+}
+
+/// The server's own ports when the address names none: `(plaintext, TLS)`. Stash listens on 9999
+/// for both (it serves TLS on the same port once given a certificate); Jellyfin on 8096 and 8920.
+fn server_ports() -> (i32, i32) {
+    if crate::stash::active() { (9999, 9999) } else { (8096, 8920) }
 }
 
 /// `host[:port]`, a v6 literal bracketed. `None` for a written port that is not dialable.

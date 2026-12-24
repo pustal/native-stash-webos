@@ -2,13 +2,13 @@
 """Print a sha256 manifest of a webOS SDK's target side; the last line is its digest.
 
 `ci/build-webos-ndk.sh` compares the digest with the Makefile's NDK_TARGET_DIGEST after building
-the toolchain from source. It covers what native-jelly builds against: the whole sysroot, all
+the toolchain from source. It covers what native-stash-webos builds against: the whole sysroot, all
 headers (including libstdc++'s c++config.h), and GCC's C target runtime (crt*.o, libgcc*, libgcov,
 libgcc_s, libatomic). Left out:
 - host-side files (the compiler binaries, GCC plugins): the source build checks its inputs by
   sha256 instead;
 - the C++ runtime, the sanitizers and libitm (arm-webos-linux-gnueabi/lib/lib{stdc++,supc++,asan,
-  ubsan,itm}*): nothing native-jelly ships links them, and they embed the build directory (assertion
+  ubsan,itm}*): nothing native-stash-webos ships links them, and they embed the build directory (assertion
   __FILE__ strings, the sanitizers' DT_RPATH), so they cannot match across build paths.
 
 What varies between correct installs is normalised away:

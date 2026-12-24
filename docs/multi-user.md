@@ -1,6 +1,6 @@
 # Several people on one Jellyfin server
 
-Native Jelly keeps up to twelve Jellyfin users signed in on one television and asks *Who's
+Native Stash keeps up to twelve Jellyfin users signed in on one television and asks *Who's
 watching?* when more than one is kept. This is the map of where that lives; each module's own doc
 comment has the detail.
 

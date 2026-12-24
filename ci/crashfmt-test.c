@@ -11,13 +11,13 @@
  * has never been the syscalls — it has been the parsing, and a wrong `bin:` line is silent:
  * `tools/crash-report.sh` subtracts that mapping's base from the PC and answers with a confident
  * wrong function rather than failing. Its twin is recorded in that script, on the app id, because
- * `com.sostk.nativejelly` is a PREFIX of `com.sostk.nativejelly.debug`.
+ * `io.github.pustal.nativestash` is a PREFIX of `io.github.pustal.nativestash.debug`.
  *
  * **Written by watching it fail.** `plx_names_our_binary` was reverted to the bare substring test
- * before this file was trusted, and exactly one assertion below went red — `nativejelly-sim`. That
+ * before this file was trusted, and exactly one assertion below went red — `nativestash-sim`. That
  * result is itself the finding: it disproved the justification `src/main.c` had carried since the
  * tracer was written (that a substring test would also match `libturbojpeg.so.0` beside the
- * binary), because the needle carries a slash and the directory component is `/com.sostk.nativejelly`.
+ * binary), because the needle carries a slash and the directory component is `/io.github.pustal.nativestash`.
  * The libturbojpeg case is still asserted below, but as what it really is — a line that is not our
  * binary for a reason that has nothing to do with the separator — and `crashfmt.h`'s comment now
  * says which cases the separator actually buys.
@@ -109,15 +109,15 @@ int main(void) {
      * `pc` sits inside the executable's text mapping, which is the ordinary case. */
     static const char BIN[] =
         "00010000-0097f000 r-xp 00000000 b3:35 12345 "
-        "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly/nativejelly\n";
-    /* Deployed beside the binary, inside a directory whose own name ends in `.nativejelly`. NOT a
-     * trap, in the end: the needle is `/nativejelly` and this path's slash is followed by `c`, so
+        "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash/nativestash\n";
+    /* Deployed beside the binary, inside a directory whose own name ends in `.nativestash`. NOT a
+     * trap, in the end: the needle is `/nativestash` and this path's slash is followed by `c`, so
      * even a bare substring test rejects it. Kept because it is the shape main.c's comment named
      * for years, and a case that pins "this is not our binary" is worth having whichever argument
      * makes it true. */
     static const char JPEG[] =
         "b6a00000-b6a3c000 r-xp 00000000 b3:35 12346 "
-        "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly/libturbojpeg.so.0\n";
+        "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash/libturbojpeg.so.0\n";
     /* One of the TV's own libraries: `at:` when it contains the fault, never `bin:`. */
     static const char LGLIB[] =
         "b5000000-b5240000 r-xp 00000000 b3:02 999 /usr/lib/libplayerAPIs.so\n";
@@ -126,33 +126,33 @@ int main(void) {
     eq_int("our binary, not containing it", kind(BIN, 0xb5100000UL, 0), NJ_MAP_BIN);
     eq_int("a library beside the binary is NOT the binary", kind(JPEG, 0x00020000UL, 0), 0);
     /* THE case the separator actually buys, and the only assertion that went red when the token
-     * test was reverted to a substring one. `nativejelly-sim` is the host simulator and
-     * `nativejelly.new` is what `make deploy` scp's before renaming it over the running binary;
+     * test was reverted to a substring one. `nativestash-sim` is the host simulator and
+     * `nativestash.new` is what `make deploy` scp's before renaming it over the running binary;
      * neither is mapped on a television today, which is what makes this a test rather than a
      * hope — nothing else would notice if the guard were dropped. */
-    eq_int("nativejelly.new is a different name",
+    eq_int("nativestash.new is a different name",
            kind("00010000-00020000 r-xp 0 0:0 1 /media/developer/apps/usr/palm/applications/"
-                "com.sostk.nativejelly/nativejelly.new\n", 0, 0), 0);
+                "io.github.pustal.nativestash/nativestash.new\n", 0, 0), 0);
     eq_int("a library beside it, containing the pc", kind(JPEG, 0xb6a10000UL, 0), NJ_MAP_AT);
     eq_int("a TV library containing the pc", kind(LGLIB, 0xb5100000UL, 0), NJ_MAP_AT);
 
     /* The `(deleted)` form, and the other half of what the separator buys. `make deploy` writes
-     * `nativejelly.new` and renames it over the running binary (the ETXTBSY dance), so the kernel
+     * `nativestash.new` and renames it over the running binary (the ETXTBSY dance), so the kernel
      * appends this on every development iteration — the space-terminated spelling is the NORMAL
-     * one while iterating, and a test for `"/nativejelly\n"` alone would fail to find our own binary
+     * one while iterating, and a test for `"/nativestash\n"` alone would fail to find our own binary
      * exactly when it is being worked on. */
     static const char DELETED[] =
         "00010000-0097f000 r-xp 00000000 b3:35 12345 "
-        "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly/nativejelly (deleted)\n";
+        "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash/nativestash (deleted)\n";
     eq_int("the (deleted) form is still our binary", kind(DELETED, 0, 0), NJ_MAP_BIN);
 
     /* And the flavoured install, whose directory name has `.debug` after the token — the prefix
      * trap from the other side. Still our binary: both installs' executables are named
-     * `nativejelly`, and it is `crash-report.sh` that decides WHICH install a `bin:` line belongs
+     * `nativestash`, and it is `crash-report.sh` that decides WHICH install a `bin:` line belongs
      * to, by matching the app id in the path. This test pins that division of labour. */
     static const char DEBUG_BIN[] =
         "00010000-0097f000 r-xp 00000000 b3:35 12347 "
-        "/media/developer/apps/usr/palm/applications/com.sostk.nativejelly.debug/nativejelly\n";
+        "/media/developer/apps/usr/palm/applications/io.github.pustal.nativestash.debug/nativestash\n";
     eq_int("the debug install's binary is also a bin: line", kind(DEBUG_BIN, 0, 0), NJ_MAP_BIN);
 
     /* The LR is checked as well as the PC: on a jump through a bad function pointer the PC is
@@ -171,7 +171,7 @@ int main(void) {
     eq_int("a truncated range", kind("00010000-\n", 0, 0), 0);
     eq_int("an empty line", kind("\n", 0, 0), 0);
 
-    eq_int("nativejelly-sim is a different name", kind("00010000-00020000 r-xp 0 0:0 1 /x/nativejelly-sim\n", 0, 0), 0);
+    eq_int("nativestash-sim is a different name", kind("00010000-00020000 r-xp 0 0:0 1 /x/nativestash-sim\n", 0, 0), 0);
 
     if (failures) {
         fprintf(stderr, "crashfmt: %d assertion(s) failed\n", failures);

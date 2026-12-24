@@ -16,7 +16,7 @@ receives a single-layer, clear `DolbyHdrInfo` Profile 10 node on confirmed DV ha
 An AV1 decoder capability is independently required. Existing AV1 temporal-unit framing
 already preserves metadata OBUs; no AV1 bitstream converter or new dependency is introduced.
 
-Native Jelly additionally matches HEVC with Profiles 5/7/8 and AV1 with Profile 10 at planning,
+Native Stash additionally matches HEVC with Profiles 5/7/8 and AV1 with Profile 10 at planning,
 installation and payload construction. An AV1 Profile 7 mismatch cannot arm the HEVC RPU
 converter. Dual-layer AV1 and unsupported codec/profile declarations are rejected or left
 undeclared under the existing base-layer policy. Unknown/unsupported DV capability cannot

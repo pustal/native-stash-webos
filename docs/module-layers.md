@@ -12,7 +12,7 @@ up the split. **The split has started: `base`, `machine`, `platform`, `gfx` and 
 crates, `nj_base`, `nj_machine`, `nj_platform`, `nj_gfx` and `nj_net`** (`rust-modules/base/`,
 `machine/`, `platform/`, `gfx/` and `net/`; "Split 1: base", "Split 2: machine", "Split 3:
 platform", "Split 4 (gfx)" and "Split 5 (net)" below); the other nine layers are still modules of
-`nativejelly-modules`.
+`nativestash-modules`.
 
 The gate is `ci/check-module-layers.py` and its config is `ci/module-layers.ini`.
 `ci/allow/layers.txt` holds the migration list. L1 to L14 emptied it, L15 declared 44 entries of
@@ -23,7 +23,7 @@ does not count `tv` or `port`.
 
 ## Why this exists
 
-rustc compiles and caches per **crate**. `nativejelly-modules` is one 441k-line crate. Any edit
+rustc compiles and caches per **crate**. `nativestash-modules` is one 441k-line crate. Any edit
 recompiles all of it, and with `CARGO_INCREMENTAL=0` (every linked worktree and every gate) it
 recompiles all of it from scratch. A Cargo workspace of smaller crates would recompile only the
 edited crate and the crates above it. Cargo rejects a dependency cycle between crates, so the
@@ -336,7 +336,7 @@ still webOS's. Three things are left:
 
 L15b is done when the sink is OS-neutral, the simulator is its own port, and these facts are the
 port's. The port can then leave its layers for a crate of its own on top: it names `app` to start
-it, and nothing names it. `nativejelly-modules` stays the staticlib the Makefile links, now holding
+it, and nothing names it. `nativestash-modules` stays the staticlib the Makefile links, now holding
 the port. Another TV OS is another port in that position. The simulator binary, `src/bin/sim.rs`,
 is already a separate crate there, and enters through `port::nj_run`.
 
@@ -359,7 +359,7 @@ on. Each extraction:
 - creates `rust-modules/<layer>/` as a workspace member (the storage helper in `storage/` is the
   existing example), moves the files, and turns `crate::x::` into `nj_<layer>::x::` in the layers
   above. `pub(crate)` items named from another layer become `pub`;
-- keeps `nativejelly-modules` as the top crate and the one `staticlib` the Makefile links. The layer
+- keeps `nativestash-modules` as the top crate and the one `staticlib` the Makefile links. The layer
   crates are `rlib`s it depends on. `ci/test_no_host_staticlib.py` and the `$(RUST_LIB)` rule
   stay valid;
 - forwards the features. `devtools`, `devtriggers`, `threadcheck`, `lab-diagnostics` and `hostsim`
@@ -398,7 +398,7 @@ on. Each extraction:
 ### Split 1: base
 
 `base` was extracted first: `rust-modules/base/` is the workspace member `nj_base` (an `rlib`, in
-the workspace beside the storage helper), `nativejelly-modules` depends on it by path and is still
+the workspace beside the storage helper), `nativestash-modules` depends on it by path and is still
 the one crate the Makefile links as a `staticlib`. Its members are the `[base]` list in
 `ci/module-layers.ini`; `diag::{heartbeat, spans, zlib}` left `diag` and are `nj_base::diag::*`
 (`base/src/diag.rs` holds only those three, and the application's own `diag` is a different module
@@ -431,7 +431,7 @@ What the extraction taught, beyond what the recipe above predicted:
   `rust-modules/<layer>/` package named `plx_*` as part of the same module tree (so the layer gate
   and `check-module-cycle` keep one graph and `base uses nothing` is still enforced; the cycle
   baseline shrank by `diag`, which was in the big cycle only through `diag::heartbeat`), the
-  `cargo test/check` recipes pass `-p nativejelly-modules -p nj_base` (a bare `cargo test --lib`
+  `cargo test/check` recipes pass `-p nativestash-modules -p nj_base` (a bare `cargo test --lib`
   would run the application's tests only), `ci/check-deps.sh` and `ci/check-build-budgets.py`
   scan `base/src` as well, `tools/cargo-seed.py` keys on the layer's manifest, and
   `ci/test_no_host_staticlib.py` holds the layer to `rlib`. The remaining layers each need the
@@ -497,7 +497,7 @@ is new. What it taught beyond the recipe:
   one-door gate for `present`) are pointed at `SRC_MACHINE` too, and `wholly_test_files` classifies
   the crate's `landing/stream_tests.rs` as test code. Without that the move would have removed six
   files from six gates and every gate would have stayed green.
-- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativejelly-modules -p nj_base -p
+- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativestash-modules -p nj_base -p
   nj_machine`) in the Makefile, the workflow, `tools/build-bench.py` and the tests that pin them;
   `--src rust-modules/machine/src` for the line budget; `RUST_INPUTS`; `tools/cargo-seed.py` keys on
   the new manifest; the eventlog scrub test's root list gained `../machine/src`;
@@ -579,7 +579,7 @@ suite is 5603 tests before and after (157 + 66 + 218 + 5162). What it taught bey
   (the only files with C declarations in the layer; there is no `#[link]` and no `dynlib!` in it)
   differ from their old text in `pub(crate)` alone, and the new build script links nothing, so
   `LIBS_REAL` and `ci/expected-dt-needed.txt` are untouched. The host never compiles the ARM arms:
-  `cargo check --target arm-unknown-linux-gnueabi --lib -p nativejelly-modules` (`.cargo/config.toml`'s
+  `cargo check --target arm-unknown-linux-gnueabi --lib -p nativestash-modules` (`.cargo/config.toml`'s
   `build-std`, no NDK, no link step) does, and passes with and without default features; use it for
   any split that moves FFI when no NDK is at hand.
 - **Gates scoped by the path of a moved file stopped seeing it, and some by its spelling.**
@@ -591,7 +591,7 @@ suite is 5603 tests before and after (157 + 66 + 218 + 5162). What it taught bey
   `devcaps/dv.rs` under `rust-modules/src` and skips a missing path without a word: it reads
   `platform/src` for them and for the constants table now. Grep the gate scripts for
   `crate::<member>` as well as for directory names.
-- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativejelly-modules -p nj_base -p
+- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativestash-modules -p nj_base -p
   nj_machine -p nj_platform`) in the Makefile, the workflow, `tools/build-bench.py` and the tests
   that pin them; `--src rust-modules/platform/src` for the line budget; `RUST_INPUTS` and
   `STORAGE_INPUTS` (the helper's `#[path]` files are under `platform/`); `tools/cargo-seed.py` keys
@@ -647,7 +647,7 @@ layer run in their own binary. What it taught beyond the recipe:
   dispatch table is a null vtable and the call is an immediate SIGSEGV (`screens::login`'s
   `unmount_frees_the_qr_texture` is the test that proves it). A dependent's tests build `nj_gfx`
   without `cfg(test)`, so all three would have run in their shipping form: the last one as a crash
-  of the whole `nativejelly-modules` test binary. A fourth was nested, `cfg(all(debug_assertions,
+  of the whole `nativestash-modules` test binary. A fourth was nested, `cfg(all(debug_assertions,
   not(test)))` on `video_plane_refuses`' panic, and a grep for `cfg(not(test))` did not find it: the
   suite did (two `ui` tests that drive the refusal on purpose died on it), so grep for `test` inside
   any `cfg(...)`, not for the spelled forms. All are `cfg(any(test, feature = "test-support"))`
@@ -761,7 +761,7 @@ the recipe and Splits 1 to 3:
   together, and the cycle itself is the same 8 modules (no moved module was on it; the smaller
   `gfx`/`text`/`ui` component the baseline also listed is gone with `gfx`);
   `ci/check-module-cycle.py --update-baseline` records it.
-- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativejelly-modules -p nj_base -p
+- **Tooling that knows the tree's shape**: the `-p` lists (`-p nativestash-modules -p nj_base -p
   nj_machine -p nj_platform -p nj_gfx -p nj_net`) in the Makefile, the workflow, `tools/build-bench.py` and
   the tests that pin them; `--src rust-modules/net/src` for the line budget; `RUST_INPUTS`;
   `tools/cargo-seed.py` keys on the new manifest; `ci/test_no_host_staticlib.py` holds the crate to
@@ -785,7 +785,7 @@ The two splits were made in parallel from the same commit and landed as one chan
   scripts were re-run on the result and on a `main` that had moved meanwhile, and changed nothing.
 - **Both gates still fire.** Proven by a temporary violating edit, not by reading: a
   `nj_gfx::text::text_width(` call in `coldstart.rs` fails `textmeasure`; a `thread::spawn`, an
-  `SDL_GetTicks(` and a `/tmp/nativejelly-` literal in `net/src/stream_redirect.rs` fail `threads`,
+  `SDL_GetTicks(` and a `/tmp/nativestash-` literal in `net/src/stream_redirect.rs` fail `threads`,
   `ticks` and `tmppath`; `SDL_GetTicks(` and `Effect::` in `gfx/src/overdraw.rs` fail `ticks` and
   `effect`; and a `log(&format!(.., d.title))` in either crate fails the eventlog scrub scan.
 - **The `pub` `dynlib!` table stands.** The alternative, a narrower wrapper API exported from

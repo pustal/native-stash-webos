@@ -2,7 +2,7 @@
 
 ## Project
 
-Native Jelly is a production-quality native Jellyfin client for LG webOS 4.5 TVs (a fork of
+Native Stash is a production-quality native Jellyfin client for LG webOS 4.5 TVs (a fork of
 PlxNative). Most of the application is Rust under `rust-modules/src/`; `src/main.c` is the
 boot/crash shim, `src/starfish.c` is the StarfishMediaAPIs/ACB seam, and `src/svg.c` rasterizes
 SVGs. Keep changes properly factored and finished; "only a demo" is never a reason to leave a

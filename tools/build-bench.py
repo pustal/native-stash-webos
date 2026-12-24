@@ -27,7 +27,7 @@ Scenarios (each a named row; `--only ID,ID` selects, `--quick` is `noop,leaf,siz
   leaf-inc  `leaf` with CARGO_INCREMENTAL=1 in rust-modules/target-fast (the `make test-fast` tree).
   hub-inc   `hub`, incremental. The two -inc rows are skipped with a note when target-fast is
             absent, unless `--cold` (which builds it, untimed, first).
-  tests     the default-feature unit suite (`cargo test --lib -p nativejelly-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net`) on
+  tests     the default-feature unit suite (`cargo test --lib -p nativestash-modules -p nj_base -p nj_machine -p nj_platform -p nj_gfx -p nj_net`) on
             a warm tree; the `test result:` counts of every crate are summed.
   arm       the ARM staticlib line (`cargo rustc ... --crate-type staticlib`) after touching lib.rs,
             then the archive's size and sha256. Skipped when the ARM archive was never built here;
@@ -83,7 +83,7 @@ NET_LEAF_FILE = "rust-modules/net/src/stream_redirect.rs"
 APP_LEAF_FILE = "rust-modules/src/coldstart.rs"
 HUB_FILE = "rust-modules/src/ui/mod.rs"
 TOUCH_FILE = "rust-modules/src/lib.rs"
-APP_PACKAGE = "nativejelly-modules"
+APP_PACKAGE = "nativestash-modules"
 BASE_PACKAGE = "nj_base"
 MACHINE_PACKAGE = "nj_machine"
 PLATFORM_PACKAGE = "nj_platform"
@@ -93,7 +93,7 @@ NET_PACKAGE = "nj_net"
 # The cargo subcommand skeletons the Makefile's recipes use. Everything else (toolchain, dirs,
 # feature flags, RUSTFLAGS) comes from `make -s print-bench-config`. ci/test_build_bench.py compares
 # these to the recipes in the Makefile.
-HOST_TEST_ARGS = ("test", "--lib", "-p", "nativejelly-modules", "-p", "nj_base", "-p", "nj_machine", "-p", "nj_platform", "-p", "nj_gfx", "-p", "nj_net")
+HOST_TEST_ARGS = ("test", "--lib", "-p", "nativestash-modules", "-p", "nj_base", "-p", "nj_machine", "-p", "nj_platform", "-p", "nj_gfx", "-p", "nj_net")
 HOST_TEST_BUILD_ARGS = HOST_TEST_ARGS + ("--no-run", "--message-format=json")
 ARM_ARGS_HEAD = ("rustc", "--release", "--target")  # then the target triple
 ARM_ARGS_LIB = ("--lib", "--crate-type", "staticlib", "--target-dir")  # then the target dir
@@ -205,7 +205,7 @@ class Cargo:
         self.base_env = dict(os.environ)
         self.base_env["PATH"] = f"{home}/.cargo/bin:{os.environ.get('PATH', '')}"
         self.base_env.pop("CARGO_TARGET_DIR", None)
-        self.runtime_dir = tempfile.mkdtemp(prefix="nativejelly-bench.")
+        self.runtime_dir = tempfile.mkdtemp(prefix="nativestash-bench.")
         self.base_env["NJ_RUNTIME_DIR"] = self.runtime_dir
         self.toolchain = f"+{cfg['RUST_NIGHTLY']}"
 

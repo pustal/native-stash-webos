@@ -253,7 +253,7 @@ pub(crate) struct Spot {
 }
 
 /// Plex's resume rule, in ONE place (home Continue-Watching, the detail Play button, and the
-/// nativejelly-play harness all apply it): resume only past 10s and before 95% watched, else start
+/// nativestash-play harness all apply it): resume only past 10s and before 95% watched, else start
 /// from the beginning. Both args are MILLISECONDS; the returned position is NANOSECONDS
 /// (what `player::resume_at` takes).
 pub(crate) fn resume_ns(resume_ms: i64, dur_ms: i64) -> i64 {
@@ -705,7 +705,7 @@ impl DvPresentation {
 }
 
 nj_base::devtrig::latched_flag!(
-    /// `/tmp/nativejelly-dvnonode` — after a supported route has frozen `Declare`, keep its Dolby
+    /// `/tmp/nativestash-dvnonode` — after a supported route has frozen `Declare`, keep its Dolby
     /// Vision **direct play** but send **no** `DolbyHdrInfo` node. Diagnostic only: it is the
     /// explicitly logged exception to gate/payload agreement.
     ///
@@ -725,10 +725,10 @@ nj_base::devtrig::latched_flag!(
 );
 
 nj_base::devtrig::latched_flag!(
-    /// `/tmp/nativejelly-nodv` — **withhold the Dolby Vision declaration**, for a bisect. The
+    /// `/tmp/nativestash-nodv` — **withhold the Dolby Vision declaration**, for a bisect. The
     /// polarity is inverted from what it was, and the inversion is the point.
     ///
-    /// This was `/tmp/nativejelly-dv`, an opt-IN, default off, with a note in this doc saying to
+    /// This was `/tmp/nativestash-dv`, an opt-IN, default off, with a note in this doc saying to
     /// flip the default "once the node has been seen to put a correct picture on a real panel".
     /// The reason for the caution was real — the payload is the `sourceInfo` envelope, which the
     /// pipeline parses before anything decodes, and a malformed one does not fail loudly, it
@@ -746,7 +746,7 @@ nj_base::devtrig::latched_flag!(
     /// default, and this knob only takes it away. Note what it does NOT do: withholding re-imposes
     /// the old refusal on Profile 5 (`base_layer_unusable`), so this bisects "declared vs
     /// transcoded", not "declared vs direct-played-undeclared". [`dv_node_suppressed`]
-    /// (`/tmp/nativejelly-dvnonode`) is the finer instrument for that, and is why both exist.
+    /// (`/tmp/nativestash-dvnonode`) is the finer instrument for that, and is why both exist.
     ///
     /// Latched once per process so route decisions never observe a changing trigger. The stronger
     /// gate/payload guarantee now comes from storing [`DvDecision`] on the route: neither a later
@@ -3462,8 +3462,8 @@ fn fetch_full(sid: crate::catalog::ServerId, rk: &str) -> Option<Detail> {
 
 // `load_detail_now` — `request_detail` but BLOCKING, `pub(crate) fn load_detail_now(sid, rk)` —
 // was deleted here (phase 12/D7). Its doc named three callers that read `current()` on the NEXT
-// statement (`open_rk_season`, `home_activate`'s play-a-show arm, the headless `nativejelly-play`/
-// `nativejelly-detail` triggers), and by df3520e1 every one of those had already migrated away from
+// statement (`open_rk_season`, `home_activate`'s play-a-show arm, the headless `nativestash-play`/
+// `nativestash-detail` triggers), and by df3520e1 every one of those had already migrated away from
 // it without this doc noticing: `home_activate` itself was retired with the legacy `ui::home`
 // module (`app/input.rs`'s own note on the extraction that produced `activate_card`), and neither
 // `open_rk_season` nor the headless triggers named it either — `grep -rn load_detail_now` found
@@ -4202,7 +4202,7 @@ fn pump_alt_sources_with_library(
 //
 // Reached through `devtrig::read`, so the whole of it is absent from a `RELEASE=1` build at compile
 // time along with the rest of the `/tmp` surface. The trigger literal is
-// `/tmp/nativejelly-shared`, spelled here for the catalog grep in `docs/agent-reference.md`.
+// `/tmp/nativestash-shared`, spelled here for the catalog grep in `docs/agent-reference.md`.
 
 /// Build the headless stand-in once the item has LANDED — called every frame by
 /// [`pump_alt_sources`], and doing nothing at all in the ordinary case (two string compares, no
@@ -4231,7 +4231,7 @@ fn alt_pump_stand_in(state: &mut MetadataState, library: Option<&str>) -> bool {
     true
 }
 
-/// A DRAW-ONLY copy list for `/tmp/nativejelly-shared=<handle>`, so the *Also available* panel and
+/// A DRAW-ONLY copy list for `/tmp/nativestash-shared=<handle>`, so the *Also available* panel and
 /// the control that opens it can be judged on a television before the multi-server data layer
 /// exists.
 ///
@@ -4292,7 +4292,7 @@ fn alt_dev_stand_in(_d: &Detail, _library: Option<&str>) -> Option<Vec<AltCopy>>
 /// machine the ratingKey it carries is honestly the same film. What it cannot stand in for is a
 /// server going offline, or a library and a resolution that differ for real.
 ///
-/// The token comes from the harness's own `/tmp/nativejelly-token`, which is the only place a session
+/// The token comes from the harness's own `/tmp/nativestash-token`, which is the only place a session
 /// token is available to a dev path; with no token there is nothing to build a working client from,
 /// so there is no stand-in at all rather than one that 401s.
 #[cfg(not(test))]

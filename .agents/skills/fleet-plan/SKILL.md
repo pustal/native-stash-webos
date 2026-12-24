@@ -67,7 +67,7 @@ queue is invisible in the plan you wrote.
   at once."* The lease is one directory on the television, with no flavour in it — deliberately.
 - **Everyone else goes to the simulator** — the **`ui-sim`** skill. N instances run at once, and it
   answers layout, focus, navigation, every screen and the whole Plex data layer. Give each lane
-  **its own `SIM_DIR`**: it defaults to `/tmp/nativejelly-sim` (`Makefile:845`) and is passed straight
+  **its own `SIM_DIR`**: it defaults to `/tmp/nativestash-sim` (`Makefile:845`) and is passed straight
   through as that instance's `NJ_RUNTIME_DIR`, so two lanes on the default share one token
   file, one remote FIFO and one event log.
 - Say the assignment **out loud in every prompt**, including the lanes that don't get it. "No
@@ -203,7 +203,7 @@ What keeps that in check:
   free space is below the threshold, so a seed whose donor lanes are gone does not hold ~1.3 GB
   for a month.
 - **The FFmpeg build tree is machine-wide and keyed by its configure flags**, under
-  `$NJ_BUILD_CACHE` (default `~/.cache/nativejelly`); see the vendor bullet below.
+  `$NJ_BUILD_CACHE` (default `~/.cache/nativestash`); see the vendor bullet below.
 
 **The rule: workers run `make check` and nothing that cross-compiles. ONE integrator does the
 cross-build, once, at the end.** Because `make check` now serializes machine-wide, several lanes
@@ -213,7 +213,7 @@ the Makefile) but do not expect N lanes' `make check` calls to finish in paralle
 `make lint` (three named clippy lints) plus
 `cargo test --lib`, `ci/flavor.py --selftest` and `tests/test_harness.py` — all four invoke their
 tool directly, so none of them enters `ci/build-ffmpeg.sh`. The FFmpeg build is reached down exactly
-one chain — `pkg/nativejelly` → the Rust staticlib → `pkg/.ffabi-ok` → the header rule at
+one chain — `pkg/nativestash` → the Rust staticlib → `pkg/.ffabi-ok` → the header rule at
 `Makefile:416` — which means a bare `make`, `make all`, `make deploy`, `make ipk` and `make test`
 all build it and `make check` cannot. (`make macapp` does **not**: `ci/mkmacapp.py` never mentions
 FFmpeg. It costs a fourth cargo target dir, 125 MB, and nothing else.)
@@ -278,7 +278,7 @@ cp "$MAIN/tests/manifest.local.json" "$WT/tests/"        # only for ./tests/run.
   (280 MB, plus the builder's MAC addresses and home path in FFmpeg's configure logs) into a branch
   bound for a public repository**. The `.gitignore` entry that now catches it says so. **You no
   longer need to do anything at all**: since 2026-09-03 `ci/build-ffmpeg.sh` puts the 122 MB source
-  and object tree in a machine-wide cache under `$NJ_BUILD_CACHE` (default `~/.cache/nativejelly`),
+  and object tree in a machine-wide cache under `$NJ_BUILD_CACHE` (default `~/.cache/nativestash`),
   keyed by the configure flags, so a lane that cross-builds compiles nothing and copies out a
   3.8 MB prefix. Measured the day it landed: a cold worktree's `make pkg/.ffabi-ok` went from
   ~2 minutes and 122 MB to **3 seconds and 3.8 MB**.
@@ -330,7 +330,7 @@ cannot be reached once they are running — a hazard you meant to mention is a h
 
    ```sh
    tools/tv-lock.sh acquire --why "clean up after a collision"
-   tools/tv-session.sh down                # closes the app, clears every nativejelly-* trigger, relaunches
+   tools/tv-session.sh down                # closes the app, clears every nativestash-* trigger, relaunches
    tools/tv-lock.sh release
    ```
 

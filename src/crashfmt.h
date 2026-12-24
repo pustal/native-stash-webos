@@ -15,19 +15,19 @@
  * `bin:` line naming the wrong mapping, from which `tools/crash-report.sh` computes an offset and
  * answers with a confident wrong function. That is worse than no answer, it is silent, and it is
  * decidable from a string with no television in the room. Its twin is recorded in that script: the
- * app id `com.sostk.nativejelly` is a PREFIX of `com.sostk.nativejelly.debug`, so triaging the stable
+ * app id `io.github.pustal.nativestash` is a PREFIX of `io.github.pustal.nativestash.debug`, so triaging the stable
  * install would accept the debug install's load base.
  *
  * **A correction, because this file inherited an invented justification and it is exactly the kind
  * that makes a reader distrust the rest.** `src/main.c` carried, for as long as the tracer existed:
  *
- *     the app dir is itself named ...com.sostk.nativejelly/, so a bare substring test also matches
+ *     the app dir is itself named ...io.github.pustal.nativestash/, so a bare substring test also matches
  *     libraries deployed beside the binary (libturbojpeg.so.0)
  *
- * It does not. The needle is `/nativejelly`, with the slash, and the directory component is
- * `/com.sostk.nativejelly` — slash, then `c`. Measured rather than reasoned: a bare
- * `strstr(line, "/nativejelly")` answers no on `…/com.sostk.nativejelly/libturbojpeg.so.0` and yes on
- * `…/com.sostk.nativejelly/nativejelly`, which is the right answer for the wrong reason. What the
+ * It does not. The needle is `/nativestash`, with the slash, and the directory component is
+ * `/io.github.pustal.nativestash` — slash, then `c`. Measured rather than reasoned: a bare
+ * `strstr(line, "/nativestash")` answers no on `…/io.github.pustal.nativestash/libturbojpeg.so.0` and yes on
+ * `…/io.github.pustal.nativestash/nativestash`, which is the right answer for the wrong reason. What the
  * separator test actually buys is the two cases below, and the test file asserts those and not the
  * one that was written down.
  *
@@ -101,23 +101,23 @@ static inline const char *plx_parse_hex(const char *s, unsigned long *out) {
 
 /* Does `line` name our executable?
  *
- * A TOKEN test: `/nativejelly` has to be followed by end-of-line, a space or the end of the buffer.
+ * A TOKEN test: `/nativestash` has to be followed by end-of-line, a space or the end of the buffer.
  * Two things turn on that separator, and neither is the one main.c used to claim (see the header
  * comment above — the libturbojpeg story is false and was measured false):
  *
- *   * **a sibling whose name merely STARTS with ours.** `nativejelly-sim` is the host simulator and
- *     `nativejelly.new` is the name `make deploy` scp's to before renaming over the running binary,
- *     and a bare `strstr(line, "/nativejelly")` matches both. Neither is mapped into a television's
+ *   * **a sibling whose name merely STARTS with ours.** `nativestash-sim` is the host simulator and
+ *     `nativestash.new` is the name `make deploy` scp's to before renaming over the running binary,
+ *     and a bare `strstr(line, "/nativestash")` matches both. Neither is mapped into a television's
  *     address space today, which is precisely why this is worth a test rather than a hope: the
  *     cost of the guard is one comparison and the cost of losing it is silent.
  *   * **`(deleted)`**, which the kernel appends once the file has been replaced under a running
  *     process — which `make deploy`'s tmp+mv dance does on every single iteration. So the
  *     space-terminated spelling is the NORMAL one while developing, not an edge case, and a test
- *     for `"/nativejelly\n"` alone would fail to find our own binary exactly when it is being
+ *     for `"/nativestash\n"` alone would fail to find our own binary exactly when it is being
  *     worked on. The old code got this right with two `strstr` needles; this keeps it.
  */
 static inline int plx_names_our_binary(const char *line, size_t n) {
-    static const char TOK[] = "/nativejelly";
+    static const char TOK[] = "/nativestash";
     const size_t t = sizeof TOK - 1;
     if (n < t) return 0;
     for (size_t i = 0; i + t <= n; i++) {

@@ -166,7 +166,7 @@ jobs:
       nightly-date: ${{ needs.plan.outputs.date }}
       # The DEVELOPMENT telemetry pair — a nightly is unreleased and untested on a television, so
       # its crash reports and usage events belong in the `development` environment of the
-      # `native-jelly` Sentry project, not mixed into what a real release reports.
+      # `native-stash-webos` Sentry project, not mixed into what a real release reports.
       # build-package.yml's own build step asserts this pair specifically for
       # `telemetry: development`.
       telemetry: development
@@ -233,15 +233,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          ipk="nativejelly-v${LABEL}.ipk"
-          cp raw/com.sostk.nativejelly.nightly_*_arm.ipk "dist/$ipk"
+          ipk="nativestash-v${LABEL}.ipk"
+          cp raw/io.github.pustal.nativestash.nightly_*_arm.ipk "dist/$ipk"
           ( cd dist && sha256sum "$ipk" > nightly.sha256 )
           # The LGPL corresponding source for the bundled FFmpeg — required here for the same
           # reason as a stable release: this package redistributes FFmpeg, so it owes the source
           # regardless of which install it is.
           cp raw/ffmpeg-*.tar.xz dist/
           cp raw/build-ffmpeg.sh dist/
-          cp raw/nativejelly-source-*.tar.gz* dist/
+          cp raw/nativestash-source-*.tar.gz* dist/
           echo "ipk=$ipk" >> "$GITHUB_OUTPUT"
         id: stage
       - name: Render release notes
@@ -274,9 +274,9 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" \
-            "dist/$IPK" dist/nightly.sha256 dist/ffmpeg-*.tar.xz dist/build-ffmpeg.sh dist/nativejelly-source-*.tar.gz* \
+            "dist/$IPK" dist/nightly.sha256 dist/ffmpeg-*.tar.xz dist/build-ffmpeg.sh dist/nativestash-source-*.tar.gz* \
             --target "$SHA" \
-            --title "Native Jelly $LABEL" \
+            --title "Native Stash $LABEL" \
             --prerelease \
             --latest=false \
             --notes-file "$RUNNER_TEMP/notes.md"

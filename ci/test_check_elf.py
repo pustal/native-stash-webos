@@ -137,11 +137,11 @@ class ElfGateTests(unittest.TestCase):
         # `jellyfin.login.server_hint`: an example of what to type, a LAN address on purpose, and
         # its pseudo-locale rendering. It is catalogue text, not a configured server.
         spec = defaults()
-        spec["strings"]["output"] += "192.168.1.20:8096\n[!! 192.168.1.20:8096 !!]\n"
+        spec["strings"]["output"] += "192.168.1.20:9999\n[!! 192.168.1.20:9999 !!]\n"
         self.assert_pass(spec)
 
     def test_only_the_exact_example_address_is_allowed(self):
-        for near in ("http://192.168.1.20:32400/library", "192.168.1.20\n", "192.168.1.21:8096"):
+        for near in ("http://192.168.1.20:32400/library", "192.168.1.20\n", "192.168.1.21:9999"):
             with self.subTest(near=near):
                 spec = defaults()
                 spec["strings"]["output"] += near + "\n"

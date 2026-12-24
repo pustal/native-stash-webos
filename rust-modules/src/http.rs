@@ -97,7 +97,7 @@ pub(crate) enum Method {
 
 impl Method {
     /// The method token as it goes on the request line.
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Method::Get => "GET",
             Method::Put => "PUT",

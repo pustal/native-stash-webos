@@ -11,7 +11,7 @@ U2 is implemented on `feat/player-captions`, based on main `93c0417b`:
 The upstream references are [#914](https://github.com/GLinnik21/plx-native/pull/914),
 [#859](https://github.com/GLinnik21/plx-native/pull/859) and
 [#912](https://github.com/GLinnik21/plx-native/pull/912). This is a scoped adaptation:
-Native Jelly already shows a focused card's caption, so the broad upstream poster-settings,
+Native Stash already shows a focused card's caption, so the broad upstream poster-settings,
 data propagation and caption-band redesign is not imported. Trailer title behavior is retained.
 
 The HUD reserves measured control geometry, including settled focus scale, spring overshoot,

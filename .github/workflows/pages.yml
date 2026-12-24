@@ -179,11 +179,11 @@ jobs:
               site / "styles.css",
               site / "site.js",
           ]
-          # The site is a GitHub Pages PROJECT site, served under /native-jelly/: a ref starting
+          # The site is a GitHub Pages PROJECT site, served under /native-stash-webos/: a ref starting
           # with that base is site-absolute; any other "/..." ref points at the root of
           # sostk.github.io, outside this site, and is reported missing (it 404s live); everything
           # else resolves against the directory of the file that holds it.
-          BASE = "/native-jelly/"
+          BASE = "/native-stash-webos/"
           all_refs = set()
           for src in sources:
               if src.exists():

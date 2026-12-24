@@ -51,7 +51,7 @@ use super::legal::CONTACT_LINK;
 /// chose — a consent prompt in front of any of them would quietly re-point the entire harness at
 /// a screen nobody wrote an assertion for.
 pub(crate) fn should_show(c: &Consent, automated: bool) -> bool {
-    consent::should_ask(c, automated)
+    crate::telemetry::reporting_available() && consent::should_ask(c, automated)
 }
 
 /// Which document a preview page shows (the low nibble of `SettingsPage::Preview`).

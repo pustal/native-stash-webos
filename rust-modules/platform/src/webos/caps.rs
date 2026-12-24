@@ -20,12 +20,12 @@ const HDR_KEY: &str = "tv.model.supportHDR";
 static STARTED: OnceLock<()> = OnceLock::new();
 
 nj_base::devtrig::latched_flag!(
-    /// `/tmp/nativejelly-dvcaps0` — force the boot's platform answer to unsupported.
+    /// `/tmp/nativestash-dvcaps0` — force the boot's platform answer to unsupported.
     pub fn forced_unsupported = "dvcaps0";
 );
 
 nj_base::devtrig::latched_flag!(
-    /// `/tmp/nativejelly-dvcaps1` — force the boot's platform answer to supported.
+    /// `/tmp/nativestash-dvcaps1` — force the boot's platform answer to supported.
     pub fn forced_supported = "dvcaps1";
 );
 

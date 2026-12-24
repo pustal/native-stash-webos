@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""nativejelly-rec — inspect, verify and compare recordings (restructure spec §5.3–§5.6).
+"""nativestash-rec — inspect, verify and compare recordings (restructure spec §5.3–§5.6).
 
-    nativejelly-rec info  <dir>                 frames, event frames, present count, header
-    nativejelly-rec check <dir>                 every string value is in the synthetic alphabet
-    nativejelly-rec diff  <a> <b> [--unsafe]    the st streams, pointwise; --safe is the default
-    nativejelly-rec import <dir> <name>         copy a CHECKED recording into tests/fixtures/replay/<name>
-    nativejelly-rec rebaseline <dir> <name> --log <events.log>
+    nativestash-rec info  <dir>                 frames, event frames, present count, header
+    nativestash-rec check <dir>                 every string value is in the synthetic alphabet
+    nativestash-rec diff  <a> <b> [--unsafe]    the st streams, pointwise; --safe is the default
+    nativestash-rec import <dir> <name>         copy a CHECKED recording into tests/fixtures/replay/<name>
+    nativestash-rec rebaseline <dir> <name> --log <events.log>
                                               REPLACE fixture <name> with a new recording, allowed only
                                               with a DIVERGENCE RECORD derived from the replay's own log
                                               (spec §5.5), and never for an anchor fixture
-    nativejelly-rec rerecord <dir> <name>       REPLACE fixture <name> after a SHAPE bump, allowed only when
+    nativestash-rec rerecord <dir> <name>       REPLACE fixture <name> after a SHAPE bump, allowed only when
                                               the committed fixture's (schema, state_fp) differs from the
                                               new recording's — i.e. the old artifact can no longer be
                                               LOADED at all. Permitted for an anchor; see below

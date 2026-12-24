@@ -8,11 +8,11 @@
 //! module answers the three questions that follow, and none of them needs a GPU counter:
 //!
 //! 1. **What does the APP submit?** [`gate`] sums, per draw class, the screen-visible area of every
-//!    quad the app actually issues, on the CPU, exactly. `/tmp/nativejelly-overdraw` arms it and it
+//!    quad the app actually issues, on the CPU, exactly. `/tmp/nativestash-overdraw` arms it and it
 //!    logs one `OVERDRAW` line a second. This is immune to the two traps that make per-phase HWCNT
 //!    cycle counts a bad budget — it is not `glFinish`-serialised and it cannot be billed for
 //!    another process's work.
-//! 2. **What does a class COST?** `/tmp/nativejelly-drawmask=<classes>` refuses every draw of the
+//! 2. **What does a class COST?** `/tmp/nativestash-drawmask=<classes>` refuses every draw of the
 //!    named classes, so a whole-frame `frame.ui` HWCNT A/B against the unmasked control prices that
 //!    class *as the frame sees it*, un-serialised. `drawmask=all` draws nothing at all and is
 //!    therefore the **compositor floor**: whatever `frame.ui` still costs with an empty page is
@@ -24,7 +24,7 @@
 //!    them as `cardpath`. The class
 //!    ledger above counts logical composites and cannot see this (a split card is one composite and
 //!    five GL draws); this can, and it is how a stalled spring that kept every visited card on the
-//!    focus program was found. `/tmp/nativejelly-nocardsplit` ([`set_card_split`]) switches the split
+//!    focus program was found. `/tmp/nativestash-nocardsplit` ([`set_card_split`]) switches the split
 //!    off for a leg, so one binary measures it on and off interleaved.
 //!
 //! A masked leg is deliberately a BROKEN PICTURE. This is a measurement knob, not a feature — the
@@ -70,7 +70,7 @@ pub enum Class {
 
 pub const NCLASS: usize = 10;
 
-/// The name each class answers to in `/tmp/nativejelly-drawmask`, in [`Class`] order.
+/// The name each class answers to in `/tmp/nativestash-drawmask`, in [`Class`] order.
 pub const NAMES: [&str; NCLASS] = [
     "ambient", "grad", "rect", "shadow", "card", "image", "text", "glass", "blur", "field",
 ];
@@ -134,7 +134,7 @@ mod imp {
     }
 
     /// Switch the resting-card split off (`false`) or back on, for an A/B on one binary
-    /// (`/tmp/nativejelly-nocardsplit`). Off, a card that could be split is drawn whole and booked
+    /// (`/tmp/nativestash-nocardsplit`). Off, a card that could be split is drawn whole and booked
     /// as [`CardPath::Off`].
     pub fn set_card_split(on: bool) {
         SPLIT.with(|f| f.set(on));
@@ -178,7 +178,7 @@ mod imp {
         ((x1 - x0).max(0.0) * (y1 - y0).max(0.0)) as f64
     }
 
-    /// Arm the ledger (`/tmp/nativejelly-overdraw`).
+    /// Arm the ledger (`/tmp/nativestash-overdraw`).
     pub fn set_ledger(on: bool) {
         ON.with(|f| f.set(on));
         if on {

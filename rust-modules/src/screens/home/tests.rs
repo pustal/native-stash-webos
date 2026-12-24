@@ -282,7 +282,7 @@ fn a_failed_home_stands_on_the_page_readout_lines() {
     crate::catalog_fetch::seed_for_test(&mut state, &adapter, 0, crate::catalog_fetch::HubState::Failed);
     let snapshot = crate::catalog_fetch::hubs_snapshot(&state);
     let (caption, kind, action) = status_read(snapshot.view()).unwrap();
-    assert_eq!((caption.to_str().unwrap(), kind), ("Can\u{2019}t reach your Jellyfin server", StatusKind::Failed));
+    assert_eq!((caption.to_str().unwrap(), kind), ("Can\u{2019}t reach your Stash server", StatusKind::Failed));
     assert_eq!(action.unwrap().to_str().unwrap(), "Try again");
     let measure = crate::ui::fixture::FixtureMeasure;
     let overlay = status_overlay(snapshot.view()).unwrap();
@@ -1941,7 +1941,7 @@ fn the_hero_countdown_restarts_when_the_last_modal_is_dismissed() {
     );
 }
 
-/// `HomeCmd::PinHero` — the screenshot pipeline's hero pin (`/tmp/nativejelly-heropin=<n>`) —
+/// `HomeCmd::PinHero` — the screenshot pipeline's hero pin (`/tmp/nativestash-heropin=<n>`) —
 /// selects that slot and HOLDS it: the auto-advance never fires, however long the page sits
 /// uncovered, so a capture taken at any settled moment shows the same billboard.
 #[test]

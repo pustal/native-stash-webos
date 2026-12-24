@@ -1,15 +1,15 @@
 #!/bin/sh
-# nativejelly-hbr.sh: HBR audio support for Native Jelly on a rooted LG TV (earc_route/).
+# nativestash-hbr.sh: HBR audio support for Native Stash on a rooted LG TV (earc_route/).
 #
 #   install APPDIR [KO_SHA256 LOADER_SHA256]
-#                    copy the module, its loader and this script to /var/lib/webosbrew/nativejelly-hbr,
+#                    copy the module, its loader and this script to /var/lib/webosbrew/nativestash-hbr,
 #                    hook this script into Homebrew Channel's boot scripts, then run `boot`. With the
-#                    two hashes (Native Jelly's download passes them), the root-owned copies must match
+#                    two hashes (Native Stash's download passes them), the root-owned copies must match
 #                    them, or nothing is installed
 #   boot             load the module (dts_restore_plus's loader checks the kernel first), set its
-#                    HBR parameters, and put its lease node in each Native Jelly sandbox
-#   refresh          put the lease node in each Native Jelly sandbox again (after installing or
-#                    first opening Native Jelly)
+#                    HBR parameters, and put its lease node in each Native Stash sandbox
+#   refresh          put the lease node in each Native Stash sandbox again (after installing or
+#                    first opening Native Stash)
 #   remove           undo `install`; a module this script loaded stays loaded, switched off, until
 #                    the next reboot; on another package's module only the HBR settings are put back
 #   status           key=value lines for the companion app's status panel
@@ -23,16 +23,16 @@
 # remove end with one result line: `hbr: active`, `hbr: removed` or `hbr: REFUSED: <why>`.
 # A root prefix for the tests (ci/test_hbr_installer.py); empty on a television.
 R=${NJ_HBR_ROOT:-}
-D=$R/var/lib/webosbrew/nativejelly-hbr
-HOOK=$R/var/lib/webosbrew/init.d/nativejelly-hbr
+D=$R/var/lib/webosbrew/nativestash-hbr
+HOOK=$R/var/lib/webosbrew/init.d/nativestash-hbr
 P=$R/sys/module/earc_route/parameters
-APPS="com.sostk.nativejelly com.sostk.nativejelly.debug"
+APPS="io.github.pustal.nativestash io.github.pustal.nativestash.debug"
 # Present while the loaded module is the one this script loaded (cleared by a reboot: /var/run).
-MINE=$R/var/run/nativejelly-hbr.loaded
+MINE=$R/var/run/nativestash-hbr.loaded
 # The HBR parameters another package's module had before `boot` set them: "es_out es_ch es_rate".
 SAVED=$D/foreign-hbr-params
 
-# The node in every Native Jelly sandbox that exists. A sandbox appears the first time its app runs.
+# The node in every Native Stash sandbox that exists. A sandbox appears the first time its app runs.
 nodes() {
     minor=$(cut -d: -f2 "$R/sys/class/misc/earc_route/dev" 2>/dev/null) || return 1
     [ -n "$minor" ] || return 1
@@ -49,15 +49,15 @@ install)
     [ "$(id -u)" = 0 ] || { echo "hbr: REFUSED: not root (needs a rooted TV with Homebrew Channel)"; exit 1; }
     [ -f "$2/hbr/earc_route-4.4.ko" ] || { echo "hbr: REFUSED: no module in $2/hbr"; exit 1; }
     mkdir -p "$D" "$R/var/lib/webosbrew/init.d" || { echo "hbr: REFUSED: could not create $D"; exit 1; }
-    cp "$2/hbr/earc_route-4.4.ko" "$2/hbr/earc-route-load.sh" "$2/hbr/nativejelly-hbr.sh" "$D/" || { echo "hbr: REFUSED: could not copy the module to $D"; exit 1; }
+    cp "$2/hbr/earc_route-4.4.ko" "$2/hbr/earc-route-load.sh" "$2/hbr/nativestash-hbr.sh" "$D/" || { echo "hbr: REFUSED: could not copy the module to $D"; exit 1; }
     if [ -n "$3" ]; then
         if [ "$(sha256sum "$D/earc_route-4.4.ko" | cut -d' ' -f1)" != "$3" ] ||
            [ "$(sha256sum "$D/earc-route-load.sh" | cut -d' ' -f1)" != "$4" ]; then
             rm -rf "$D"; echo "hbr: REFUSED: the downloaded module does not match its checksum"; exit 1
         fi
     fi
-    printf '#!/bin/sh\nexec sh %s/nativejelly-hbr.sh boot\n' "$D" > "$HOOK" && chmod 755 "$HOOK" || { echo "hbr: REFUSED: the boot hook could not be written"; exit 1; }
-    exec sh "$D/nativejelly-hbr.sh" boot
+    printf '#!/bin/sh\nexec sh %s/nativestash-hbr.sh boot\n' "$D" > "$HOOK" && chmod 755 "$HOOK" || { echo "hbr: REFUSED: the boot hook could not be written"; exit 1; }
+    exec sh "$D/nativestash-hbr.sh" boot
     ;;
 boot)
     if [ ! -e "$R/sys/module/earc_route" ]; then
@@ -98,7 +98,7 @@ status)
     echo "installed=$([ -x "$HOOK" ] && echo 1 || echo 0)"
     echo "loaded=$([ -e "$R/sys/module/earc_route" ] && echo 1 || echo 0)"
     echo "ours=$([ -w "$P/es_ch" ] && echo 1 || echo 0)"
-    echo "owner=$([ -e "$MINE" ] && echo nativejelly || { [ -e "$R/sys/module/earc_route" ] && echo other || echo none; })"
+    echo "owner=$([ -e "$MINE" ] && echo nativestash || { [ -e "$R/sys/module/earc_route" ] && echo other || echo none; })"
     echo "enabled=$(cat "$P/enabled" 2>/dev/null || echo 0)"
     echo "hbr=$([ "$(cat "$P/es_out" 2>/dev/null)" = 1 ] && echo 1 || echo 0)"
     for app in $APPS; do

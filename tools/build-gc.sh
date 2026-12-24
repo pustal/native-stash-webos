@@ -245,8 +245,8 @@ usage: tools/build-gc.sh [MODE] [-n]
                   used it for a week; under pressure only). Single-instance: a mkdir lock
                   (stale-safe, $NJ_GC_LOCK_DIR) means a second --auto exits 0 quietly rather than
                   racing the first. Logs one line per stage to $NJ_GC_LOG (default
-                  ~/Library/Logs/nativejelly-build-gc.log on macOS,
-                  ${XDG_STATE_HOME:-~/.cache}/nativejelly/build-gc.log elsewhere), truncated to its
+                  ~/Library/Logs/nativestash-build-gc.log on macOS,
+                  ${XDG_STATE_HOME:-~/.cache}/nativestash/build-gc.log elsewhere), truncated to its
                   last ~200 lines past ~1 MB. `--auto -n` previews every stage the current free
                   space would trigger, deletes nothing, and still takes the lock.
   -n, --dry-run   print what would go, delete nothing.
@@ -295,10 +295,10 @@ free_kib() {
 gc_log_path() {
   if [ -n "${NJ_GC_LOG-}" ]; then printf '%s' "$NJ_GC_LOG"; return 0; fi
   case "$(uname -s 2>/dev/null)" in
-    Darwin) printf '%s' "$HOME/Library/Logs/nativejelly-build-gc.log" ;;
+    Darwin) printf '%s' "$HOME/Library/Logs/nativestash-build-gc.log" ;;
     *)
-      if [ -n "${XDG_STATE_HOME-}" ]; then printf '%s' "$XDG_STATE_HOME/nativejelly/build-gc.log"
-      else printf '%s' "$HOME/.cache/nativejelly/build-gc.log"; fi ;;
+      if [ -n "${XDG_STATE_HOME-}" ]; then printf '%s' "$XDG_STATE_HOME/nativestash/build-gc.log"
+      else printf '%s' "$HOME/.cache/nativestash/build-gc.log"; fi ;;
   esac
 }
 # One line per stage. Bounded rather than rotated: this is a diagnostic trail for a human to skim
@@ -580,7 +580,7 @@ external_incremental_trees() {
 # hash, a source edit only touches the files under the CURRENT hash, and a hash nothing builds
 # anymore — yesterday's feature set, a reverted flag — keeps its binary and every `*.rcgu.o`
 # codegen-unit object beside it forever. Measured 2026-09-28 in the main checkout:
-# `rust-modules/target/debug/deps` held 6416 `nativejelly_modules-*` files across 6 live-SIZED
+# `rust-modules/target/debug/deps` held 6416 `nativestash_modules-*` files across 6 live-SIZED
 # hashes (~100 MB binary + objects each), all last written 2026-09-17 — 5.5 GB nothing had built
 # from in eleven days.
 #
@@ -806,7 +806,7 @@ owner_is_alive() {   # $1 = lock directory
 # FFmpeg lock is about the SHARED cache, which belongs to no checkout at all — there is no finer
 # answer to give, so this half stays all-or-nothing exactly as it was.
 ffmpeg_lock_held() {
-  c=${NJ_BUILD_CACHE-$HOME/.cache/nativejelly}
+  c=${NJ_BUILD_CACHE-$HOME/.cache/nativestash}
   if [ -n "$c" ]; then
     for l in "$c"/ffmpeg/*.lock; do
       case "$l" in *'*'*) continue ;; esac
@@ -1141,7 +1141,7 @@ report)
     done
   fi
 
-  cache=${NJ_BUILD_CACHE-$HOME/.cache/nativejelly}
+  cache=${NJ_BUILD_CACHE-$HOME/.cache/nativestash}
   echo
   if [ -n "$cache" ] && [ -d "$cache" ]; then
     printf 'shared build cache  %8s  %s (FFmpeg: one copy per configuration, for every checkout)\n' \
@@ -1221,7 +1221,7 @@ prune_lock() {
   return 1
 }
 stale_cache_trees() {
-  c=${NJ_BUILD_CACHE-$HOME/.cache/nativejelly}
+  c=${NJ_BUILD_CACHE-$HOME/.cache/nativestash}
   [ -n "$c" ] && [ -d "$c/ffmpeg" ] || return 0
   for d in "$c"/ffmpeg/*; do
     case "$d" in

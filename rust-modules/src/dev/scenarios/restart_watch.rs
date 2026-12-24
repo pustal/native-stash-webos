@@ -1,4 +1,4 @@
-//! `/tmp/nativejelly-restart`, written while the app runs: restart it in place, exactly as the
+//! `/tmp/nativestash-restart`, written while the app runs: restart it in place, exactly as the
 //! Language page's *Restart now* does (`tv::home::request_restart`). For verifying the restart on
 //! the television without driving the UI. The file is removed when seen, so it fires once and a
 //! restarted boot does not find it again. The trigger directory is a shared sticky `/tmp`, and the
@@ -27,7 +27,7 @@ fn watch() {
         std::thread::sleep(POLL);
         if nj_base::devtrig::flag("restart") {
             if consumed(std::fs::remove_file(nj_base::devtrig::path("restart"))) {
-                nj_base::eventlog::log("restart: requested by /tmp/nativejelly-restart");
+                nj_base::eventlog::log("restart: requested by /tmp/nativestash-restart");
                 nj_platform::tv::home::request_restart();
             }
             return;

@@ -182,7 +182,7 @@ pub(crate) fn sys_grab_wayland(winp: *mut c_void) {
 use nj_base::eventlog::log;
 
 // ------------------------------------------------------------------------------------------
-// EXPERIMENT (`/tmp/nativejelly-opaque`): declare the UI surface OPAQUE where nothing is behind it
+// EXPERIMENT (`/tmp/nativestash-opaque`): declare the UI surface OPAQUE where nothing is behind it
 // ------------------------------------------------------------------------------------------
 //
 // `docs/perf-damage-tracking-verdict.md` §5 is the design. The whole app has run with
@@ -308,7 +308,7 @@ unsafe extern "C" fn on_global(
     ));
 }
 
-/// Build the full-surface opaque region, once, at boot. No-op unless `/tmp/nativejelly-opaque` is
+/// Build the full-surface opaque region, once, at boot. No-op unless `/tmp/nativestash-opaque` is
 /// armed; returns without touching the surface's current (NULL) region either way.
 #[cfg(not(feature = "hostsim"))]
 pub(crate) fn opaque_region_init() {
@@ -411,7 +411,7 @@ pub(crate) fn opaque_region_init() {}
 
 /// Assert the opaque region appropriate to this route, if the experiment is armed.
 ///
-/// A no-op — one read of a `static` and a return — whenever `/tmp/nativejelly-opaque` is absent,
+/// A no-op — one read of a `static` and a return — whenever `/tmp/nativestash-opaque` is absent,
 /// which is what keeps the default path byte-identical. Only sends a request when the answer
 /// CHANGES, because the opaque region is sticky server-side.
 #[cfg(not(feature = "hostsim"))]
@@ -455,7 +455,7 @@ pub(crate) fn opaque_route(player: bool) {
 #[cfg(feature = "hostsim")]
 pub(crate) fn opaque_route(_player: bool) {}
 
-// ---- The COMPOSITOR FRAME-CALLBACK PROBE (`/tmp/nativejelly-framecb`) -----------------------------
+// ---- The COMPOSITOR FRAME-CALLBACK PROBE (`/tmp/nativestash-framecb`) -----------------------------
 //
 // A present's wait for a free back buffer is paid inside the frame's first framebuffer-0 command
 // (the `clear` span), and from inside the app that wait reads the same whether the compositor
@@ -480,7 +480,7 @@ pub(crate) fn opaque_route(_player: bool) {}
 // stubs at the end of this section.
 #[cfg(all(not(feature = "hostsim"), feature = "devtriggers"))]
 nj_base::devtrig::latched_flag!(
-    /// `/tmp/nativejelly-framecb` — see the section comment above.
+    /// `/tmp/nativestash-framecb` — see the section comment above.
     pub(crate) fn frame_probe_armed = "framecb";
 );
 

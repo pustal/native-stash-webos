@@ -73,7 +73,7 @@ on:
       fwcompat:
         description: >
           Run the per-binary firmware-database compatibility check (tools/fwcompat.py) against
-          pkg/nativejelly and pkg/nativejelly-storage, in addition to webosbrew-ipk-verify. Nightly and
+          pkg/nativestash and pkg/nativestash-storage, in addition to webosbrew-ipk-verify. Nightly and
           release both pass this true; a non-publishing caller can still opt out.
         type: boolean
         default: false
@@ -161,7 +161,7 @@ jobs:
           # WHICH INSTALL. `FLAVOR ?= debug` in the Makefile — deliberately, so a developer's
           # muscle-memory `make deploy` cannot overwrite the app users watch with — and CI is the
           # one place that default is wrong. Without this the release job packages
-          # `com.sostk.nativejelly.debug`, `webosbrew-gen-manifest` writes that id INTO the manifest the
+          # `io.github.pustal.nativestash.debug`, `webosbrew-gen-manifest` writes that id INTO the manifest the
           # Homebrew Channel resolves, and the sha256 cross-check below still passes because it
           # compares the wrong artifact against its own manifest. It would finally die four jobs
           # later on a missing `dist/ipk.sha256` (a flavoured package deliberately does not write
@@ -214,14 +214,14 @@ jobs:
           # nobody shipped.
           grep -q '+symbols' pkg/.build-config \
             || { echo "::error::SYMBOLS=1 did not take — pkg/.build-config says [$(cat pkg/.build-config)]"; exit 1; }
-          test -s pkg/nativejelly.debug \
-            || { echo "::error::pkg/nativejelly.debug is missing or empty"; exit 1; }
+          test -s pkg/nativestash.debug \
+            || { echo "::error::pkg/nativestash.debug is missing or empty"; exit 1; }
           # The build id is what pairs the two. Assert it here rather than trusting the upload:
           # `sentry-cli` will happily accept a .debug whose id matches nothing that shipped.
           idof() { readelf -n "$1" | awk '/Build ID/{print $3}'; }
-          [ "$(idof pkg/nativejelly)" = "$(idof pkg/nativejelly.debug)" ] \
+          [ "$(idof pkg/nativestash)" = "$(idof pkg/nativestash.debug)" ] \
             || { echo "::error::build id mismatch between the shipped binary and its .debug"; exit 1; }
-          echo "build-id $(idof pkg/nativejelly)"
+          echo "build-id $(idof pkg/nativestash)"
           if [ "$TELEMETRY" = production ]; then
             # **The telemetry configuration FAILS CLOSED here, and only here.** For a local build,
             # "no endpoint -> telemetry compiled out" is the right default and the safe one. For an
@@ -246,9 +246,9 @@ jobs:
             # took the production branch, and so that `ENVIRONMENT` is `production` and every event
             # from this release lands in the right project. Substring, not whole-line: Rust string
             # literals are not NUL-terminated and adjacent ones merge into one `strings` record.
-            strings pkg/nativejelly | grep -qF "$NJ_SENTRY_DSN" \
+            strings pkg/nativestash | grep -qF "$NJ_SENTRY_DSN" \
               || { echo "::error::the packaged binary does not carry the production Sentry DSN"; exit 1; }
-            strings pkg/nativejelly | grep -qF "$NJ_POSTHOG_KEY" \
+            strings pkg/nativestash | grep -qF "$NJ_POSTHOG_KEY" \
               || { echo "::error::the packaged binary does not carry the production PostHog key"; exit 1; }
             # Fingerprints, not values. These are publishable, but they are also usable to write junk
             # into the project and burn a free-tier quota, and a workflow log is a far more casually
@@ -262,7 +262,7 @@ jobs:
             [ -n "$NJ_POSTHOG_KEY_DEV" ] || { echo '::error::NJ_POSTHOG_KEY_DEV is required for a development-telemetry build.'; exit 1; }
             [ -z "$NJ_SENTRY_DSN$NJ_POSTHOG_KEY" ] || { echo '::error::production telemetry is present in a development-telemetry build.'; exit 1; }
             grep -q 'tel:' pkg/.build-config
-            python3 -c 'import os; b=open("pkg/nativejelly","rb").read(); assert os.environ["NJ_SENTRY_DSN_DEV"].encode() in b; assert os.environ["NJ_POSTHOG_KEY_DEV"].encode() in b'
+            python3 -c 'import os; b=open("pkg/nativestash","rb").read(); assert os.environ["NJ_SENTRY_DSN_DEV"].encode() in b; assert os.environ["NJ_POSTHOG_KEY_DEV"].encode() in b'
           fi
           # ...and carry the stamp to the caller's downstream jobs under a NON-HIDDEN name:
           # upload-artifact silently drops dotfiles, so `pkg/.build-config` would never arrive and
@@ -281,7 +281,7 @@ jobs:
             || { echo "::error::packaged the wrong flavour — pkg/ holds $(ls pkg/*.ipk 2>&1)"; exit 1; }
 
       - name: Upload debug files to Sentry
-        # **In the same job as the build, deliberately.** `pkg/nativejelly.debug` is 75 MB and exists
+        # **In the same job as the build, deliberately.** `pkg/nativestash.debug` is 75 MB and exists
         # only here; carrying it between jobs as an artifact would cost an upload and a download to
         # move a file whose only consumer is this step. It also keeps the pairing local: the binary
         # and its .debug are asserted to share a build id twenty lines up, and nothing can come
@@ -300,7 +300,7 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG || 'gleb-linnik' }}
-          SENTRY_PROJECT: ${{ inputs.telemetry == 'production' && (vars.SENTRY_PROJECT || 'native-jelly') || (vars.SENTRY_PROJECT_DEV || 'native-jelly') }}
+          SENTRY_PROJECT: ${{ inputs.telemetry == 'production' && (vars.SENTRY_PROJECT || 'native-stash-webos') || (vars.SENTRY_PROJECT_DEV || 'native-stash-webos') }}
           TELEMETRY: ${{ inputs.telemetry }}
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN" ]; then
@@ -308,14 +308,14 @@ jobs:
             exit 1
           fi
           if [ "$TELEMETRY" = development ]; then
-            [ "$SENTRY_PROJECT" = native-jelly ] || { echo "::error::a development-telemetry build's DIFs must upload to native-jelly, not $SENTRY_PROJECT."; exit 1; }
+            [ "$SENTRY_PROJECT" = native-stash-webos ] || { echo "::error::a development-telemetry build's DIFs must upload to native-stash-webos, not $SENTRY_PROJECT."; exit 1; }
           fi
           # `debug-files check` first: it is the step that says whether Symbolicator can use this
           # object at all, and its answer (`Arch: arm`, `Usable: yes`) is the one thing no vendor
           # documentation states about armv7.
-          npx --yes @sentry/cli@3.7.0 debug-files check pkg/nativejelly.debug
+          npx --yes @sentry/cli@3.7.0 debug-files check pkg/nativestash.debug
           npx --yes @sentry/cli@3.7.0 debug-files upload \
-              --include-sources pkg/nativejelly.debug pkg/nativejelly
+              --include-sources pkg/nativestash.debug pkg/nativestash
 
       - name: ELF + packaging assertions
         # REQUIRE_PACKAGE: this step runs AFTER `make ipk`, so "nothing staged" here means the build
@@ -370,8 +370,8 @@ jobs:
         if: inputs.fwcompat
         run: |
           set -euo pipefail
-          ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data --min-release 4.4.2 pkg/nativejelly | tee -a "$GITHUB_STEP_SUMMARY"
-          ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data --min-release 4.4.2 pkg/nativejelly-storage | tee -a "$GITHUB_STEP_SUMMARY"
+          ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data --min-release 4.4.2 pkg/nativestash | tee -a "$GITHUB_STEP_SUMMARY"
+          ./tools/fwcompat.py --db /usr/share/webosbrew/compat-checker/data --min-release 4.4.2 pkg/nativestash-storage | tee -a "$GITHUB_STEP_SUMMARY"
           # The bundled FFmpeg libraries are dlopen'd, so neither line above nor webosbrew-ipk-verify
           # (which grades the app and service executables only) resolves THEIR DT_NEEDED against a
           # firmware; #235's `libz.so.1` on libavformat was graded by nobody. `--shipped pkg` takes
@@ -410,8 +410,8 @@ jobs:
             -i "https://raw.githubusercontent.com/${{ github.repository }}/main/pkg/icon160.png" \
             -l "https://github.com/${{ github.repository }}" \
             -r false \
-            -o pkg/com.sostk.nativejelly.manifest.json
-          cat pkg/com.sostk.nativejelly.manifest.json
+            -o pkg/io.github.pustal.nativestash.manifest.json
+          cat pkg/io.github.pustal.nativestash.manifest.json
 
       - name: The manifest hash must match the artifact
         # The sha256 is enforced ON THE DEVICE at install time and by nothing in CI, so a mismatch
@@ -419,7 +419,7 @@ jobs:
         if: inputs.homebrew-manifest
         run: |
           set -euo pipefail
-          want=$(python3 -c "import json;print(json.load(open('pkg/com.sostk.nativejelly.manifest.json'))['ipkHash']['sha256'])")
+          want=$(python3 -c "import json;print(json.load(open('pkg/io.github.pustal.nativestash.manifest.json'))['ipkHash']['sha256'])")
           have=$(sha256sum "${{ steps.name.outputs.ipk }}" | cut -d' ' -f1)
           [ "$want" = "$have" ] || { echo "::error::manifest sha256 $want != artifact $have"; exit 1; }
           echo "ipk sha256 $have" >> "$GITHUB_STEP_SUMMARY"
@@ -482,7 +482,7 @@ jobs:
           # (the Makefile's IPK_VERSION); a nightly's reported version adds `-nightly-<date>` on
           # top, dated by the `+nightly:<date>` field of pkg/.build-config — the Makefile's record
           # of the date it built with, the same stamp ci/check-package.py grades the binary
-          # against. Stable has no such field and keeps nativejelly-source-X.Y.Z. Read through
+          # against. Stable has no such field and keeps nativestash-source-X.Y.Z. Read through
           # `ci/check-package.py --print-nightly-date` rather than a second copy of its regex here
           # — see that flag's own comment for why a `sed` twin of it is the thing to avoid.
           version=${ipk##*/"${appid}"_}; version=${version%_arm.ipk}
@@ -490,7 +490,7 @@ jobs:
           label="$version${nightly_date:+-nightly-$nightly_date}"
           [[ "$label" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-nightly-[0-9]{8})?$ ]] \
             || { echo "::error::cannot name the source bundle: got version label '$label' from $ipk"; exit 1; }
-          source="pkg/nativejelly-source-$label.tar.gz"
+          source="pkg/nativestash-source-$label.tar.gz"
           python3 ci/prepare-source-release.py --inputs "$RUNNER_TEMP/gpl-source-inputs" \
             --output "$source" --rust-toolchain nightly-2026-07-02 --binary "$ipk" --private-values "$private_values"
           snapshot=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_snapshot_sha256"])' "$source.release.json")
@@ -510,6 +510,6 @@ jobs:
             pkg/ipk-verify.md
             pkg/gates.md
             pkg/build-config.txt
-            pkg/nativejelly-source-*.tar.gz*
+            pkg/nativestash-source-*.tar.gz*
             pkg/source-rebuild.json
           if-no-files-found: error

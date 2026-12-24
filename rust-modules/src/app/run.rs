@@ -122,9 +122,9 @@ pub(crate) unsafe fn run(app: &mut App) {
         // The frame index the LANDING SCHEDULE stamps against (§3.3 step 3, `nj_machine::landgate`),
         // published at the TOP because a landing site is reachable from the dev scenarios below
         // as well as from `land_results` and the dispatcher's own frame. One relaxed atomic load
-        // unless `nativejelly-rec` or `nativejelly-recplay` is armed.
+        // unless `nativestash-rec` or `nativestash-recplay` is armed.
         app.rec.begin_frame(app.bridge.landgate());
-        // REPLAY (`nativejelly-recplay`): this frame runs on the recorded tick — set BEFORE
+        // REPLAY (`nativestash-recplay`): this frame runs on the recorded tick — set BEFORE
         // ingest, whose key arms stamp `last_input` from the clock — and the frame's recorded
         // inputs are re-injected through the same synthesis the remote FIFO uses, so the poll
         // below consumes them exactly as it consumed the originals.
@@ -160,7 +160,7 @@ pub(crate) unsafe fn run(app: &mut App) {
         // it, so that stamp cannot disagree with the frame it belongs to. It used to come from
         // `player::vclock_ms()`, read at whatever depth of the call stack happened to need it.
         app.player.set_now(fr.now);
-        // dev: /tmp/nativejelly-autoplay auto-presses OK once
+        // dev: /tmp/nativestash-autoplay auto-presses OK once
         //
         // **Never from the sign-in or the picker.** The auth flow hands its credentials to
         // the main thread through `take_ready`, which is polled only on those two routes; a
@@ -467,7 +467,7 @@ unsafe fn prepare_window(app: &mut App, fr: &mut Frame) {
             nj_base::diag::heartbeat::now_us,
         );
     }
-    // EXPERIMENT (`/tmp/nativejelly-opaque`): one `static` read and a return when the trigger
+    // EXPERIMENT (`/tmp/nativestash-opaque`): one `static` read and a return when the trigger
     // is absent. Edge-triggered — see `system.rs`.
     //
     // Called on EVERY frame, from the BIT rather than from the route. The false edge after an
@@ -538,7 +538,7 @@ unsafe fn present_and_swap(
             crate::capture::tick(fr.now);
         }
         app.instr.mark(nj_base::diag::heartbeat::Phase::Capture); // capture
-        // `nativejelly-simvideo`: the decoded picture goes UNDER the finished UI, as the television's
+        // `nativestash-simvideo`: the decoded picture goes UNDER the finished UI, as the television's
         // compositor puts its video plane under ours — before the capture, so shots include it.
         #[cfg(feature = "hostsim")]
         if fr.player {
@@ -560,7 +560,7 @@ unsafe fn present_and_swap(
                 nj_gfx::gfx::clip_clear();
                 nj_base::surface::present_supersampled();
             }
-            // dev (`/tmp/nativejelly-framecb`): this frame's compositor callback, requested before
+            // dev (`/tmp/nativestash-framecb`): this frame's compositor callback, requested before
             // the swap that commits it. One latched bool unarmed.
             nj_platform::tv::window::frame_probe_request();
             SDL_GL_SwapWindow(app.win);
@@ -1935,7 +1935,7 @@ pub(crate) unsafe fn land_results(app: &mut App, fr: &mut Frame) {
 
         // The ONE consumer of a cast-row person request, drained every frame whatever the
         // route. `detail::on_ok`'s cast arm raises it, and it is reached from three places
-        // (the immediate OK, the press-commit above, and the `nativejelly-detailok`/-detailplay
+        // (the immediate OK, the press-commit above, and the `nativestash-detailok`/-detailplay
         // dev triggers) — polling next to each of those left the flag SET on any path that
         // didn't poll, and a set flag then fired on an unrelated OK several screens later.
         // One drain cannot latch. The push is what STACKS the new page: the detail page being
@@ -1972,11 +1972,11 @@ pub(crate) unsafe fn land_results(app: &mut App, fr: &mut Frame) {
                 super::bridge::dismiss_surfaces(&mut app.pages);
             }
         }
-        // dev: /tmp/nativejelly-navosc — `crate::dev::scenarios::nav_osc_tick`.
+        // dev: /tmp/nativestash-navosc — `crate::dev::scenarios::nav_osc_tick`.
         crate::dev::scenarios::nav_osc_tick(app, fr.now);
-        // dev: /tmp/nativejelly-pushbench — `crate::dev::scenarios::push_bench_tick`.
+        // dev: /tmp/nativestash-pushbench — `crate::dev::scenarios::push_bench_tick`.
         crate::dev::scenarios::push_bench_tick(app, fr.now);
-        // dev: /tmp/nativejelly-deepbench — `crate::dev::scenarios::deep_bench_tick`.
+        // dev: /tmp/nativestash-deepbench — `crate::dev::scenarios::deep_bench_tick`.
         crate::dev::scenarios::deep_bench_tick(app, fr.now);
 
         // ---- the page cross-fade's commit frame ------------------------------------------
@@ -2173,7 +2173,7 @@ pub(crate) unsafe fn update(app: &mut App, fr: &mut Frame) {
         // and whatever per-frame animation the legacy `ui::login`/`ui::profiles` scenes used to
         // step belongs to their `Screen::step`/`prepare` on a `Tick` the dispatcher already
         // delivers every frame through `bridge::frame` — not a second call from this function.
-        // dev: /tmp/nativejelly-pickuser=<index> — `crate::dev::scenarios::pickuser_tick`.
+        // dev: /tmp/nativestash-pickuser=<index> — `crate::dev::scenarios::pickuser_tick`.
         crate::dev::scenarios::pickuser_tick(app);
         // **The bare route, for every screen below** — `page_of` stood on each of these three
         // guards while a popover was a ROUTE that had to be resolved onto the page beneath it.
@@ -2205,9 +2205,9 @@ pub(crate) unsafe fn update(app: &mut App, fr: &mut Frame) {
             });
             fr.underlay_moving |= moving;
         }
-        // dev: /tmp/nativejelly-searchosc — `crate::dev::scenarios::search_osc_tick`.
+        // dev: /tmp/nativestash-searchosc — `crate::dev::scenarios::search_osc_tick`.
         crate::dev::scenarios::search_osc_tick(app, fr.now);
-        // dev: /tmp/nativejelly-keyosc=<down|right> — `crate::dev::scenarios::key_osc_tick`.
+        // dev: /tmp/nativestash-keyosc=<down|right> — `crate::dev::scenarios::key_osc_tick`.
         crate::dev::scenarios::key_osc_tick(app, fr.now);
         // (The television's keyboard used to be dismissed HERE, by an `else` that called
         // `textinput::stop()` on every frame of every other route — because `search::leave`
@@ -2216,7 +2216,7 @@ pub(crate) unsafe fn update(app: &mut App, fr: &mut Frame) {
         // ends in a `WillLeave`/`Unmount`/`Cover` on `SearchScreen`, which drops the keyboard on
         // each. That is also the half the per-frame poll never did — it cleared `textinput`'s own
         // flag and left the screen's editing state set.)
-        // dev: /tmp/nativejelly-acctosc — `crate::dev::scenarios::account_osc_tick`.
+        // dev: /tmp/nativestash-acctosc — `crate::dev::scenarios::account_osc_tick`.
         crate::dev::scenarios::account_osc_tick(app, fr.now);
         // ---- the Settings family's dev oscillators, on the tree -------------------------
         //
@@ -2227,7 +2227,7 @@ pub(crate) unsafe fn update(app: &mut App, fr: &mut Frame) {
         // for the modal ramp, 520 ms for the three focus sweeps. Bodies live in
         // `crate::dev::scenarios` now; this frame still runs them at the same phase boundary.
         crate::dev::scenarios::modal_osc_tick(app, fr.now);
-        // dev: /tmp/nativejelly-modalbench — `crate::dev::scenarios::modal_bench_tick`.
+        // dev: /tmp/nativestash-modalbench — `crate::dev::scenarios::modal_bench_tick`.
         crate::dev::scenarios::modal_bench_tick(app, fr.now);
         crate::dev::scenarios::legal_doc_tick(app, fr.now, fr.dt);
         crate::dev::scenarios::alert_tick(app, fr.now, fr.dt);
@@ -2430,12 +2430,12 @@ pub(crate) unsafe fn update(app: &mut App, fr: &mut Frame) {
 pub(crate) unsafe fn draw(app: &mut App, fr: &mut Frame) -> (i32, i32, i32, i32) {
     #[cfg(feature = "threadcheck")]
     let _draw_scope = nj_base::task::watchdog::draw_scope();
-            // EXPERIMENT (`/tmp/nativejelly-egldamage`), no-op without the trigger. FIRST, before
+            // EXPERIMENT (`/tmp/nativestash-egldamage`), no-op without the trigger. FIRST, before
             // any GL command of this frame: `EGL_KHR_partial_update` only permits a damage
             // region to be declared before rendering begins. See `egl.rs`.
             nj_gfx::egl::frame_damage();
             // dev: the backdrop-glass LOAD DIAL and the blurred-transition prototype
-            // (`/tmp/nativejelly-glassload`, `/tmp/nativejelly-navblur`). Both are no-ops when
+            // (`/tmp/nativestash-glassload`, `/tmp/nativestash-navblur`). Both are no-ops when
             // their trigger is absent. HERE and not below the gate, because the dial's cadence
             // is counted in PRESENTS — a loop iteration the gate skipped drew no glass — and
             // because a step rollover invalidates the snapshot, which must precede every glass
@@ -2476,7 +2476,7 @@ pub(crate) unsafe fn draw(app: &mut App, fr: &mut Frame) -> (i32, i32, i32, i32)
                         glClearColor(0.0, 0.0, 0.0, 0.0);
                         // The frame's first framebuffer-0 command, where this driver parks the
                         // wait for a free back buffer: spanned like every other route's `clear`.
-                        // dev (`/tmp/nativejelly-framecb`): the frame thread's cost over the wait
+                        // dev (`/tmp/nativestash-framecb`): the frame thread's cost over the wait
                         // and, from the acquired buffer to the swap, over the commit phase.
                         nj_platform::tv::window::frame_probe_waiting();
                         nj_base::diag::spans::span("clear", || glClear(GL_COLOR_BUFFER_BIT));
@@ -2678,7 +2678,7 @@ pub(crate) unsafe fn report(app: &mut App, fr: &mut Frame) {
         // tester was on would be worse than one that omitted the field. Compiles away in every
         // build that is not a lab build.
         crate::lab::note_route(fr.rn);
-        // dev: the FOCUS FINGERPRINT (`/tmp/nativejelly-focus`, see `crate::focusprobe`). One
+        // dev: the FOCUS FINGERPRINT (`/tmp/nativestash-focus`, see `crate::focusprobe`). One
         // ordered line naming everything the key ladder above can move, logged only when it
         // changes, so a (route x key) characterization run can read what a press did out of the
         // diff instead of out of `route=` alone.
@@ -2824,7 +2824,7 @@ pub(crate) unsafe fn report(app: &mut App, fr: &mut Frame) {
         }
         // frame-drop detector: attribute slow frames to pump(uploads)/draw/swap(GPU).
         // ONE tail for every route — this used to live only on the non-player path, which left
-        // /tmp/nativejelly-framedrop dead during playback (the timings were collected, then a
+        // /tmp/nativestash-framedrop dead during playback (the timings were collected, then a
         // `continue` threw them away).
         // `present` gates this too: a frame the idle gate skipped drew nothing, so grading it
         // would drag `worstframe` toward zero and read as a perf WIN. A skipped frame is not a
@@ -3195,7 +3195,7 @@ fn hold_tick(app: &mut App, now: u32) {
         Some(dir) if hold_on_grid(app) => Some(app.pages.held_grid_step_ready(&mut app.bridge, dir, screen)),
         _ => None,
     };
-    // A dev build armed for focus logging (`nativejelly-focus`) logs whether a held grid's focused
+    // A dev build armed for focus logging (`nativestash-focus`) logs whether a held grid's focused
     // card is on screen, when that changes.
     #[cfg(feature = "devtriggers")]
     if grid.is_some() && crate::focusprobe::armed() {

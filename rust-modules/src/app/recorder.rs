@@ -45,17 +45,17 @@
 //! sites needs no site identity of its own and the recording stays one line per frame per store.
 //! **(3) It is a SCHEMA change** (`ui::rec::SCHEMA` 1 → 2): a schema-1 recording carries no `land`
 //! records at all, so replaying one under the gate would grade nothing while looking as though it
-//! graded everything. It is refused instead, and `tools/nativejelly-rec rerecord` is the verb.
+//! graded everything. It is refused instead, and `tools/nativestash-rec rerecord` is the verb.
 //!
 //! Measured on flow 12 (2026-09-10, three runs of three): the recording's single `async` record
 //! sat on frame 1, every replay observed it on frame 0, and because a spring started one frame
 //! earlier never re-converges bit for bit, 927 of 928 frames diverged.
 //!
 //! Arming is at boot only (`Writer::open` refuses any other frame). The directory is the runtime
-//! root's `nativejelly-recordings/latest` (not `nativejelly-rec/`, which is the trigger FILE's own
+//! root's `nativestash-recordings/latest` (not `nativestash-rec/`, which is the trigger FILE's own
 //! name) — private, gitignored, refused by the outbound guard; a
 //! committed fixture uses the full synthetic initializer and `tests/mock_pms.py`, then passes
-//! `tools/nativejelly-rec`'s closed alphabet and the actual replay gate. This is not all-domain or
+//! `tools/nativestash-rec`'s closed alphabet and the actual replay gate. This is not all-domain or
 //! cross-target AppInit acceptance.
 #![allow(clippy::too_many_arguments)]
 
@@ -194,7 +194,7 @@ const RESOLUTION_SHAPE: &str = "ProductResolutionV1{fo:Option<(entry:u32,elem:u3
 /// inventory and `ARG_SHAPE` gains `TracksPanel{page:i32}`. Its PAGE is in the shape deliberately
 /// — that cursor moves nothing else in the app, so without it a replay grades the sheet opening
 /// and closing and nothing between. Every committed fixture is invalidated by each bump, which is
-/// the cost this pin exists to make visible rather than silent — `tools/nativejelly-rec rerecord` is
+/// the cost this pin exists to make visible rather than silent — `tools/nativestash-rec rerecord` is
 /// the verb (`tests/fixtures/replay/README.md`).
 ///
 /// **The household-evidence bump** is `super::bootstrap::SHAPE`'s, `ControlledHomeInitV2` →
@@ -791,7 +791,7 @@ impl Recplay {
         match mode {
             super::bootstrap::Preflight::Live => Err("controlled recorder requires an explicit mode"),
             super::bootstrap::Preflight::Record => {
-                let dir = nj_base::paths::runtime_dir().join("nativejelly-recordings").join("latest");
+                let dir = nj_base::paths::runtime_dir().join("nativestash-recordings").join("latest");
                 let sink = DirSink::create(&dir).map_err(|_| "cannot create private recording")?;
                 Self::recording_with_sink(initial, Box::new(sink))
             }
@@ -1176,13 +1176,13 @@ impl Recplay {
 }
 
 /// The recorded boot's trigger set against this boot's, as one line naming what is missing and
-/// what is extra (the recorder's own `nativejelly-rec` and the replay's `nativejelly-recplay` are
+/// what is extra (the recorder's own `nativestash-rec` and the replay's `nativestash-recplay` are
 /// the expected difference and are not reported). `None` when the sets agree. Dev flags reach
 /// the loop from the filesystem until phase 4 turns them into recorded `Sys` results, so this is
 /// phase 2's assertion that a replay boot was armed the way the recording boot was.
 #[cfg(test)]
 pub(crate) fn triggers_differ(recorded: &[String], now: &[String]) -> Option<String> {
-    let skip = |n: &str| n == "nativejelly-rec" || n == "nativejelly-recplay";
+    let skip = |n: &str| n == "nativestash-rec" || n == "nativestash-recplay";
     let missing: Vec<&str> = recorded
         .iter()
         .map(String::as_str)
@@ -2436,13 +2436,13 @@ mod tests {
     fn a_replay_boot_armed_differently_from_the_recording_is_reported() {
         let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
         assert_eq!(
-            triggers_differ(&s(&["nativejelly-focus", "nativejelly-rec"]), &s(&["nativejelly-focus", "nativejelly-recplay"])),
+            triggers_differ(&s(&["nativestash-focus", "nativestash-rec"]), &s(&["nativestash-focus", "nativestash-recplay"])),
             None,
             "the two driver triggers are the expected difference"
         );
         assert_eq!(
-            triggers_differ(&s(&["nativejelly-focus", "nativejelly-grid"]), &s(&["nativejelly-focus", "nativejelly-noidle"])),
-            Some("missing=[nativejelly-grid] extra=[nativejelly-noidle]".to_string())
+            triggers_differ(&s(&["nativestash-focus", "nativestash-grid"]), &s(&["nativestash-focus", "nativestash-noidle"])),
+            Some("missing=[nativestash-grid] extra=[nativestash-noidle]".to_string())
         );
     }
 

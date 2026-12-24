@@ -2104,7 +2104,7 @@ fn a_refused_token_is_reported_as_authorization_not_as_silence() {
             last, attempts: 3, elapsed: Duration::from_secs(6), trigger: DiscoveryTrigger::Login,
         })).expect("a failure");
         assert_eq!(incident.kind, IncidentKind::Discovery(DiscoveryClass::Silent), "{last:?}");
-        assert!(message.contains("Jellyfin server"), "{message}");
+        assert!(message.contains("Stash server"), "{message}");
     }
 }
 
@@ -2116,20 +2116,20 @@ fn terminal_discovery_copy_names_the_target_cause_retry_and_action() {
         last, attempts: 3, elapsed: Duration::from_secs(6), trigger: DiscoveryTrigger::Login,
     })).unwrap().0.into_owned();
     assert_eq!(message(failure(Some(6), nj_net::net::RequestError::Transport)),
-        "This TV couldn't find the Jellyfin server, so it wasn't checked. We tried 3 times. Check the TV's internet connection, then try again.");
+        "This TV couldn't find the Stash server, so it wasn't checked. We tried 3 times. Check the TV's internet connection, then try again.");
     assert_eq!(message(failure(Some(28), nj_net::net::RequestError::TimedOut)),
-        "This TV couldn't reach the Jellyfin server, so it wasn't checked. We tried 3 times. Check the TV's internet connection, then try again.");
+        "This TV couldn't reach the Stash server, so it wasn't checked. We tried 3 times. Check the TV's internet connection, then try again.");
     assert_eq!(message(failure(Some(60), nj_net::net::RequestError::Transport)),
-        "This TV couldn't make a secure connection to the Jellyfin server. Check the TV's date and time, then try again.");
+        "This TV couldn't make a secure connection to the Stash server. Check the TV's date and time, then try again.");
     for evidence in [Ok(200), Ok(408), Ok(429), Ok(503)] {
         assert_eq!(message(evidence),
-            "The Jellyfin server is having trouble right now, so it wasn't checked. Try again in a few minutes.");
+            "The Stash server is having trouble right now, so it wasn't checked. Try again in a few minutes.");
     }
     let servers = discovery_failure(&Discovery::ServersUnreachable {
         trigger: DiscoveryTrigger::Rediscover,
     }).unwrap().0;
     assert_eq!(servers,
-        "The directory listed your servers, but none of them answered. Make sure your Jellyfin server is on and online, then try again.");
+        "The directory listed your servers, but none of them answered. Make sure your Stash server is on and online, then try again.");
 }
 
 #[test]
@@ -2166,7 +2166,7 @@ fn dns_copy_never_claims_that_a_plex_server_was_contacted() {
         last, attempts: 3, elapsed: Duration::from_secs(6), trigger: DiscoveryTrigger::Login,
     })).unwrap();
     // A name that did not resolve was never contacted: "find", never "reach".
-    assert!(caption.contains("couldn't find the Jellyfin server"), "{caption}");
+    assert!(caption.contains("couldn't find the Stash server"), "{caption}");
     assert!(caption.contains("TV's internet connection"));
     assert!(!caption.contains("reach"), "{caption}");
 }
@@ -2704,7 +2704,7 @@ fn localized_discovery_retries_use_the_whole_sentence_and_belarusian_count_rules
         for text in [nj_platform::i18n::msg::browse_auth_plex_dns_retry_in(&be, count),
             nj_platform::i18n::msg::browse_auth_plex_connect_retry_in(&be, count)] {
             assert!(text.contains(phrase), "{text}");
-            assert!(text.contains("Jellyfin") && text.contains("Праверце злучэнне"), "{text}");
+            assert!(text.contains("Stash") && text.contains("Праверце злучэнне"), "{text}");
             assert!(!text.contains("We tried"), "an English sentence fragment must never survive");
         }
     }

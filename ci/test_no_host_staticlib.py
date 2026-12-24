@@ -33,7 +33,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-CRATE = "nativejelly_modules"
+CRATE = "nativestash_modules"
 # The layer crates split out of the app crate (docs/module-layers.md), each a dependency of it and
 # each held to the same rule: an rlib, never an archive. One archive is linked, and it is the app's.
 LAYER_CRATES = ("nj_base", "nj_machine", "nj_net", "nj_platform", "nj_gfx")

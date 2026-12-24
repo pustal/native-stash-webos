@@ -70,7 +70,7 @@ An audit regenerated from published assets should reproduce the committed one fi
 Every item below is automated — `ci/check-package.py` before the build, `ci/gen-release-audit.py` at publish time, `ci/verify-published.sh` after it — and this is how you re-run them against a release that already exists, including one cut before any of it existed. This is the old pre-publish checklist; it did not go away, it stopped being something a person had to remember.
 
 ```sh
-V=0.5.0; PREV=0.4.1; REPO=sostk/native-jelly
+V=0.5.0; PREV=0.4.1; REPO=pustal/native-stash-webos
 D=$(mktemp -d) && cd "$D" && gh release download "v$V" --repo "$REPO"
 ```
 
@@ -124,7 +124,7 @@ gh release view "v$V" --repo $REPO --json body -q .body | grep -oE 'https?://[^ 
 
 ```sh
 diff <(gh release view "v$V" --repo $REPO --json body -q .body) \
-     <(sed "s|__IPK_SHA256__|$(shasum -a 256 com.sostk.nativejelly_${V}_arm.ipk | cut -d' ' -f1)|" \
+     <(sed "s|__IPK_SHA256__|$(shasum -a 256 io.github.pustal.nativestash_${V}_arm.ipk | cut -d' ' -f1)|" \
        docs/release-notes/v$V.md)
 # only GitHub's appended "What's Changed" / "Full Changelog" tail may differ
 ```

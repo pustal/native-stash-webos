@@ -1874,10 +1874,10 @@ pub(crate) fn pump(ps: &mut crate::route::PlaybackSession, pa: &mut super::adapt
             // the addresses). The rule's stated consequence, `SOUND_ERROR_019`, is a literal that
             // exists in NO library on this device.
             //
-            // Ran behind `/tmp/nativejelly-atmosacb` first, then measured, then made the default:
+            // Ran behind `/tmp/nativestash-atmosacb` first, then measured, then made the default:
             // `rv=1` accepted, 1600 audio AUs fed with `reply=O` and no error of any kind, and the
             // television's own read-out — "Dolby Vision / Dolby Atmos", both lines — photographed
-            // in a DISPLAY capture at 11 s. `/tmp/nativejelly-noatmosacb` is the way back out.
+            // in a DISPLAY capture at 11 s. `/tmp/nativestash-noatmosacb` is the way back out.
             if crate::route::stream_immersive(ps) && !nj_base::devtrig::flag("noatmosacb") {
                 let rv = unsafe { super::sink().plane_send_atmos(mt, id.as_ptr()) };
                 super::log(&format!("atmos: acb setMediaAudioData rv={rv}"));
@@ -1894,7 +1894,7 @@ pub(crate) fn pump(ps: &mut crate::route::PlaybackSession, pa: &mut super::adapt
         if let Some(mut bytes) = bytes {
             // A VP9 stream's PQ lives in the container, which the pipeline never sees, so its own
             // envelope says "hdrType":"none". Say HDR10 here when the demuxer found PQ (see
-            // `vp9_hdr`). `/tmp/nativejelly-novp9hdr` sends the envelope as the pipeline made it.
+            // `vp9_hdr`). `/tmp/nativestash-novp9hdr` sends the envelope as the pipeline made it.
             let container_hdr = *SHARED.container_hdr.lock().unwrap();
             if let Some(h) = container_hdr {
                 if !nj_base::devtrig::flag("novp9hdr") {

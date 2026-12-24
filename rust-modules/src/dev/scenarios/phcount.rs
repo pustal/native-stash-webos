@@ -1,4 +1,4 @@
-//! `/tmp/nativejelly-phcount`: a once-a-second `phcount:` event-log line counting the card draws
+//! `/tmp/nativestash-phcount`: a once-a-second `phcount:` event-log line counting the card draws
 //! that showed a placeholder. Measurement only; `tools/image-cache-stress.py report` sums these intervals
 //! alongside its cache and pacing evidence.
 //!

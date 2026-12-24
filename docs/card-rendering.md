@@ -3,7 +3,7 @@
 P4 adapts PlxNative [#861](https://github.com/GLinnik21/plx-native/pull/861),
 [#866](https://github.com/GLinnik21/plx-native/pull/866),
 [#981](https://github.com/GLinnik21/plx-native/pull/981) and
-[#983](https://github.com/GLinnik21/plx-native/pull/983) to Native Jelly's existing screens.
+[#983](https://github.com/GLinnik21/plx-native/pull/983) to Native Stash's existing screens.
 
 Released shelf and Detail episode cards land at exactly scale 1 with zero velocity after
 their motion falls below a small relative tolerance. Focused springs keep their existing
@@ -23,8 +23,8 @@ still/focus programs take precedence. If linking fails, the existing image shade
 A separate optional two-stop gradient program uses the existing flat gradient expression and
 precision; its fallback is the existing SDF program. No shadow-band optimization is included.
 
-Developer builds expose `nativejelly-nocardsplit` for whole-card versus split comparisons.
-The existing `nativejelly-overdraw` ledger reports logical card paths (`split`, `focus`, `clip`,
+Developer builds expose `nativestash-nocardsplit` for whole-card versus split comparisons.
+The existing `nativestash-overdraw` ledger reports logical card paths (`split`, `focus`, `clip`,
 `nointerior`, `plain`, `off`). These are CPU draw/area counters, not GPU timing. Shipping builds
 enable eligible splitting and compile out the diagnostic switch and counters.
 
@@ -32,7 +32,7 @@ Coverage includes exact settling and idle reporting, rapid presses, return durin
 identity movement/removal, pixel partitions and shader routing/fallbacks. The opt-in
 `nj_gfx` `warm_tex_gl_tests` run under a real SDL/GLES context compares full-card and split
 pixels, optional programs and fallbacks, caller clips, redirected page targets and reduced
-source passes. Synthetic replay anchors are rerecorded through `tools/nativejelly-rec rerecord`
+source passes. Synthetic replay anchors are rerecorded through `tools/nativestash-rec rerecord`
 because Library's counted identity-keyed release sequence changes the logical state shape.
 
 Host/ARM verification does not establish TV performance or LG pixel equivalence. The
@@ -41,4 +41,4 @@ full-resolution comparisons, settled idle behavior and separate pacing/GPU measu
 No new visual defects were seen in those scenes, but no measurable split-card benefit was
 demonstrated on the Mali-G51. The combined baseline/current workload was slower, including
 its warmed static GPU control; individual-port attribution remains open. Upstream measurements
-are not Native Jelly results.
+are not Native Stash results.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small Jellyfin REST mock for Native Jelly (password + Quick Connect + browse + PlaybackInfo).
+"""A small Jellyfin REST mock for Native Stash (password + Quick Connect + browse + PlaybackInfo).
 
 Synthetic item ids are 32-hex strings. Titles stay in the closed alphabet (`s` + 8 hex digits)
 so committed fixtures remain scrub-free. Serve until Ctrl-C:

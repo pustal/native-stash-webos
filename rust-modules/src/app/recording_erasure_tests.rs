@@ -18,24 +18,24 @@ fn owned_recording_files_are_erased_after_quiescence_and_leftovers_are_acked() {
         let outside = root.join("unrelated-recording");
         std::fs::create_dir(&outside).unwrap();
         std::fs::write(outside.join("sentinel"), b"synthetic sentinel").unwrap();
-        let recording = root.join("nativejelly-recordings");
+        let recording = root.join("nativestash-recordings");
         let sink = crate::ui::rec::DirSink::create(&recording.join("latest")).unwrap();
         let initial = bootstrap::Initial::synthetic_home(17, 32517, None).unwrap();
         let mut rec = recorder::Recplay::recording_with_sink(&initial, Box::new(sink)).unwrap();
         rec.tick(0, 0.0); // deliberately still buffered when the confirmed command arrives
         std::os::unix::fs::symlink(&outside, recording.join("external-link")).unwrap();
-        std::os::unix::fs::symlink(outside.join("sentinel"), root.join("nativejelly-app-init"))
+        std::os::unix::fs::symlink(outside.join("sentinel"), root.join("nativestash-app-init"))
             .unwrap();
-        std::fs::write(root.join("nativejelly-recplay"), outside.to_str().unwrap()).unwrap();
+        std::fs::write(root.join("nativestash-recplay"), outside.to_str().unwrap()).unwrap();
         if partial {
-            std::fs::create_dir(root.join("nativejelly-rec")).unwrap();
+            std::fs::create_dir(root.join("nativestash-rec")).unwrap();
             std::fs::write(
-                root.join("nativejelly-rec/keep"),
+                root.join("nativestash-rec/keep"),
                 b"unexpected control directory",
             )
             .unwrap();
         } else {
-            std::fs::write(root.join("nativejelly-rec"), b"").unwrap();
+            std::fs::write(root.join("nativestash-rec"), b"").unwrap();
         }
 
         let mut bridge = Bridge::for_session_test(crate::auth::SessionInit::captured(Session {
@@ -97,8 +97,8 @@ fn owned_recording_files_are_erased_after_quiescence_and_leftovers_are_acked() {
         );
         assert!(!temp.path().exists());
         assert!(!recording.exists());
-        assert!(std::fs::symlink_metadata(root.join("nativejelly-app-init")).is_err());
-        assert!(!root.join("nativejelly-recplay").exists());
+        assert!(std::fs::symlink_metadata(root.join("nativestash-app-init")).is_err());
+        assert!(!root.join("nativestash-recplay").exists());
         assert_eq!(
             std::fs::read(outside.join("sentinel")).unwrap(),
             b"synthetic sentinel"

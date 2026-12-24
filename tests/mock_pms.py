@@ -52,7 +52,7 @@ refuse it, correctly.
 
 Every mode also answers the four plex.tv calls of the QR sign-in (`/api/v2/pins`, the poll, the
 QR image, and `/api/v2/user`) with a fixed demo code, for an app booted with
-`nativejelly-plextv=http://127.0.0.1:<port>`: the sign-in screen can then be driven and captured
+`nativestash-plextv=http://127.0.0.1:<port>`: the sign-in screen can then be driven and captured
 without touching plex.tv. The poll stays pending unless `--authorize-after N` (implied, N=2, by
 `--plaintext-only-lan`) links the code on the Nth poll with a synthetic account token, so a
 sign-in completes end to end without any real account.
@@ -63,7 +63,7 @@ mock stops, and PUTs are recorded in the mock write log. Ordinary mode advertise
 can reach Settings without a pre-seeded session.
 
 The app reaches it as any other server: `make sim-shot SIM_PMS=127.0.0.1 SIM_PORT=32499` with
-any non-empty string in `$SIM_DIR/nativejelly-token` (the token is accepted, never checked).
+any non-empty string in `$SIM_DIR/nativestash-token` (the token is accepted, never checked).
 
 `--plaintext-only-lan` reproduces Sentry PLX-NATIVE-10: a person's OWN server (`owned=true`) on
 their LAN, whose owner never turned on port forwarding, so every HTTPS route plex.tv could name
@@ -942,7 +942,7 @@ DEMO_QR_TEXT = b"https://plex.tv/link"
 
 def demo_cache_dir():
     env = os.environ.get("NJ_DEMO_CACHE")
-    return pathlib.Path(env) if env else pathlib.Path.home() / ".cache" / "nativejelly-demo"
+    return pathlib.Path(env) if env else pathlib.Path.home() / ".cache" / "nativestash-demo"
 
 
 class CatalogLibrary(Library):
@@ -1519,7 +1519,7 @@ class MockPms:
         if write_path and not (method in ("GET", "HEAD") and p.startswith("/library/parts/")):
             self.note_write(method, path, body)
 
-        # plex.tv's QR sign-in, for `nativejelly-plextv` (see the module doc). Pending — the state
+        # plex.tv's QR sign-in, for `nativestash-plextv` (see the module doc). Pending — the state
         # the sign-in screen is captured in — unless `--authorize-after N` links it on the Nth poll.
         if p == "/api/v2/pins" and method == "POST":
             return j({"id": DEMO_PIN_ID, "code": DEMO_PIN_CODE, "expiresIn": 1800, "authToken": None,
@@ -2362,7 +2362,7 @@ def main():
     ap.add_argument("--catalog", type=pathlib.Path,
                     help="serve the demo library (tests/demo_library/catalog.json) instead of a seed")
     ap.add_argument("--catalog-cache", type=pathlib.Path,
-                    help="the demo library cache (default $NJ_DEMO_CACHE or ~/.cache/nativejelly-demo)")
+                    help="the demo library cache (default $NJ_DEMO_CACHE or ~/.cache/nativestash-demo)")
     ap.add_argument("--home-hubs", type=int, default=0, metavar="N",
                     help="#395: make /hubs answer exactly N hubs (synthetic 'Mock Shelf i' rows pad "
                          "the library's own); 0 (default) leaves them as they are")

@@ -1,19 +1,19 @@
 [
   {
     "name": "stable",
-    "app_id": "com.sostk.nativejelly",
+    "app_id": "io.github.pustal.nativestash",
     "object_id": "njstate.stable",
     "legacy_object_id": "plxstate.stable"
   },
   {
     "name": "debug",
-    "app_id": "com.sostk.nativejelly.debug",
+    "app_id": "io.github.pustal.nativestash.debug",
     "object_id": "njstate.debug",
     "legacy_object_id": "plxstate.debug"
   },
   {
     "name": "nightly",
-    "app_id": "com.sostk.nativejelly.nightly",
+    "app_id": "io.github.pustal.nativestash.nightly",
     "object_id": "njstate.night",
     "legacy_object_id": "plxstate.night"
   }

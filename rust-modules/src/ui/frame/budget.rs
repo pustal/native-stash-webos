@@ -1,6 +1,6 @@
 /// Ordinary prepare-window ceiling, adapted from PlxNative #563's offscreen-warm measurements.
 /// Upstream measured roughly 1.7-2 ms per poster and chose a 2500 us admission price under a
-/// 5000 us window. These are provisional Native Jelly settings until measured on its target TV.
+/// 5000 us window. These are provisional Native Stash settings until measured on its target TV.
 /// Keep `Poster.worst_us() <= PREPARE_MAX_US < Residency.worst_us()`: posters remain ordinary
 /// work and a large backdrop still takes a solo frame. The quota remains three; the clock may
 /// admit fewer when upload work has already consumed the window.
@@ -34,7 +34,7 @@ pub enum Class {
 impl Class {
     /// Admission prices. `Poster` is 2500 us from PlxNative #563 (2026-10-08): moving the
     /// warm into an offscreen target removed the back-buffer wait from the measured upload.
-    /// This port has host functional coverage; Native Jelly TV timing remains pending.
+    /// This port has host functional coverage; Native Stash TV timing remains pending.
     /// `Residency` retains the existing 6000 us price for a large image's upload + warm pair.
     pub const fn worst_us(self) -> u64 {
         match self {
@@ -92,7 +92,7 @@ pub struct Budget {
     stats_solo: Option<Class>,
     /// The frame clock of the last `budget solo=` line, for the rate limit.
     solo_logged_us: Option<u64>,
-    /// `nativejelly-nobudget`: the budget as it was BEFORE phase 11 — quota only, no time ceiling,
+    /// `nativestash-nobudget`: the budget as it was BEFORE phase 11 — quota only, no time ceiling,
     /// no solo rule, `Residency` spending the `Poster` quota. The A/B control leg.
     relaxed: bool,
 }
@@ -114,7 +114,7 @@ impl Budget {
         }
     }
 
-    /// The `nativejelly-nobudget` control leg: admission as it was before phase 11 — the `Poster`
+    /// The `nativestash-nobudget` control leg: admission as it was before phase 11 — the `Poster`
     /// quota of 3 per frame and nothing else. The time ceiling is off, the solo rule is off, and
     /// `Residency` is treated as `Poster` (before phase 11 there was no such class: every upload,
     /// backdrop included, spent one of the three). It exists so a device A/B measures THIS
@@ -387,7 +387,7 @@ mod tests {
         assert_eq!(b.solo(), None);
     }
 
-    /// The A/B control leg (`nativejelly-nobudget`).
+    /// The A/B control leg (`nativestash-nobudget`).
     #[test]
     fn the_pre_phase_11_budget_is_quota_only() {
         let mut b = Budget::pre_phase_11();

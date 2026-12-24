@@ -151,9 +151,9 @@ $prepare = @'
 set -euo pipefail
 . "$HOME/.cargo/env"
 repo="$NJ_REPO"
-runtime="${NJ_RUNTIME:-$HOME/.local/state/nativejelly-sim}"
-target="${NJ_TARGET:-$HOME/.cache/nativejelly-sim/target}"
-assets="${NJ_ASSETS:-$HOME/.local/share/nativejelly-sim/assets}"
+runtime="${NJ_RUNTIME:-$HOME/.local/state/nativestash-sim}"
+target="${NJ_TARGET:-$HOME/.cache/nativestash-sim/target}"
+assets="${NJ_ASSETS:-$HOME/.local/share/nativestash-sim/assets}"
 mkdir -p "$runtime" "$target" "$assets"
 # All launch paths use the same build-and-stage operation. The ASS library is
 # produced by make, and the process loads it from NJ_APP_DIR, not pkg/.
@@ -183,9 +183,9 @@ if [ "${NJ_STAGE_TOKEN:-}" = 1 ]; then
         exit 1
     fi
     umask 077
-    printf '%s' "$token" > "$runtime/nativejelly-token"
+    printf '%s' "$token" > "$runtime/nativestash-token"
     echo "Plex token staged in the private simulator runtime directory."
-elif [ -s "$runtime/nativejelly-token" ]; then
+elif [ -s "$runtime/nativestash-token" ]; then
     echo "Using the token already staged in the simulator runtime directory."
 fi
 pms="${NJ_PMS:-}"
@@ -205,15 +205,15 @@ export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-x11}"
 
 $instanceLocks = @'
 set -euo pipefail
-runtime="${NJ_RUNTIME:-$HOME/.local/state/nativejelly-sim}"
-target="${NJ_TARGET:-$HOME/.cache/nativejelly-sim/target}"
+runtime="${NJ_RUNTIME:-$HOME/.local/state/nativestash-sim}"
+target="${NJ_TARGET:-$HOME/.cache/nativestash-sim/target}"
 mkdir -p "$runtime" "$target"
-exec 9>"$runtime/nativejelly-sim.lock"
+exec 9>"$runtime/nativestash-sim.lock"
 if ! flock -n 9; then
     echo "Simulator runtime is already in use: $runtime" >&2
     exit 1
 fi
-exec 8>"$target/nativejelly-sim.instance.lock"
+exec 8>"$target/nativestash-sim.instance.lock"
 if ! flock -n 8; then
     echo "Simulator build artifacts are in use: $target. Use a separate -TargetDir for another instance." >&2
     exit 1
@@ -248,21 +248,21 @@ echo "WSLg simulator dependencies are ready."
     "build" {
         Invoke-WslShell -Environment $commonEnvironment -Script ($instanceLocks + "`n" + $prepare + "`n" + @'
 build_simulator
-echo "Built $target/release/nativejelly-sim"
+echo "Built $target/release/nativestash-sim"
 '@)
     }
     "run" {
         Assert-WslgFastTransport
         Invoke-WslShell -Environment $commonEnvironment -Script ($instanceLocks + "`n" + $prepare + "`n" + @'
 build_simulator
-printf '%s\n' "$$" > "$runtime/nativejelly-sim.pid"
-exec "$target/release/nativejelly-sim" "$pms" "$port"
+printf '%s\n' "$$" > "$runtime/nativestash-sim.pid"
+exec "$target/release/nativestash-sim" "$pms" "$port"
 '@)
     }
     "shot" {
         Assert-WslgFastTransport
         if ([string]::IsNullOrWhiteSpace($Output)) {
-            $Output = Join-Path (Get-Location) "nativejelly-shot.png"
+            $Output = Join-Path (Get-Location) "nativestash-shot.png"
         }
         $outputAbsolute = Get-AbsoluteWindowsPath $Output
         $commonEnvironment.NJ_OUTPUT = ConvertTo-WslPath $outputAbsolute
@@ -272,24 +272,24 @@ mkdir -p "$(dirname "$NJ_OUTPUT")"
 base="$runtime/windows-shot.png"
 captured="$runtime/windows-shot-1.png"
 rm -f "$base" "$captured"
-NJ_SHOT="$base" "$target/release/nativejelly-sim" "$pms" "$port" &
+NJ_SHOT="$base" "$target/release/nativestash-sim" "$pms" "$port" &
 pid=$!
-printf '%s\n' "$pid" > "$runtime/nativejelly-sim.pid"
+printf '%s\n' "$pid" > "$runtime/nativestash-sim.pid"
 cleanup() {
     kill "$pid" 2>/dev/null || true
-    if [ "$(cat "$runtime/nativejelly-sim.pid" 2>/dev/null || true)" = "$pid" ]; then
-        rm -f "$runtime/nativejelly-sim.pid"
+    if [ "$(cat "$runtime/nativestash-sim.pid" 2>/dev/null || true)" = "$pid" ]; then
+        rm -f "$runtime/nativestash-sim.pid"
     fi
 }
 trap cleanup EXIT
 for _ in $(seq 1 200); do
-    [ -p "$runtime/nativejelly-remote" ] && break
+    [ -p "$runtime/nativestash-remote" ] && break
     kill -0 "$pid" 2>/dev/null || { wait "$pid"; exit $?; }
     sleep 0.05
 done
-[ -p "$runtime/nativejelly-remote" ] || { echo "Simulator remote did not start." >&2; exit 1; }
+[ -p "$runtime/nativestash-remote" ] || { echo "Simulator remote did not start." >&2; exit 1; }
 sleep 5
-exec 3<>"$runtime/nativejelly-remote"
+exec 3<>"$runtime/nativestash-remote"
 printf 'shot ' >&3
 exec 3>&-
 complete=0
@@ -309,7 +309,7 @@ done
 [ "$complete" = 1 ] || { echo "Simulator did not produce a complete screenshot." >&2; exit 1; }
 kill "$pid" 2>/dev/null || true
 wait "$pid" 2>/dev/null || true
-rm -f "$runtime/nativejelly-sim.pid"
+rm -f "$runtime/nativestash-sim.pid"
 trap - EXIT
 mv "$captured" "$NJ_OUTPUT"
 echo "Wrote $NJ_OUTPUT"
@@ -328,12 +328,12 @@ echo "Wrote $NJ_OUTPUT"
         $commonEnvironment.NJ_TOKENS = $InputTokens -join " "
         Invoke-WslShell -Environment $commonEnvironment -Script @'
 set -euo pipefail
-runtime="${NJ_RUNTIME:-$HOME/.local/state/nativejelly-sim}"
-target="${NJ_TARGET:-$HOME/.cache/nativejelly-sim/target}"
-fifo="$runtime/nativejelly-remote"
-pid=$(cat "$runtime/nativejelly-sim.pid" 2>/dev/null || true)
+runtime="${NJ_RUNTIME:-$HOME/.local/state/nativestash-sim}"
+target="${NJ_TARGET:-$HOME/.cache/nativestash-sim/target}"
+fifo="$runtime/nativestash-remote"
+pid=$(cat "$runtime/nativestash-sim.pid" 2>/dev/null || true)
 actual=$(readlink -f "/proc/$pid/exe" 2>/dev/null || true)
-expected=$(readlink -f "$target/release/nativejelly-sim" 2>/dev/null || true)
+expected=$(readlink -f "$target/release/nativestash-sim" 2>/dev/null || true)
 if [ ! -p "$fifo" ] || [ -z "$pid" ] || [ "$actual" != "$expected" ]; then
     echo "The simulator remote is unavailable at $fifo. Start tools/sim.ps1 run first." >&2
     exit 1

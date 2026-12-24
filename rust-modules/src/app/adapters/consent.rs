@@ -139,7 +139,7 @@ mod tests {
 
         let _serial = nj_base::testlock::serial();
         let dir = std::env::temp_dir().join(format!(
-            "nativejelly-consent-adapter-fixture-{}",
+            "nativestash-consent-adapter-fixture-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -176,7 +176,7 @@ mod tests {
 
         let _serial = nj_base::testlock::serial();
         let dir = std::env::temp_dir().join(format!(
-            "nativejelly-consent-adapter-live-thread-{}",
+            "nativestash-consent-adapter-live-thread-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -225,7 +225,7 @@ mod tests {
         let _serial = nj_base::testlock::serial();
         let saved = consent::current();
         let dir = std::env::temp_dir().join(format!(
-            "nativejelly-consent-adapter-oneoff-{}",
+            "nativestash-consent-adapter-oneoff-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -276,7 +276,7 @@ mod tests {
         let _serial = nj_base::testlock::serial();
         let saved = consent::current();
         let dir = std::env::temp_dir().join(format!(
-            "nativejelly-consent-adapter-held-{}",
+            "nativestash-consent-adapter-held-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

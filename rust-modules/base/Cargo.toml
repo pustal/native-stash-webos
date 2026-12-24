@@ -3,8 +3,8 @@ name = "nj_base"
 version = "0.0.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Native Jelly base layer: the event log, file locations, spawn discipline, dlopen seam and frame instruments every other layer builds on."
-repository = "https://github.com/sostk/native-jelly"
+description = "Native Stash base layer: the event log, file locations, spawn discipline, dlopen seam and frame instruments every other layer builds on."
+repository = "https://github.com/pustal/native-stash-webos"
 publish = false
 
 [lib]

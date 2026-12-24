@@ -1,7 +1,7 @@
 name: Release
 
 # Publishes the .ipk and the webosbrew manifest.json to a GitHub Release, so that
-# `releases/latest/download/com.sostk.nativejelly.manifest.json` is a stable URL the Homebrew Channel
+# `releases/latest/download/io.github.pustal.nativestash.manifest.json` is a stable URL the Homebrew Channel
 # package YAML can point at forever. The package YAML is submitted ONCE; every later version flows
 # through this workflow with no further PR to webosbrew/apps-repo.
 #
@@ -318,7 +318,7 @@ jobs:
       ref: ${{ needs.guard.outputs.tag }}
       # WHICH INSTALL. `FLAVOR ?= debug` in the Makefile — deliberately, so a developer's
       # muscle-memory `make deploy` cannot overwrite the app users watch with — and CI is the one
-      # place that default is wrong. Without this the release job packages `com.sostk.nativejelly.debug`,
+      # place that default is wrong. Without this the release job packages `io.github.pustal.nativestash.debug`,
       # `webosbrew-gen-manifest` writes that id INTO the manifest the Homebrew Channel resolves, and
       # the sha256 cross-check still passes because it compares the wrong artifact against its own
       # manifest. It would finally die four jobs later on a missing `dist/ipk.sha256` (a flavoured
@@ -333,7 +333,7 @@ jobs:
       homebrew-manifest: true
       source-asset: true
       # The per-binary firmware-database check nightly has carried since #137; a release ships
-      # nativejelly-storage too (its 8 DT_NEEDED first went stable in 0.7.0), so it owes the same
+      # nativestash-storage too (its 8 DT_NEEDED first went stable in 0.7.0), so it owes the same
       # gate webosbrew-ipk-verify's per-package verdict does not replace.
       fwcompat: true
     secrets:
@@ -398,8 +398,8 @@ jobs:
           # reader, they move with every build (the bundled FFmpeg's size depends on the build), and
           # the standard's §1.9 defect was exactly a size somebody typed. Read from the manifest,
           # which is the artifact the note tells the reader they came from.
-          size=$(python3 -c "import json;print(json.load(open('dist/com.sostk.nativejelly.manifest.json'))['ipkSize'])")
-          inst=$(python3 -c "import json;print(json.load(open('dist/com.sostk.nativejelly.manifest.json'))['installedSize'])")
+          size=$(python3 -c "import json;print(json.load(open('dist/io.github.pustal.nativestash.manifest.json'))['ipkSize'])")
+          inst=$(python3 -c "import json;print(json.load(open('dist/io.github.pustal.nativestash.manifest.json'))['installedSize'])")
           # ONE sentinel is mandatory: the artifact's sha256, which is the only tamper check a
           # user of an unsigned binary has. A note that lost it would publish a body with no hash
           # at all, and `verify-published.sh` would only catch that once the release was public.
@@ -491,7 +491,7 @@ jobs:
             dist/ipk.sha256
             dist/ffmpeg-*.tar.xz
             dist/build-ffmpeg.sh
-            dist/nativejelly-source-*.tar.gz*
+            dist/nativestash-source-*.tar.gz*
             dist/source-rebuild.json
       # Re-derive every published claim FROM the published artifacts. Everything assertable
       # before publishing is in ci/check-package.py; this is the half that needs a live release —

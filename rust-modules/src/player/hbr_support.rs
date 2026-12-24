@@ -1,15 +1,15 @@
 //! HBR support on rooted webOS 6 TVs, installed from Settings only when the owner asks for it.
 //!
-//! Native Jelly ships no kernel module. When the owner turns on *DTS to receiver* or *Dolby TrueHD to receiver* and then
+//! Native Stash ships no kernel module. When the owner turns on *DTS to receiver* or *Dolby TrueHD to receiver* and then
 //! explicitly chooses *Download and install* under the HBR row (whose description says what that
 //! installs and that it runs in the TV's kernel), this:
 //!
 //! 1. downloads `earc_route-4.4.ko` and its loader from this repository at the pinned commit
 //!    [`SOURCE_COMMIT`] (`companion/hbr/earc_route/`, GPL-2.0-only, complete source beside it);
 //! 2. refuses either file unless its SHA-256 is the one compiled in here ([`FILES`]);
-//! 3. writes them, with the installer compiled into this binary (`companion/hbr/nativejelly-hbr.sh`,
+//! 3. writes them, with the installer compiled into this binary (`companion/hbr/nativestash-hbr.sh`,
 //!    the same script the companion app runs), to a directory under the runtime root;
-//! 4. runs `nativejelly-hbr.sh install DIR KO_SHA LOADER_SHA` as root through Homebrew Channel
+//! 4. runs `nativestash-hbr.sh install DIR KO_SHA LOADER_SHA` as root through Homebrew Channel
 //!    (`nj_platform::tv::root_exec`). The installer copies the files into its own root-owned
 //!    directory and checks the copies against the same hashes before loading anything, so nothing
 //!    that changes the download directory afterwards can reach the kernel.
@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 /// The commit the module is downloaded from: `companion/hbr` as it landed (`4efd65aa`).
 pub(crate) const SOURCE_COMMIT: &str = "4efd65aab44e34c4a8cfc54c14eb065639f60561";
-const RAW_BASE: &str = "https://raw.githubusercontent.com/sostk/native-jelly";
+const RAW_BASE: &str = "https://raw.githubusercontent.com/pustal/native-stash-webos";
 
 /// (file name in the installer's layout, path in the repository, SHA-256)
 pub(crate) const FILES: [(&str, &str, &str); 2] = [
@@ -34,8 +34,8 @@ pub(crate) const FILES: [(&str, &str, &str); 2] = [
 ];
 
 /// The installer, the companion app's own copy.
-const INSTALLER: &str = include_str!("../../../companion/hbr/nativejelly-hbr.sh");
-const INSTALLER_NAME: &str = "nativejelly-hbr.sh";
+const INSTALLER: &str = include_str!("../../../companion/hbr/nativestash-hbr.sh");
+const INSTALLER_NAME: &str = "nativestash-hbr.sh";
 
 /// Why an install or removal did not finish, for the Settings row's message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -73,7 +73,7 @@ pub(crate) fn remove() -> Result<(), HbrError> {
 }
 
 /// Under the runtime root, which the root shell outside the sandbox sees at the same path. Not
-/// `nativejelly-*`: on the stable install the runtime root is `/tmp` itself, where that prefix
+/// `nativestash-*`: on the stable install the runtime root is `/tmp` itself, where that prefix
 /// marks an automated boot.
 fn stage_dir() -> PathBuf {
     nj_base::paths::runtime_dir().join("nj-hbr")
@@ -91,7 +91,7 @@ fn fetch(repo_path: &str) -> Option<Vec<u8>> {
 }
 
 /// Write the pinned files (each only if its bytes hash to the pinned SHA-256) and the installer
-/// into `dir/hbr/`, the layout `nativejelly-hbr.sh install DIR` reads.
+/// into `dir/hbr/`, the layout `nativestash-hbr.sh install DIR` reads.
 fn stage(dir: &Path, get: impl Fn(&str) -> Option<Vec<u8>>) -> Result<(), HbrError> {
     let _ = std::fs::remove_dir_all(dir);
     write_installer(dir).map_err(|_| HbrError::Download)?;
@@ -183,7 +183,7 @@ mod tests {
     #[test]
     fn the_install_command_hands_the_installer_both_hashes() {
         let cmd = install_command(Path::new("/tmp/nj-hbr"));
-        assert_eq!(cmd, format!("sh '/tmp/nj-hbr/hbr/nativejelly-hbr.sh' install '/tmp/nj-hbr' {} {}", FILES[0].2, FILES[1].2));
+        assert_eq!(cmd, format!("sh '/tmp/nj-hbr/hbr/nativestash-hbr.sh' install '/tmp/nj-hbr' {} {}", FILES[0].2, FILES[1].2));
         assert!(INSTALLER.contains("install APPDIR [KO_SHA256 LOADER_SHA256]"), "the compiled-in installer checks the hashes");
     }
 

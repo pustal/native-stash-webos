@@ -1,4 +1,4 @@
-//! **The simulator's sound** (`nativejelly-simaudio`, with the clock sink armed): the audio access
+//! **The simulator's sound** (`nativestash-simaudio`, with the clock sink armed): the audio access
 //! units the clock sink already accepts are ALSO piped to a system `ffmpeg` child that decodes them
 //! and plays them on this machine's sound server — the audio twin of [`super::sim_video`].
 //!
@@ -123,7 +123,7 @@ fn ffmpeg_path() -> std::ffi::OsString {
 fn output_args() -> Vec<String> {
     match std::env::var("NJ_SIM_AUDIO_OUT").ok().as_deref() {
         Some("alsa") => vec!["-f".into(), "alsa".into(), "default".into()],
-        _ => vec!["-f".into(), "pulse".into(), "-buffer_duration".into(), "60".into(), "Native Jelly simulator".into()],
+        _ => vec!["-f".into(), "pulse".into(), "-buffer_duration".into(), "60".into(), "Native Stash simulator".into()],
     }
 }
 
