@@ -1,8 +1,10 @@
-//! **The text editor**: one of a Stash scene's text fields, typed on the TV's keyboard.
+//! **The text editor**: one of a Stash scene's text fields, or a name to search for, typed on the
+//! TV's keyboard.
 //!
-//! Presented over Settings when a text row of a scene's editor is pressed (`screens::stash_edit`
-//! asks with `LoopReq::EditText`). It opens on the field's current text (`stash::edit::current`)
-//! with the keyboard up, and:
+//! Presented over Settings when a text row of a scene's editor, or a links page's *Add* row, is
+//! pressed (`screens::stash_edit` asks with `LoopReq::EditText`). A field opens on its current
+//! text (`stash::edit::current`); a search opens empty, and its OK hands the name to the links
+//! page (`stash::edit::set_query`), which lists what Stash has of that name. With the keyboard up:
 //!
 //! * takes the keyboard's typing, Left/Right to move the caret, Backspace and Clear;
 //! * **OK** (the remote's, or the keyboard's own Enter) saves the field to Stash on a worker and
@@ -12,7 +14,7 @@
 //! What is typed never reaches the logical state or the log: the canon carries its length only.
 use std::ffi::CString;
 use std::sync::mpsc::{Receiver, TryRecvError};
-use crate::stash::edit::{self, Change, EditError, SceneFields, TextField};
+use crate::stash::edit::{self, Change, EditError, Link, SceneFields, TextField};
 use crate::ui::label::{HAlign, Label, VAlign};
 use crate::ui::text_buffer::TextBuffer;
 use crate::ui::theme;
@@ -24,19 +26,38 @@ use nj_platform::i18n::msg;
 /// The surface's name (its heartbeat word, and how the loop knows typed text is for it).
 pub(crate) const NAME: &str = "text_edit";
 
-/// What the editor opens: a field of a scene.
+/// What is typed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TextTarget {
+    /// One of the scene's text fields, saved to Stash on OK.
+    Field(TextField),
+    /// A name to look for among Stash's studios, performers or tags.
+    Find(Link),
+}
+
+impl TextTarget {
+    /// One number per target, for the logical state.
+    fn code(self) -> u8 {
+        match self {
+            TextTarget::Field(field) => field as u8,
+            TextTarget::Find(link) => 16 + link as u8,
+        }
+    }
+}
+
+/// What the editor opens: a field of a scene, or a search for one of its links.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct TextEditArg {
     pub(crate) scene: u64,
-    pub(crate) field: TextField,
+    pub(crate) target: TextTarget,
 }
 
 impl LogicalState for TextEditArg {
     fn write(&self, c: &mut Canon) {
-        c.u64(self.scene).u8(self.field as u8);
+        c.u64(self.scene).u8(self.target.code());
     }
     fn probe(&self, out: &mut String) {
-        out.push_str(&format!("text-edit scene={} {:?}", self.scene, self.field));
+        out.push_str(&format!("text-edit scene={} {:?}", self.scene, self.target));
     }
 }
 
@@ -80,7 +101,10 @@ pub(crate) struct TextEditScreen {
 impl TextEditScreen {
     pub(crate) fn new(entry: EntryId, instance: InstanceId, arg: TextEditArg) -> Self {
         let fields = edit::current(arg.scene).unwrap_or_default();
-        let text = fields.text(arg.field).to_string();
+        let text = match arg.target {
+            TextTarget::Field(field) => fields.text(field).to_string(),
+            TextTarget::Find(_) => String::new(),
+        };
         let mut s = Self {
             entry,
             instance,
@@ -91,7 +115,7 @@ impl TextEditScreen {
             notice: Notice::Hint,
             save: None,
             done: false,
-            title: CString::new(label_of(arg.field)).unwrap_or_default(),
+            title: CString::new(label_of(arg.target)).unwrap_or_default(),
             scene_name: CString::new(fields.name()).unwrap_or_default(),
             line: CString::default(),
         };
@@ -101,7 +125,8 @@ impl TextEditScreen {
 
     fn retext(&mut self) {
         let line = match self.notice {
-            Notice::Hint if self.arg.field == TextField::Date => msg::settings_stash_edit_date_detail(),
+            Notice::Hint if self.arg.target == TextTarget::Field(TextField::Date) => msg::settings_stash_edit_date_detail(),
+            Notice::Hint if matches!(self.arg.target, TextTarget::Find(_)) => msg::settings_stash_edit_find_hint(),
             Notice::Hint => msg::settings_stash_edit_text_hint(),
             Notice::Saving => msg::settings_stash_edit_saving(),
             Notice::BadDate => msg::settings_stash_edit_bad_date(),
@@ -123,12 +148,23 @@ impl TextEditScreen {
             return;
         }
         let text = self.buffer.text().to_string();
-        if self.arg.field == TextField::Date && !edit::is_date(text.trim()) {
+        let field = match self.arg.target {
+            // A search: hand the name to the links page, which lists what Stash has of it.
+            TextTarget::Find(link) => {
+                if !text.trim().is_empty() {
+                    edit::set_query(self.arg.scene, link, text.trim().to_string());
+                    self.done = true;
+                }
+                return;
+            }
+            TextTarget::Field(field) => field,
+        };
+        if field == TextField::Date && !edit::is_date(text.trim()) {
             self.notice = Notice::BadDate;
             self.retext();
             return;
         }
-        let TextEditArg { scene, field } = self.arg;
+        let scene = self.arg.scene;
         let (reply, answer) = std::sync::mpsc::channel();
         let started = nj_base::task::spawn_small("stash-edit", move || {
             let result = match crate::catalog::client_opt() {
@@ -188,7 +224,7 @@ impl TextEditScreen {
             .v(VAlign::CapTop).draw(p, Rect::new(0.0, 220.0, w, 0.0));
         Label::new(self.title.as_ptr(), theme::size::TITLE, theme::TEXT_HEADING).bold().h(HAlign::Center)
             .v(VAlign::CapTop).draw(p, Rect::new(0.0, 280.0, w, 0.0));
-        let tall = self.arg.field == TextField::Details;
+        let tall = self.arg.target == TextTarget::Field(TextField::Details);
         let field = if tall { FIELD_TALL } else { FIELD };
         p.rrect(field, 20.0, 20.0, [1.0, 1.0, 1.0, 0.08]);
         p.rring(field, 20.0, 2.0, theme::TEXT_PRIMARY);
@@ -213,14 +249,17 @@ impl TextEditScreen {
     }
 }
 
-/// A text field's name (the editor's title).
-fn label_of(field: TextField) -> &'static str {
-    match field {
-        TextField::Title => msg::settings_stash_edit_title_field(),
-        TextField::Date => msg::settings_stash_edit_date(),
-        TextField::Code => msg::settings_stash_edit_code(),
-        TextField::Director => msg::settings_stash_edit_director(),
-        TextField::Details => msg::settings_stash_edit_description(),
+/// The editor's title: the field's name, or what is being looked for.
+fn label_of(target: TextTarget) -> &'static str {
+    match target {
+        TextTarget::Field(TextField::Title) => msg::settings_stash_edit_title_field(),
+        TextTarget::Field(TextField::Date) => msg::settings_stash_edit_date(),
+        TextTarget::Field(TextField::Code) => msg::settings_stash_edit_code(),
+        TextTarget::Field(TextField::Director) => msg::settings_stash_edit_director(),
+        TextTarget::Field(TextField::Details) => msg::settings_stash_edit_description(),
+        TextTarget::Find(Link::Studio) => msg::settings_stash_edit_find_studio(),
+        TextTarget::Find(Link::Performers) => msg::settings_stash_edit_find_performer(),
+        TextTarget::Find(Link::Tags) => msg::settings_stash_edit_find_tag(),
     }
 }
 
@@ -316,12 +355,12 @@ impl<H: crate::screens::registry::AppLike> crate::ui::screen::Focusable<H> for T
 
 impl LogicalState for TextEditScreen {
     fn write(&self, c: &mut Canon) {
-        c.u64(self.arg.scene).u8(self.arg.field as u8).u32(self.buffer.text().len() as u32)
+        c.u64(self.arg.scene).u8(self.arg.target.code()).u32(self.buffer.text().len() as u32)
             .bool(self.keyboard).u8(self.notice as u8).bool(self.save.is_some());
     }
     fn probe(&self, out: &mut String) {
         out.push_str(&format!("text-edit {:?} len={} keyboard={} notice={:?}",
-            self.arg.field, self.buffer.text().len(), self.keyboard, self.notice));
+            self.arg.target, self.buffer.text().len(), self.keyboard, self.notice));
     }
 }
 
@@ -349,7 +388,7 @@ mod tests {
     fn screen(field: TextField, text: &str) -> TextEditScreen {
         let _guard = nj_base::testlock::serial();
         edit::set_current(SceneFields { id: 5, title: text.into(), date: text.into(), ..Default::default() });
-        TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, field })
+        TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Field(field) })
     }
 
     #[test]
@@ -367,5 +406,19 @@ mod tests {
         assert!(s.save.is_none(), "nothing was sent");
         s.edit(&TextEdit::Backspace);
         assert_eq!(s.notice, Notice::Hint, "typing takes the warning away");
+    }
+
+    #[test]
+    fn a_search_opens_empty_and_hands_its_name_to_the_links_page() {
+        let _guard = nj_base::testlock::serial();
+        edit::set_current(SceneFields { id: 5, title: "Walk".into(), ..Default::default() });
+        let mut s = TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Find(Link::Tags) });
+        assert_eq!(s.buffer.text(), "");
+        s.submit();
+        assert!(!s.done, "an empty search is no search");
+        s.edit(&TextEdit::Commit("  nig ".into()));
+        s.submit();
+        assert!(s.done && s.save.is_none(), "nothing is saved");
+        assert_eq!(edit::take_query(5, Link::Tags).as_deref(), Some("nig"));
     }
 }

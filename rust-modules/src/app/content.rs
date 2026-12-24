@@ -746,6 +746,8 @@ fn edit_requests(app: &mut App) {
     for target in targets {
         refresh_content(&mut app.pages, &mut app.bridge, target);
     }
+    // Home's rows show titles and covers too: read them again.
+    app.refresh_hubs_at = super::clock::now().wrapping_add(800).max(1);
 }
 
 pub(crate) fn content_requests(app: &mut App, fr: &Frame) {

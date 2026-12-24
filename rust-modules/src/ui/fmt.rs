@@ -265,6 +265,8 @@ pub(crate) enum RatingScale {
     OutOfTen,
     /// A whole percentage — Rotten Tomatoes and TMDB ("91%").
     Percent,
+    /// Stars out of five, to the nearest half — a Stash rating ("3.5", beside a star mark).
+    Stars,
 }
 
 /// A review score, in the shape its own provider publishes it. PMS normalises every provider onto
@@ -275,6 +277,15 @@ pub(crate) fn rating_score(scale: RatingScale, value: f64) -> String {
     match scale {
         RatingScale::OutOfTen => nj_platform::i18n::current().decimal((value * 10.0).round() as i64, 1),
         RatingScale::Percent => percent((value * 10.0).round().clamp(0.0, 100.0) as i64),
+        // 0–10 is ten half stars: a whole number of halves, shown without a decimal when whole.
+        RatingScale::Stars => {
+            let halves = value.round().clamp(0.0, 10.0) as i64;
+            if halves % 2 == 0 {
+                nj_platform::i18n::current().number(halves / 2)
+            } else {
+                nj_platform::i18n::current().decimal(halves * 5, 1)
+            }
+        }
     }
 }
 
@@ -338,6 +349,6 @@ pub(crate) fn bytes(bytes: i64, scales: (i16, i16, i16)) -> String {
 pub(crate) fn rating_suffix(scale: RatingScale) -> &'static str {
     match scale {
         RatingScale::OutOfTen => "/10",
-        RatingScale::Percent => "",
+        RatingScale::Percent | RatingScale::Stars => "",
     }
 }

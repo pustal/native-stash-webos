@@ -443,8 +443,10 @@ fn ratings(it: &BaseItemDto) -> Vec<Rating> {
     }
     if let Some(c) = it.community_rating.filter(|c| *c > 0.0) {
         // Jellyfin's community rating comes from the TMDb/IMDb provider the library uses; TMDb is
-        // the default metadata provider, so that is the attribution.
-        out.push(Rating { image: "themoviedb://image.rating".into(), value: c, kind: "audience".into() });
+        // the default metadata provider, so that is the attribution. A Stash server's is the
+        // viewer's own rating (`stash::convert`), shown as stars.
+        let image = if crate::stash::active() { "stash://image.rating" } else { "themoviedb://image.rating" };
+        out.push(Rating { image: image.into(), value: c, kind: "audience".into() });
     }
     out
 }

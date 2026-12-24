@@ -726,7 +726,7 @@ pub(crate) use crate::stores::ContentArg;
 /// family names another only through this vocabulary).
 pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
 /// The text editor's argument, named here so a scene's editor can ask for it.
-pub(crate) use crate::screens::text_edit::TextEditArg;
+pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 
 /// Application payload on the container's return state. Focus itself remains engine-owned.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -1405,6 +1405,8 @@ pub(crate) enum LoopReq {
     EditScene(u64),
     /// **A scene editor's text row**: present the text editor over Settings for that field.
     EditText(TextEditArg),
+    /// **A scene was deleted from its editor**: close Settings and leave the scene's page.
+    SceneDeleted(u64),
 }
 
 /// Any host that carries this bundle. The screens under `screens/` are written against it, so the
@@ -1688,7 +1690,7 @@ pub(crate) enum AppArg {
 pub(crate) const ARG_SHAPE: &str = "AppArg{Login,Profiles,Onboard,Home,Library,Search,Player,Content:{Detail{sid:u32,rk:str},Person{sid:u32,key:str,guid:str,name:str,thumb:str},Collection{sid:u32,rk:str,sec:i64,tag:i64,name:str}},Settings:SettingsPage{Root,Playback,AudioSubtitles,Favourites,Privacy,Legal,About,Document(u8),Preview(u8),ConsentStage(u8),Language,Contribute},FirstRunConsent(u8),LibraryMenu{host:u32,target:{epoch:u32,sid:u32,section:u64},kind:u32,anchor:[u32;4]},\
      PlayerOverlay{Tracks(tab:i32),Info,Chapters,More(quality:bool)},\
      AltSources{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
-     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},PinPad{purpose:u8},TextEdit{scene:u64,field:u8},CollectionAbout,AccountMenu,\
+     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},PinPad{purpose:u8},TextEdit{scene:u64,target:u8},CollectionAbout,AccountMenu,\
      ItemMenu{sid:u32,rk:str,kind:{Card{from_deck:bool,type:u32},Episode{mark:u32},Season{mark:u32}},\
      host:u32,focus:Option<{entry:u32,elem:u32}>,anchor:[u32;4],loaded_episode:bool,from_home:bool},\
      Versions{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
@@ -2134,7 +2136,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
         AppArg::PersonBio,
         AppArg::ImageViewer(crate::screens::image_viewer::ImageViewerArg { sid: 1, gallery: 1 }),
         AppArg::PinPad(PinPadArg { purpose: PinPurpose::Unlock }),
-        AppArg::TextEdit(TextEditArg { scene: 1, field: crate::stash::edit::TextField::Title }),
+        AppArg::TextEdit(TextEditArg { scene: 1, target: TextTarget::Field(crate::stash::edit::TextField::Title) }),
         AppArg::CollectionAbout,
     ];
     // The player's panels are ONE screen with several kinds, and each answers a different
@@ -2402,7 +2404,9 @@ pub(crate) const SCREEN_SHAPES: &[&str] = &[
 // Previous pin: 0x3b19cf236a9657a8.
 // The text editor joined the surfaces (`AppArg::TextEdit`), and Settings gained a scene's editor
 // and its rating page.
-const SCREEN_SHAPES_PIN: u64 = 0xb1df425bae98f86a;
+// Previous pin: 0xb1df425bae98f86a.
+// The text editor also types searches (`TextTarget`), and Settings gained a scene's links pages.
+const SCREEN_SHAPES_PIN: u64 = 0xa27d89b527882b8;
 
 #[cfg(test)]
 mod arg_tests {

@@ -404,3 +404,38 @@ fn live_scene_edits_save_and_read_back() {
     assert_eq!(back, before);
     assert_eq!(edit::take_refresh(), Some(id), "each save asks for the page to be read again");
 }
+
+/// A scene's links: a studio set and cleared, a tag found by name, a new tag created, linked and
+/// unlinked, and everything put back (the made tag destroyed again).
+#[test]
+#[ignore]
+fn live_scene_links_search_create_and_unlink() {
+    use super::edit::{self, Change, Link};
+    let l = need_live!();
+    let c = &l.client;
+    let gql = |doc: &str, vars: serde_json::Value| super::graphql::query(c, &c.current_token(), doc, vars).expect("graphql");
+    let id: u64 = gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }", serde_json::json!({}))
+        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap();
+    let before = edit::read(c, id).expect("the scene reads");
+    // Studio: any studio Stash has, then none, then back.
+    let studios = edit::search(c, Link::Studio, "").expect("studios");
+    if let Some(studio) = studios.first() {
+        let after = edit::save(c, id, &Change::AddLink(Link::Studio, studio.id)).expect("a studio sets");
+        assert_eq!(after.studio.as_ref().map(|s| s.id), Some(studio.id));
+        let after = edit::save(c, id, &Change::SetStudio(None)).expect("the studio clears");
+        assert!(after.studio.is_none());
+        edit::save(c, id, &Change::SetStudio(before.studio.as_ref().map(|s| s.id))).unwrap();
+    }
+    // A new tag: not there by exact name, made, linked, found by part of its name, unlinked.
+    let name = "Native Stash live test tag";
+    assert!(!edit::has_exact(&edit::search(c, Link::Tags, name).unwrap(), name));
+    let tag = edit::create(c, Link::Tags, name).expect("a tag is made");
+    let after = edit::save(c, id, &Change::AddLink(Link::Tags, tag.id)).expect("the tag links");
+    assert!(after.tags.iter().any(|t| t.id == tag.id));
+    assert_eq!(after.tags.len(), before.tags.len() + 1, "the other tags stay");
+    assert!(edit::search(c, Link::Tags, "live test").unwrap().iter().any(|t| t.id == tag.id));
+    let after = edit::save(c, id, &Change::RemoveLink(Link::Tags, tag.id)).expect("the tag unlinks");
+    assert_eq!(after.tags, before.tags);
+    gql("mutation D($id: ID!) { tagDestroy(input: { id: $id }) }", serde_json::json!({ "id": tag.id.to_string() }));
+    assert_eq!(edit::read(c, id).unwrap(), before, "the scene is as it was");
+}

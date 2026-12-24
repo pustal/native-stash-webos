@@ -6,7 +6,10 @@
 //! * its details: title, date, studio code, director and description, each typed on the TV's
 //!   keyboard (`screens::text_edit`);
 //! * its rating (none, or half stars up to five: Stash's `rating100` is stars × 20), its O-count
-//!   (one more, one fewer) and whether it is organized.
+//!   (one more, one fewer) and whether it is organized;
+//! * its links: its studio, its performers and its tags, found by name ([`search`]) and created
+//!   when Stash has none of that name ([`create`]);
+//! * deleting it, with or without its file ([`delete`]).
 //!
 //! Every call here is a **blocking** GraphQL round trip for a worker thread, never for the frame.
 //!
@@ -37,6 +40,37 @@ pub(crate) struct SceneFields {
     pub(crate) organized: bool,
     /// The file's name, which Stash shows for an untitled scene.
     pub(crate) file_name: String,
+    pub(crate) studio: Option<Named>,
+    pub(crate) performers: Vec<Named>,
+    pub(crate) tags: Vec<Named>,
+}
+
+/// A studio, performer or tag a scene links to: its Stash id and name.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Named {
+    pub(crate) id: u64,
+    pub(crate) name: String,
+}
+
+/// A kind of link a scene has.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum Link {
+    /// One studio, or none.
+    Studio,
+    Performers,
+    Tags,
+}
+
+impl Link {
+    /// Stash's names for this kind: the find query, its result list, the create mutation and the
+    /// `SceneUpdateInput` field.
+    fn names(self) -> (&'static str, &'static str, &'static str, &'static str) {
+        match self {
+            Link::Studio => ("findStudios", "studios", "studioCreate", "studio_id"),
+            Link::Performers => ("findPerformers", "performers", "performerCreate", "performer_ids"),
+            Link::Tags => ("findTags", "tags", "tagCreate", "tag_ids"),
+        }
+    }
 }
 
 impl SceneFields {
@@ -91,6 +125,12 @@ pub(crate) enum Change {
     AddO,
     /// One fewer O (nothing below zero).
     RemoveO,
+    /// The scene's studio (`None`: no studio).
+    SetStudio(Option<u64>),
+    /// Link one more performer or tag (a studio is set with [`Change::SetStudio`]).
+    AddLink(Link, u64),
+    /// Unlink a performer or tag.
+    RemoveLink(Link, u64),
 }
 
 /// Why a change was not saved.
@@ -145,7 +185,18 @@ fn query(client: &Client, document: &str, variables: Value) -> Result<Value, Gql
     graphql::query(client, &client.current_token(), document, variables)
 }
 
-const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename }";
+const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename } \
+    studio { id name } performers { id name } tags { id name }";
+
+/// A `{ id name }` object, as Stash answers it.
+fn named(v: &Value) -> Option<Named> {
+    Some(Named { id: v["id"].as_str()?.parse().ok()?, name: v["name"].as_str().unwrap_or_default().to_string() })
+}
+
+/// A list of `{ id name }` objects.
+fn named_list(v: &Value) -> Vec<Named> {
+    v.as_array().into_iter().flatten().filter_map(named).collect()
+}
 
 /// Read Stash's answer for one scene into [`SceneFields`].
 fn fields_of(scene: &Value) -> Option<SceneFields> {
@@ -162,6 +213,9 @@ fn fields_of(scene: &Value) -> Option<SceneFields> {
         o_counter: scene["o_counter"].as_u64().unwrap_or(0) as u32,
         organized: scene["organized"].as_bool().unwrap_or(false),
         file_name: scene["files"][0]["basename"].as_str().unwrap_or_default().to_string(),
+        studio: named(&scene["studio"]),
+        performers: named_list(&scene["performers"]),
+        tags: named_list(&scene["tags"]),
     })
 }
 
@@ -189,6 +243,24 @@ pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFie
         }
         Change::Rating(r) => update(json!({ "id": sid, "rating100": r }))?["sceneUpdate"].clone(),
         Change::Organized(on) => update(json!({ "id": sid, "organized": on }))?["sceneUpdate"].clone(),
+        Change::SetStudio(studio) => {
+            update(json!({ "id": sid, "studio_id": studio.map(|n| n.to_string()) }))?["sceneUpdate"].clone()
+        }
+        Change::AddLink(link, n) | Change::RemoveLink(link, n) => {
+            // Stash takes the whole list: read it now, so a change made elsewhere is kept.
+            let now = read(client, id)?;
+            let mut ids: Vec<u64> = match link {
+                Link::Performers => now.performers.iter().map(|p| p.id).collect(),
+                Link::Tags => now.tags.iter().map(|t| t.id).collect(),
+                Link::Studio => return save(client, id, &Change::SetStudio(matches!(change, Change::AddLink(..)).then_some(*n))),
+            };
+            ids.retain(|i| i != n);
+            if matches!(change, Change::AddLink(..)) {
+                ids.push(*n);
+            }
+            let list: Vec<String> = ids.iter().map(u64::to_string).collect();
+            update(json!({ "id": sid, link.names().3: list }))?["sceneUpdate"].clone()
+        }
         Change::AddO | Change::RemoveO => {
             let name = if *change == Change::AddO { "sceneAddO" } else { "sceneDeleteO" };
             query(client, &format!("mutation O($id: ID!) {{ {name}(id: $id) {{ count }} }}"), json!({ "id": sid }))?;
@@ -198,6 +270,81 @@ pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFie
     let fields = fields_of(&scene).ok_or(EditError::Gql(GqlError::Malformed))?;
     saved(id);
     Ok(fields)
+}
+
+/// Studios, performers or tags whose names contain `query`, by name, at most [`SEARCH_LIMIT`].
+/// **Blocking.**
+pub(crate) fn search(client: &Client, link: Link, query: &str) -> Result<Vec<Named>, GqlError> {
+    let (find, list, _, _) = link.names();
+    let data = query_gql(client, &format!(
+        "query Find($q: String!, $n: Int!) {{ {find}(filter: {{ q: $q, per_page: $n, sort: \"name\", direction: ASC }}) {{ {list} {{ id name }} }} }}"),
+        json!({ "q": query.trim(), "n": SEARCH_LIMIT }))?;
+    Ok(named_list(&data[find][list]))
+}
+
+/// The most results a search lists.
+pub(crate) const SEARCH_LIMIT: i64 = 40;
+
+/// Make a studio, performer or tag of this name (name only, as Stash for webOS's pickers do).
+/// **Blocking.**
+pub(crate) fn create(client: &Client, link: Link, name: &str) -> Result<Named, GqlError> {
+    let (_, _, mutation, _) = link.names();
+    let input_type = match link { Link::Studio => "StudioCreateInput", Link::Performers => "PerformerCreateInput", Link::Tags => "TagCreateInput" };
+    let data = query_gql(client, &format!("mutation Create($input: {input_type}!) {{ {mutation}(input: $input) {{ id name }} }}"),
+        json!({ "input": { "name": name.trim() } }))?;
+    named(&data[mutation]).ok_or(GqlError::Malformed)
+}
+
+/// Is one of `results` named exactly `query` (ignoring case and surrounding spaces)? Then there is
+/// nothing to create.
+pub(crate) fn has_exact(results: &[Named], query: &str) -> bool {
+    let q = query.trim().to_lowercase();
+    results.iter().any(|n| n.name.trim().to_lowercase() == q)
+}
+
+/// Delete scene `id` from Stash, and its file from disk too when `with_file`. Stash's generated
+/// files (covers, previews) go either way. **Blocking.**
+pub(crate) fn delete(client: &Client, id: u64, with_file: bool) -> Result<(), GqlError> {
+    let data = query_gql(client, "mutation Delete($input: SceneDestroyInput!) { sceneDestroy(input: $input) }",
+        json!({ "input": { "id": id.to_string(), "delete_file": with_file, "delete_generated": true } }))?;
+    if data["sceneDestroy"].as_bool() == Some(true) { Ok(()) } else { Err(GqlError::Malformed) }
+}
+
+fn query_gql(client: &Client, document: &str, variables: Value) -> Result<Value, GqlError> {
+    query(client, document, variables)
+}
+
+/// A name typed to search for, waiting for its links page to show the results.
+static QUERY: Mutex<Option<(u64, Link, String)>> = Mutex::new(None);
+
+/// Keep `query` as the search for scene `id`'s `link` (the text editor, on OK).
+pub(crate) fn set_query(id: u64, link: Link, query: String) {
+    *QUERY.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
+    nj_machine::idle::invalidate();
+}
+
+/// A search typed for scene `id`'s `link` since the last look, once.
+pub(crate) fn take_query(id: u64, link: Link) -> Option<String> {
+    let mut q = QUERY.lock().unwrap_or_else(|e| e.into_inner());
+    match q.as_ref() {
+        Some((i, l, _)) if *i == id && *l == link => q.take().map(|(_, _, s)| s),
+        _ => None,
+    }
+}
+
+/// The search a results page shows: kept once its links page took it ([`take_query`]), so the
+/// results page can read it when it is built and again if the stack rebuilds it.
+static PICK: Mutex<Option<(u64, Link, String)>> = Mutex::new(None);
+
+/// Keep `query` as the search the results page for scene `id`'s `link` shows.
+pub(crate) fn set_pick(id: u64, link: Link, query: String) {
+    *PICK.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
+}
+
+/// The search the results page for scene `id`'s `link` shows.
+pub(crate) fn pick(id: u64, link: Link) -> Option<String> {
+    PICK.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+        .filter(|(i, l, _)| *i == id && *l == link).map(|(_, _, q)| q.clone())
 }
 
 /// What went wrong, for the log.
@@ -285,6 +432,28 @@ mod tests {
         assert_eq!(f.name(), "walk.mp4", "an untitled scene goes by its file");
         assert_eq!(f.text(TextField::Details), "Long");
         assert!(fields_of(&json!({ "id": "x" })).is_none());
+    }
+
+    #[test]
+    fn links_read_from_stashs_answer_and_an_exact_name_needs_no_creating() {
+        let scene = json!({ "id": "1", "studio": { "id": "4", "name": "Acme" },
+            "performers": [{ "id": "2", "name": "Alex" }], "tags": [{ "id": "9", "name": "Night" }, { "id": "x" }] });
+        let f = fields_of(&scene).unwrap();
+        assert_eq!(f.studio, Some(Named { id: 4, name: "Acme".into() }));
+        assert_eq!(f.performers.len(), 1);
+        assert_eq!(f.tags, [Named { id: 9, name: "Night".into() }], "an entry without a number id is skipped");
+        assert!(fields_of(&json!({ "id": "1", "studio": null })).unwrap().studio.is_none());
+        assert!(has_exact(&f.tags, "  night "));
+        assert!(!has_exact(&f.tags, "Nigh"));
+    }
+
+    #[test]
+    fn a_typed_search_is_taken_once_by_its_own_page() {
+        let _guard = nj_base::testlock::serial();
+        set_query(3, Link::Tags, "nig".into());
+        assert_eq!(take_query(3, Link::Performers), None, "another page's");
+        assert_eq!(take_query(3, Link::Tags).as_deref(), Some("nig"));
+        assert_eq!(take_query(3, Link::Tags), None, "once");
     }
 
     #[test]

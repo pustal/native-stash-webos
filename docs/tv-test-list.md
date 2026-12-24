@@ -127,3 +127,22 @@ TV: · webOS:
 - [ ] Each change shows in Stash's web interface straight away.
 - [ ] Closing the editor, the scene's page shows the new rating.
 - [ ] The same from a scene opened inside a performer's or tag's page.
+
+## 0.7.0 — a scene's studio, performers and tags; deleting
+
+TV: · webOS:
+
+- [ ] The scene page's rating shows as a gold star and a number (no "TMDB").
+- [ ] The editor's Links section shows the studio's name and the number of
+      performers and tags.
+- [ ] ★ Tags → *Add a tag*: the keyboard opens empty; type part of a name, OK →
+      the list of matching tags, the scene's own ticked.
+- [ ] Picking one adds it and returns to the Tags page.
+- [ ] A name Stash doesn't have offers *Create “name”*, which makes and adds it.
+- [ ] OK on a tag in the Tags page removes it.
+- [ ] The same for performers.
+- [ ] Studio: *Choose a studio* sets it; *No studio* clears it.
+- [ ] *Delete scene* asks for a second OK, then closes the editor and leaves the
+      scene's page; the file is still on disk (Stash can scan it back in).
+- [ ] *Delete scene and its file* deletes the file too.
+- [ ] After an edit or a delete, Home's rows show the change.

@@ -2543,6 +2543,19 @@ pub(crate) fn open_text_edit(d: &mut Dispatcher<AppHost>, arg: crate::screens::r
     d.request(MachineId::Nav, NavOp::Present(AppArg::TextEdit(arg)));
 }
 
+/// **A Stash scene was deleted from its editor**: close Settings, and step back off the scene's
+/// page when it is the one on top (the page a deleted scene leaves would answer nothing). A scene
+/// page further down the stack is left for its own refetch to find gone.
+pub(crate) fn leave_deleted_scene(d: &mut Dispatcher<AppHost>, scene: u64) {
+    dismiss_surfaces(d);
+    let on_top = d.nav.top_page().is_some_and(|e| matches!(&e.arg,
+        AppArg::Content(crate::screens::registry::ContentArg::Detail { rk, .. })
+            if crate::stash::edit::editable_scene_of_key(rk) == Some(scene)));
+    if on_top {
+        nav_pop(d);
+    }
+}
+
 /// Is the PIN keypad up (any phase but hidden)?
 pub(crate) fn pin_pad_up(d: &Dispatcher<AppHost>) -> bool {
     surface_up(d, |a| matches!(a, AppArg::PinPad(_)))

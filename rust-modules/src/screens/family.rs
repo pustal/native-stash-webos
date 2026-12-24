@@ -99,6 +99,11 @@ pub(crate) enum SettingsPage {
     EditScene(u64),
     /// That scene's rating choices (`screens::stash_edit`), pushed from its editor.
     EditRating(u64),
+    /// That scene's studio, performers or tags (`screens::stash_edit`), pushed from its editor.
+    EditLinks(u64, crate::stash::edit::Link),
+    /// What Stash has of a typed name, for one of those links (`screens::stash_edit`), pushed
+    /// from the links page.
+    PickLink(u64, crate::stash::edit::Link),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -174,6 +179,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::PinLock => 115,
             SettingsPage::EditScene(_) => 116,
             SettingsPage::EditRating(_) => 117,
+            SettingsPage::EditLinks(..) => 118,
+            SettingsPage::PickLink(..) => 119,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -216,9 +223,11 @@ impl LogicalState for SettingsPage {
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
             SettingsPage::EditScene(_) | SettingsPage::EditRating(_) => 0,
+            SettingsPage::EditLinks(_, link) | SettingsPage::PickLink(_, link) => *link as u8,
         });
         // The scene is the page's identity: two scenes' editors are two documents.
-        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) = self {
+        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id)
+            | SettingsPage::EditLinks(id, _) | SettingsPage::PickLink(id, _) = self {
             w.u64(*id);
         }
     }
@@ -242,9 +251,14 @@ impl LogicalState for SettingsPage {
             SettingsPage::PinLock => "pin-lock",
             SettingsPage::EditScene(_) => "edit-scene",
             SettingsPage::EditRating(_) => "edit-rating",
+            SettingsPage::EditLinks(..) => "edit-links",
+            SettingsPage::PickLink(..) => "pick-link",
         });
         if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{id}]"));
+        }
+        if let SettingsPage::EditLinks(id, link) | SettingsPage::PickLink(id, link) = self {
+            out.push_str(&format!("[{id} {link:?}]"));
         }
         if let SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) = self {
             out.push_str(&format!("[{i}]"));
@@ -408,6 +422,8 @@ mod tests {
             SettingsPage::PinLock,
             SettingsPage::EditScene(1),
             SettingsPage::EditRating(1),
+            SettingsPage::EditLinks(1, crate::stash::edit::Link::Tags),
+            SettingsPage::PickLink(1, crate::stash::edit::Link::Tags),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

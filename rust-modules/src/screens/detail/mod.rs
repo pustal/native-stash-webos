@@ -3017,6 +3017,7 @@ fn rating_scale(art: crate::metadata::RatingArt) -> crate::ui::fmt::RatingScale 
         | A::PopcornUpright
         | A::PopcornSpilled
         | A::Tmdb => RatingScale::Percent,
+        A::Stars => RatingScale::Stars,
     }
 }
 
@@ -3036,6 +3037,9 @@ mod rating_scale_tests {
         assert_eq!(score(RatingArt::Tmdb, 7.8), "78%");
         assert_eq!(score(RatingArt::Imdb, 7.4), "7.4");
         assert_eq!(score(RatingArt::TomatoFresh, 10.0), "100%");
+        assert_eq!(score(RatingArt::Stars, 7.0), "3.5", "a Stash 70 is three and a half stars");
+        assert_eq!(score(RatingArt::Stars, 8.0), "4");
+        assert_eq!(score(RatingArt::Stars, 8.4), "4", "to the nearest half star");
     }
 }
 
@@ -3057,12 +3061,14 @@ fn rating_mark(art: crate::metadata::RatingArt) -> &'static [crate::ui::widgets:
     ];
     static CROWD_UP: &[MarkLayer] = &[(Icon::Crowd, theme::RATING_AUDIENCE)];
     static CROWD_DOWN: &[MarkLayer] = &[(Icon::Crowd, theme::RATING_MUTED)];
+    static STAR: &[MarkLayer] = &[(Icon::Star, theme::RATING_CERTIFIED)];
     match art {
         A::TomatoFresh => FRESH,
         A::TomatoCertified => CERTIFIED,
         A::TomatoRotten => ROTTEN,
         A::PopcornUpright => CROWD_UP,
         A::PopcornSpilled => CROWD_DOWN,
+        A::Stars => STAR,
         A::Imdb | A::Tmdb => &[],
     }
 }

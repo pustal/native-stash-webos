@@ -1306,6 +1306,9 @@ pub(crate) enum RatingArt {
     PopcornSpilled,
     Imdb,
     Tmdb,
+    /// A Stash rating, shown as stars out of five (Stash's `rating100` arrives as 0–10, so a 7.0 is
+    /// three and a half stars). Native Stash's own `stash://image.rating`: Stash has no provider.
+    Stars,
 }
 
 impl RatingArt {
@@ -1333,6 +1336,7 @@ impl RatingArt {
             },
             "imdb" => Some(RatingArt::Imdb),
             "themoviedb" | "tmdb" => Some(RatingArt::Tmdb),
+            "stash" => Some(RatingArt::Stars),
             _ => None,
         }
     }
@@ -1354,6 +1358,7 @@ impl RatingArt {
             RatingArt::TomatoFresh | RatingArt::TomatoCertified | RatingArt::TomatoRotten => 1,
             RatingArt::PopcornUpright | RatingArt::PopcornSpilled => 2,
             RatingArt::Tmdb => 3,
+            RatingArt::Stars => 4,
         }
     }
 
@@ -1375,6 +1380,8 @@ impl RatingArt {
             | RatingArt::PopcornUpright
             | RatingArt::PopcornSpilled => "ROTTEN TOMATOES",
             RatingArt::Tmdb => "TMDB",
+            // No caption: the star mark says what the number is.
+            RatingArt::Stars => "",
         }
     }
 }

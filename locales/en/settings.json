@@ -1500,5 +1500,116 @@
   "settings.stash_edit.bad_date": {
     "value": "Type the date as YYYY-MM-DD, or leave it empty.",
     "description": "Text editor line: the typed date is not a date"
+  },
+  "settings.stash_edit.links_section": {
+    "value": "Links",
+    "description": "Scene editor section heading: studio, performers, tags"
+  },
+  "settings.stash_edit.studio": {
+    "value": "Studio",
+    "description": "Scene editor row and page title: the scene's studio"
+  },
+  "settings.stash_edit.performers": {
+    "value": "Performers",
+    "description": "Scene editor row and page title: the scene's performers"
+  },
+  "settings.stash_edit.tags": {
+    "value": "Tags",
+    "description": "Scene editor row and page title: the scene's tags"
+  },
+  "settings.stash_edit.choose_studio": {
+    "value": "Choose a studio",
+    "description": "Links page row: pick a studio by name"
+  },
+  "settings.stash_edit.add_performer": {
+    "value": "Add a performer",
+    "description": "Links page row: add a performer by name"
+  },
+  "settings.stash_edit.add_tag": {
+    "value": "Add a tag",
+    "description": "Links page row: add a tag by name"
+  },
+  "settings.stash_edit.no_studio": {
+    "value": "No studio",
+    "description": "Links page row: remove the scene's studio"
+  },
+  "settings.stash_edit.links_copy_studio": {
+    "value": "The scene's studio. Choose one by name, or none.",
+    "description": "Studio page text"
+  },
+  "settings.stash_edit.links_copy": {
+    "value": "OK on a name removes it from the scene.",
+    "description": "Performers/tags page text"
+  },
+  "settings.stash_edit.find_studio": {
+    "value": "Find a studio",
+    "description": "Text editor title: searching for a studio"
+  },
+  "settings.stash_edit.find_performer": {
+    "value": "Find a performer",
+    "description": "Text editor title: searching for a performer"
+  },
+  "settings.stash_edit.find_tag": {
+    "value": "Find a tag",
+    "description": "Text editor title: searching for a tag"
+  },
+  "settings.stash_edit.find_hint": {
+    "value": "Type part of the name, then OK.",
+    "description": "Text editor line when searching"
+  },
+  "settings.stash_edit.pick_searching": {
+    "value": "Searching Stash…",
+    "description": "Results page text while searching"
+  },
+  "settings.stash_edit.pick_copy": {
+    "value": "OK adds it to the scene.",
+    "description": "Results page text"
+  },
+  "settings.stash_edit.pick_nothing": {
+    "value": "Nothing in Stash has that name. You can create it.",
+    "description": "Results page text when nothing matched"
+  },
+  "settings.stash_edit.pick_failed": {
+    "value": "The search did not work. Check that Stash is running.",
+    "description": "Results page text when the search failed"
+  },
+  "settings.stash_edit.create": {
+    "value": "Create “{name}”",
+    "description": "Results page row: make a new studio, performer or tag with the typed name",
+    "args": {
+      "name": "str"
+    }
+  },
+  "settings.stash_edit.delete_section": {
+    "value": "Delete",
+    "description": "Scene editor section heading"
+  },
+  "settings.stash_edit.delete": {
+    "value": "Delete scene",
+    "description": "Scene editor row"
+  },
+  "settings.stash_edit.delete_detail": {
+    "value": "Removes it from Stash. Its file stays.",
+    "description": "Scene editor row detail"
+  },
+  "settings.stash_edit.delete_files": {
+    "value": "Delete scene and its file",
+    "description": "Scene editor row"
+  },
+  "settings.stash_edit.delete_files_detail": {
+    "value": "Also deletes the file from disk.",
+    "description": "Scene editor row detail"
+  },
+  "settings.stash_edit.delete_confirm": {
+    "value": "Press OK again to delete the scene from Stash. This cannot be undone.",
+    "description": "Scene editor text asking to confirm a delete"
+  },
+  "settings.stash_edit.delete_files_confirm": {
+    "value": "Press OK again to delete the scene and its file from disk. This cannot be undone.",
+    "description": "Scene editor text asking to confirm deleting the file too"
+  },
+  "settings.stash_edit.delete_failed": {
+    "value": "The scene could not be deleted. Check that Stash is running, then try again.",
+    "description": "Scene editor text when the delete failed"
   }
 }

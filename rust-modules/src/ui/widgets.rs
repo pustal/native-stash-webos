@@ -7762,7 +7762,8 @@ pub(crate) fn rating_group_w(
     if caption.contains('\0') {
         return 0.0;
     }
-    let mut w = measure.width_str(caption, theme::size::MICRO, true) + RATING_CAPTION_GAP;
+    // An empty caption (a Stash rating's: its star says what it is) takes no room at all.
+    let mut w = if caption.is_empty() { 0.0 } else { measure.width_str(caption, theme::size::MICRO, true) + RATING_CAPTION_GAP };
     for (i, cell) in cells.iter().enumerate() {
         if i > 0 {
             w += RATING_PAIR_GAP;
@@ -7812,7 +7813,9 @@ pub(crate) fn rating_group(
         0,
         1,
     );
-    bx += measure.width(&cap, theme::size::MICRO, true) + RATING_CAPTION_GAP;
+    if !caption.is_empty() {
+        bx += measure.width(&cap, theme::size::MICRO, true) + RATING_CAPTION_GAP;
+    }
 
     for (i, cell) in cells.iter().enumerate() {
         if i > 0 {
