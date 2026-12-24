@@ -784,35 +784,35 @@ mod tests {
     fn the_footer_pluralises_each_kind_and_says_nothing_about_nothing() {
         assert_eq!(
             library_line(1, 0).as_deref(),
-            Some("1 film in this library")
+            Some("1 scene in this library")
         );
         assert_eq!(
             library_line(4, 0).as_deref(),
-            Some("4 films in this library")
+            Some("4 scenes in this library")
         );
         assert_eq!(
             library_line(0, 1).as_deref(),
-            Some("1 show in this library")
+            Some("1 collection in this library")
         );
         assert_eq!(
             library_line(0, 9).as_deref(),
-            Some("9 shows in this library")
+            Some("9 collections in this library")
         );
         // both kinds: each is pluralised on its OWN count, which is the case a single plural flag
         // gets wrong
         assert_eq!(
             library_line(1, 3).as_deref(),
-            Some("1 film and 3 shows in this library")
+            Some("1 scene and 3 collections in this library")
         );
         assert_eq!(
             library_line(2, 1).as_deref(),
-            Some("2 films and 1 show in this library")
+            Some("2 scenes and 1 collection in this library")
         );
         assert_eq!(
             library_line(1, 1).as_deref(),
-            Some("1 film and 1 show in this library")
+            Some("1 scene and 1 collection in this library")
         );
-        // nothing in the library is not "0 films" — a count of zero reads as a failed fetch
+        // nothing in the library is not "0 scenes" — a count of zero reads as a failed fetch
         assert!(library_line(0, 0).is_none());
     }
 

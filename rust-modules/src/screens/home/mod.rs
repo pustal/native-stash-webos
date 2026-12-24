@@ -2634,16 +2634,15 @@ fn hero_content(hero: &PmsMovie, p: Painter, dx: f32, measure: &dyn Measure) {
         text.push_str(&hero.title);
         text
     } else {
-        format!(
-            "{} \u{b7} {} \u{b7} {}",
-            if hero.kind == 1 { nj_platform::i18n::msg::browse_kind_show() } else { nj_platform::i18n::msg::browse_kind_movie() },
-            hero.year,
-            if hero.rating.is_empty() {
-                nj_platform::i18n::msg::browse_detail_unrated()
-            } else {
-                &hero.rating
-            }
-        )
+        // Kind, year and content rating. A Stash scene has no content rating, so a missing one is
+        // left out rather than shown as "NR" on every scene.
+        let kind = if hero.kind == 1 { nj_platform::i18n::msg::browse_kind_show() } else { nj_platform::i18n::msg::browse_kind_movie() };
+        let mut text = format!("{} \u{b7} {}", kind, hero.year);
+        if !hero.rating.is_empty() {
+            text.push_str(" \u{b7} ");
+            text.push_str(&hero.rating);
+        }
+        text
     };
     let meta_view = TextView::new(&meta, theme::size::BODY, theme::TEXT_SECONDARY).max_lines(1);
     let meta_h = meta_view.measure_h(HERO_COL_W);

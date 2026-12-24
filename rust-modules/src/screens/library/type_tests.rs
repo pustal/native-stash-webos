@@ -38,7 +38,7 @@ fn every_library_kind_offers_the_type_selector_and_it_opens_its_own_menu() {
     let movie_page = movies.screen();
     assert_eq!(movie_page.toolbar_elems(), [TYPE, SORT, FILTER], "Movies / Collections is a real choice");
     assert!(<LibraryScreen as Focusable<HostFixture>>::place(&movie_page, &TYPE, &movies.cx(None), At::Drawn).is_some());
-    assert_eq!(movie_page.toolbar_chip(TYPE, &movies.cx(None)).value.to_str().unwrap(), " · Movies");
+    assert_eq!(movie_page.toolbar_chip(TYPE, &movies.cx(None)).value.to_str().unwrap(), " · Scenes");
     let fixture = tv_fixture(LibraryType::Primary, 36);
     let mut page = tv_page(&fixture);
     assert_eq!(page.toolbar_elems(), [TYPE, SORT, FILTER]);
@@ -93,7 +93,7 @@ fn empty_episode_results_keep_type_selector_available() {
     assert_eq!(page.readout, Readout::Empty);
     assert!(page.layout.grid_head);
     assert!(<LibraryScreen as Focusable<HostFixture>>::place(&page, &TYPE, &fixture.cx(None), At::Drawn).is_some());
-    assert_eq!(page.toolbar_chip(TYPE, &fixture.cx(None)).value.to_str().unwrap(), " · Episodes");
+    assert_eq!(page.toolbar_chip(TYPE, &fixture.cx(None)).value.to_str().unwrap(), " · Scenes");
 }
 
 #[test]
@@ -114,9 +114,9 @@ fn the_type_menu_command_requests_the_type_menu() {
 fn empty_tv_library_names_the_selected_listing_type() {
     let _guard = nj_base::testlock::serial();
     for (kind, expected) in [
-        (LibraryType::Primary, "No shows in Television"),
-        (LibraryType::Seasons, "No seasons in Television"),
-        (LibraryType::Episodes, "No episodes in Television"),
+        (LibraryType::Primary, "Nothing in Television"),
+        (LibraryType::Seasons, "No parts in Television"),
+        (LibraryType::Episodes, "No scenes in Television"),
     ] {
         let fixture = tv_fixture(kind, 0);
         let mut page = tv_page(&fixture);

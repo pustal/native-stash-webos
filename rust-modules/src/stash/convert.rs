@@ -41,6 +41,16 @@ fn day_to_date(day: &str) -> Option<String> {
     ok.then(|| format!("{d}T00:00:00.0000000Z"))
 }
 
+/// A Stash day as an item's `PremiereDate` and `ProductionYear`.
+pub(crate) fn insert_day(obj: &mut Map<String, Value>, day: &str) {
+    if let Some(date) = day_to_date(day) {
+        obj.insert("PremiereDate".into(), json!(date));
+    }
+    if let Some(y) = year_of(day) {
+        obj.insert("ProductionYear".into(), json!(y));
+    }
+}
+
 /// The year of a Stash day.
 fn year_of(day: &str) -> Option<i64> {
     day.get(..4)?.parse().ok()
@@ -48,14 +58,14 @@ fn year_of(day: &str) -> Option<i64> {
 
 /// A short, stable image tag for an object's artwork: changes when the object does, so a new
 /// cover is fetched again and an unchanged one comes from the TV's image cache.
-fn image_tag(v: &Value) -> String {
+pub(crate) fn image_tag(v: &Value) -> String {
     let basis = format!("{}:{}", text(v, "id").unwrap_or(""), text(v, "updated_at").unwrap_or(""));
     format!("{:012x}", ids::server_number(&basis))
 }
 
 /// Whether a Stash image path is a real image rather than Stash's placeholder artwork, which
 /// Stash marks with `default=true` (a performer or studio without a picture of its own).
-fn has_own_image(path: Option<&str>) -> bool {
+pub(crate) fn has_own_image(path: Option<&str>) -> bool {
     path.is_some_and(|p| !p.contains("default=true"))
 }
 
@@ -96,18 +106,27 @@ pub(crate) fn query_result(items: Vec<Value>, total: i64, start: i64) -> Value {
     json!({ "Items": items, "TotalRecordCount": total.max(0), "StartIndex": start.max(0) })
 }
 
-/// The library views: *Scenes* (shown as a movie library) and *Groups* (collections).
-pub(crate) fn views(server_id: &str) -> Vec<Value> {
-    vec![
-        json!({
-            "Id": ids::guid(Kind::View, ids::SCENES_VIEW), "Name": "Scenes", "ServerId": server_id,
-            "Type": "CollectionFolder", "CollectionType": "movies", "IsFolder": true,
-        }),
-        json!({
-            "Id": ids::guid(Kind::View, ids::GROUPS_VIEW), "Name": "Groups", "ServerId": server_id,
-            "Type": "CollectionFolder", "CollectionType": "boxsets", "IsFolder": true,
-        }),
-    ]
+/// The library views. *Scenes* and *Markers* are movie libraries (they share the app's *Scenes*
+/// tab); *Groups*, *Performers*, *Studios*, *Tags* and *Saved filters* are series libraries (they
+/// share its *Collections* tab), because each of their items is a series of scenes
+/// ([`super::series`]). *Saved filters* is only listed when the server has one.
+pub(crate) fn views(server_id: &str, with_saved: bool) -> Vec<Value> {
+    let view = |n: u64, name: &str, kind: &str| json!({
+        "Id": ids::guid(Kind::View, n), "Name": name, "ServerId": server_id,
+        "Type": "CollectionFolder", "CollectionType": kind, "IsFolder": true,
+    });
+    let mut list = vec![
+        view(ids::SCENES_VIEW, "Scenes", "movies"),
+        view(ids::MARKERS_VIEW, "Markers", "movies"),
+        view(ids::GROUPS_VIEW, "Groups", "tvshows"),
+        view(ids::PERFORMERS_VIEW, "Performers", "tvshows"),
+        view(ids::STUDIOS_VIEW, "Studios", "tvshows"),
+        view(ids::TAGS_VIEW, "Tags", "tvshows"),
+    ];
+    if with_saved {
+        list.push(view(ids::SAVED_VIEW, "Saved filters", "tvshows"));
+    }
+    list
 }
 
 /// The media source of a scene: its primary file, its streams and what playing it allows.
@@ -185,8 +204,10 @@ pub(crate) fn scene(s: &Value, server_id: &str) -> Option<Value> {
         "MediaType": "Video",
         "IsFolder": false,
         "ParentId": ids::guid(Kind::View, ids::SCENES_VIEW),
+        // Stash's tags are the app's genres (its first filter, shown as *Tag*); the app's tags
+        // carry the studio (its second filter, shown as *Studio*), see `gateway::studio_ids`.
         "Genres": tags,
-        "Tags": tags,
+        "Tags": studio_names(s),
         "ImageTags": { "Primary": tag },
         "BackdropImageTags": [tag],
     });
@@ -247,6 +268,11 @@ pub(crate) fn scene(s: &Value, server_id: &str) -> Option<Value> {
     }
     obj.insert("Chapters".into(), json!(chapters(s)));
     Some(item)
+}
+
+/// A scene's studio name, as a one-name list (none without a studio).
+fn studio_names(s: &Value) -> Vec<&str> {
+    s.get("studio").and_then(|st| text(st, "name")).into_iter().collect()
 }
 
 /// The viewer's progress in a scene: resume point, plays, and the last time it was played.
@@ -314,49 +340,6 @@ pub(crate) fn performer(p: &Value, server_id: &str) -> Option<Value> {
     }
     if let Some(n) = number(p, "scene_count") {
         obj.insert("ChildCount".into(), json!(n as i64));
-    }
-    Some(item)
-}
-
-/// A group as a `BoxSet` (collection): its front cover as the poster, its back cover as the
-/// backdrop, and its scenes as the members (listed by `ParentId`).
-pub(crate) fn group(g: &Value, server_id: &str) -> Option<Value> {
-    let id = ids::guid_of_str(Kind::Group, text(g, "id")?)?;
-    let name = text(g, "name")?.to_string();
-    let tag = image_tag(g);
-    let mut item = json!({
-        "Id": id, "Name": name, "SortName": name.to_lowercase(), "ServerId": server_id,
-        "Type": "BoxSet", "IsFolder": true, "MediaType": "Video",
-        "ParentId": ids::guid(Kind::View, ids::GROUPS_VIEW),
-    });
-    let obj = item.as_object_mut()?;
-    let mut images = Map::new();
-    if has_own_image(text(g, "front_image_path")) {
-        images.insert("Primary".into(), json!(tag));
-    }
-    obj.insert("ImageTags".into(), Value::Object(images));
-    if has_own_image(text(g, "back_image_path")) {
-        obj.insert("BackdropImageTags".into(), json!([tag]));
-    }
-    if let Some(s) = text(g, "synopsis") {
-        obj.insert("Overview".into(), json!(s));
-    }
-    if let Some(day) = text(g, "date") {
-        if let Some(date) = day_to_date(day) {
-            obj.insert("PremiereDate".into(), json!(date));
-        }
-        if let Some(y) = year_of(day) {
-            obj.insert("ProductionYear".into(), json!(y));
-        }
-    }
-    if let Some(n) = number(g, "scene_count") {
-        obj.insert("ChildCount".into(), json!(n as i64));
-        obj.insert("RecursiveItemCount".into(), json!(n as i64));
-    }
-    if let Some(studio) = g.get("studio").filter(|v| v.is_object()) {
-        if let (Some(sname), Some(sid)) = (text(studio, "name"), text(studio, "id").and_then(|i| ids::guid_of_str(Kind::Studio, i))) {
-            obj.insert("Studios".into(), json!([{ "Name": sname, "Id": sid }]));
-        }
     }
     Some(item)
 }

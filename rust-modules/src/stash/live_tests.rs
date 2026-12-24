@@ -6,7 +6,8 @@
 //! STASH_URL=http://127.0.0.1:9999 STASH_KEY=… cargo +nightly test --lib stash::live_tests -- --ignored --test-threads=1
 //! ```
 //!
-//! `STASH_KEY` is the server's API key; leave it unset for a Stash without a password. Use a test
+//! `STASH_KEY` is the server's API key; leave it unset for a Stash without a password. Set
+//! `STASH_USER` and `STASH_PASSWORD` as well to test the username-and-password sign-in. Use a test
 //! library: the playback test writes a resume point and play counts. The tests print counts and
 //! verdicts only, never titles, paths or keys.
 use crate::catalog::{Client, Origin, SectionQuery, TimelineReport, TimelineState, TranscodeOffset, TranscodeSpec};
@@ -132,15 +133,9 @@ fn live_home_detail_people_groups_and_search() {
         eprintln!("person: bio {} born {}", !profile.bio.is_empty(), !profile.born.is_empty());
     }
 
-    // Groups are collections, their scenes in running order.
+    // Groups are series now, not collections: no collections are listed.
     if let crate::catalog::collections::CollectionOutcome::Ok(groups) = j.section_collections(0, 0, 20) {
-        eprintln!("groups: {}", groups.metadata.len());
-        if let Some(g) = groups.metadata.first() {
-            match j.collection_members(&g.rating_key, 0, 0) {
-                crate::catalog::collections::CollectionOutcome::Ok(m) => eprintln!("group members: {}", m.items.len()),
-                _ => panic!("a group's members could not be read"),
-            }
-        }
+        assert!(groups.metadata.is_empty(), "groups are listed as series");
     }
 
     let q: String = d.title.chars().take(4).collect();
@@ -206,4 +201,125 @@ fn live_playback_reports_and_watched_state() {
     assert!(c.metadata(&rk).unwrap().view_count > 0);
     assert!(c.unscrobble(&rk));
     assert_eq!(c.metadata(&rk).unwrap().view_count, 0);
+}
+
+/// A username and password sign in to the account's API key, and a wrong password is refused.
+#[test]
+#[ignore]
+fn live_username_and_password_sign_in_yields_the_api_key() {
+    let (Ok(url), Ok(user), Ok(password)) = (std::env::var("STASH_URL"), std::env::var("STASH_USER"), std::env::var("STASH_PASSWORD")) else {
+        eprintln!("STASH_URL / STASH_USER / STASH_PASSWORD unset — skipping");
+        return;
+    };
+    let _serial = nj_base::testlock::serial();
+    super::set_active_for_test(true);
+    let origin = Origin::parse(&url).expect("an address");
+    // The sign-in form goes through libcurl, which the app starts at boot.
+    assert!(nj_net::net::global_init(), "libcurl starts");
+    auth::probe(&origin, CLIENT_ID).expect("the address is a Stash server");
+    let s = auth::sign_in_with_password(&origin, CLIENT_ID, &user, &password).expect("sign-in with username and password");
+    if let Ok(key) = std::env::var("STASH_KEY") {
+        assert_eq!(s.token, key, "the stored credential is the account's API key");
+    }
+    assert!(!s.token.contains(&password), "the password is not what is stored");
+    let refused = auth::sign_in_with_password(&origin, CLIENT_ID, &user, "not-the-password");
+    assert!(refused.is_err(), "a wrong password is refused");
+    eprintln!("password sign-in: ok, wrong password: refused");
+    super::set_active_for_test(false);
+}
+
+/// The ids of a series library's listing (`ParentId` = one of the series views).
+fn series_in(j: &crate::jf::Jf<'_>, view: u64) -> Vec<crate::jf::models::BaseItemDto> {
+    let path = format!("/Items?ParentId={}&IncludeItemTypes=Series&Recursive=true&SortBy=SortName&Limit=50", super::ids::guid(super::ids::Kind::View, view));
+    j.get::<crate::jf::models::QueryResult<crate::jf::models::BaseItemDto>>(&path).expect("a series listing").items
+}
+
+/// Groups, performers, studios, tags and saved filters are series: seasons, episodes in the
+/// source's order, Play's starting scene, a shuffle's draw, and Previous/Next around a scene.
+#[test]
+#[ignore]
+fn live_series_libraries_play_all_and_shuffle() {
+    let l = need_live!();
+    let c = &l.client;
+    let j = c.jf().expect("a seat");
+    let views: Vec<String> = c.sections().expect("sections").directory.iter().map(|d| d.title.clone()).collect();
+    eprintln!("libraries: {views:?}");
+    for name in ["Scenes", "Markers", "Groups", "Performers", "Studios", "Tags"] {
+        assert!(views.iter().any(|v| v == name), "a {name} library");
+    }
+    for (name, view) in [("groups", super::ids::GROUPS_VIEW), ("performers", super::ids::PERFORMERS_VIEW),
+        ("studios", super::ids::STUDIOS_VIEW), ("tags", super::ids::TAGS_VIEW), ("saved filters", super::ids::SAVED_VIEW)] {
+        let list = series_in(&j, view);
+        eprintln!("{name}: {} series", list.len());
+        let Some(first) = list.first() else { continue };
+        assert_eq!(first.kind, "Series");
+        let rk = ids::rating_key(&first.id);
+        // The series page: its seasons, then the first season's scenes as episodes.
+        let seasons = j.children(&rk).expect("seasons");
+        assert!(!seasons.metadata.is_empty(), "{name}: a series with scenes has a season");
+        let season_rk = seasons.metadata[0].rating_key.clone();
+        let episodes = j.children(&season_rk).expect("episodes");
+        eprintln!("  {}: {} season(s), {} episode(s) in the first", first.name.len(), seasons.metadata.len(), episodes.metadata.len());
+        assert!(!episodes.metadata.is_empty());
+        assert!(episodes.metadata.iter().all(|e| e.kind == "episode"));
+        let indexes: Vec<i64> = episodes.metadata.iter().map(|e| e.index).collect();
+        assert_eq!(indexes, (1..=indexes.len() as i64).collect::<Vec<_>>(), "{name}: episodes are numbered in order");
+        // Play: the series page's next-up scene is one of its episodes.
+        let detail = j.metadata(&rk).expect("series detail");
+        eprintln!("  next up: {}", detail.on_deck.is_some());
+        // Shuffle: a draw of the series' scenes, each a playable episode.
+        let drawn = c.shuffled_episodes(&rk).expect("a shuffle");
+        assert_eq!(drawn.len(), episodes.metadata.len().min(drawn.len()));
+        assert!(!drawn.is_empty(), "{name}: a shuffle draws scenes");
+        // Previous/Next: the queue around the first episode, in the series' order.
+        let first_ep = &episodes.metadata[0].rating_key;
+        let queue = c.create_play_queue(first_ep, true, &[]).expect("a play queue");
+        eprintln!("  queue around the first: {} row(s)", queue.items.len());
+        assert!(queue.items.iter().any(|r| &r.rk == first_ep));
+        if episodes.metadata.len() > 1 {
+            assert!(queue.items.len() >= 2, "{name}: the next scene is queued after the first");
+        }
+        // Played through a shuffle's order.
+        let ordered = c.create_play_queue(&drawn[0], true, &drawn).expect("an ordered queue");
+        assert!(ordered.items.iter().any(|r| r.rk == drawn[0]));
+        // The episode plays its scene.
+        let ep_detail = c.metadata(first_ep).expect("an episode's detail");
+        assert!(!ep_detail.media.is_empty(), "{name}: an episode carries its scene's file");
+    }
+
+    // A performer's page starts with their own series.
+    let performers = series_in(&j, super::ids::PERFORMERS_VIEW);
+    if let Some(p) = performers.first() {
+        let source = super::ids::series_of(&p.id).expect("a performer series");
+        let super::ids::Source::Performer(n) = source else { panic!("a performer's series names the performer") };
+        let page = j.person_items(&super::ids::guid(super::ids::Kind::Performer, n)).expect("a performer page");
+        assert_eq!(page.first().map(|i| i.kind.as_str()), Some("Series"), "the performer's series comes first");
+        assert!(page.iter().skip(1).all(|i| i.kind == "Movie"));
+    }
+
+    // Search finds series (groups, studios, tags) beside scenes.
+    if let Some(g) = series_in(&j, super::ids::GROUPS_VIEW).first() {
+        let q: String = g.name.chars().take(4).collect();
+        let s = j.search_results(&q, 10).expect("search");
+        let shows = s.groups.iter().find(|(k, _)| *k == "Series").map(|(_, r)| r.len()).unwrap_or(0);
+        eprintln!("search for a group's name: {shows} series");
+        assert!(shows > 0);
+    }
+}
+
+/// Markers are a library of their own; each plays its scene from the marker's moment.
+#[test]
+#[ignore]
+fn live_markers_library() {
+    let l = need_live!();
+    let c = &l.client;
+    let j = c.jf().expect("a seat");
+    let markers = c.sections().expect("sections").directory.iter().find(|d| d.title == "Markers").map(|d| d.key.parse::<i64>().unwrap()).expect("a Markers library");
+    let page = j.section_page(&SectionQuery { section_key: markers, sort: "addedAt:desc", filters: &[], start: 0, size: 10, include_meta: false }, &[], &|| true).expect("markers");
+    eprintln!("markers: {}", page.total);
+    let Some(m) = page.items.first() else { return };
+    let rk = ids::rating_key(&m.id);
+    let d = c.metadata(&rk).expect("a marker's detail");
+    assert!(d.view_offset > 0, "a marker starts at its moment");
+    assert!(!d.media.is_empty(), "a marker carries its scene's file");
 }

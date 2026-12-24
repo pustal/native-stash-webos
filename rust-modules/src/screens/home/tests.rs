@@ -2711,17 +2711,17 @@ fn continue_watching_uses_jellyfin_episode_numbers_and_resume_metadata() {
     let m = episode(12_000_000_000_i64, Some(5), Some(2));
     assert_eq!((m.ep_index, m.season_index, m.resume_ms), (5, 2, 1_200_000));
     assert!(m.resume_frac().is_some());
-    assert_eq!(caption(&m), "S2 · E5 · 25 min left");
-    assert_eq!(caption(&episode(0, Some(5), Some(2))), "S2 · E5 · New episode");
-    assert_eq!(caption(&episode(12_000_000_000_i64, Some(5), Some(0))), "E5 · 25 min left");
-    assert_eq!(caption(&episode(12_000_000_000_i64, Some(5), None)), "E5 · 25 min left");
+    assert_eq!(caption(&m), "P2 · #5 · 25 min left");
+    assert_eq!(caption(&episode(0, Some(5), Some(2))), "P2 · #5 · New scene");
+    assert_eq!(caption(&episode(12_000_000_000_i64, Some(5), Some(0))), "#5 · 25 min left");
+    assert_eq!(caption(&episode(12_000_000_000_i64, Some(5), None)), "#5 · 25 min left");
     assert!(caption(&episode(12_000_000_000_i64, None, Some(2))).starts_with("A very long series title"));
     for offset in [27_000_000_000_i64, 36_000_000_000_i64] {
         let finished = episode(offset, Some(5), Some(2));
         assert!(finished.resume_frac().is_none());
-        assert_eq!(caption(&finished), "S2 · E5 · New episode", "no time promised without a resume bar");
+        assert_eq!(caption(&finished), "P2 · #5 · New scene", "no time promised without a resume bar");
     }
-    let movie = PmsMovie { title: "Movie".into(), dur_ns: 45 * 60 * 1_000_000_000,
+    let movie = PmsMovie { title: "Scene".into(), dur_ns: 45 * 60 * 1_000_000_000,
         resume_ms: 20 * 60_000, ..Default::default() };
     assert_eq!(caption(&movie), "25 min left");
     assert!(card_row::focused_caption(&tile_facts::of(&PmsMovie::default()), true).is_none());

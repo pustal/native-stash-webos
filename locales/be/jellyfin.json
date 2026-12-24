@@ -111,7 +111,7 @@
   "jellyfin.favourites.loading": "Загрузка абранага…",
   "jellyfin.favourites.failed": "Stash не ўдалося загрузіць абранае.",
   "jellyfin.favourites.empty": "Абранага пакуль няма",
-  "jellyfin.favourites.empty_detail": "Тут з’явяцца фільмы, серыялы, серыі і людзі, якіх вы дадалі ў абранае.",
+  "jellyfin.favourites.empty_detail": "Тут з’явяцца выканаўцы, студыі і тэгі, дададзеныя ў абранае.",
   "jellyfin.favourites.add": "У абранае",
   "jellyfin.favourites.remove": "Прыбраць з абранага"
 }

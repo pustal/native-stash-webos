@@ -665,5 +665,5 @@ fn discovery_records_carry_which_libraries_are_assorted() {
 #[test]
 fn an_assorted_library_counts_items_not_films() {
     assert_eq!(count_line(12, SecKind::Movie, true), "12 items");
-    assert_eq!(count_line(12, SecKind::Movie, false), "12 films");
+    assert_eq!(count_line(12, SecKind::Movie, false), "12 scenes");
 }

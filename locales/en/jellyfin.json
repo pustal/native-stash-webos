@@ -80,7 +80,7 @@
     "description": "Stash sign-in: explanation beside the server address field"
   },
   "jellyfin.login.credentials_intro": {
-    "value": "Paste your Stash API key into API key and leave Username empty. You find it in Stash under Settings → Security → API Key. If your Stash has no password, leave both empty.",
+    "value": "Sign in with your Stash username and password. Or leave Username empty and paste your API key (Stash → Settings → Security) as the password. If your Stash has no password, leave both empty.",
     "description": "Stash sign-in: explanation beside the username and password fields"
   },
   "jellyfin.login.quick_connect_intro": {
@@ -100,11 +100,11 @@
     "description": "Stash sign-in: label over the name of the server being signed in to"
   },
   "jellyfin.login.username": {
-    "value": "Username (leave empty)",
+    "value": "Username",
     "description": "Stash sign-in: label over the username field"
   },
   "jellyfin.login.password": {
-    "value": "API key",
+    "value": "Password or API key",
     "description": "Stash sign-in: label over the password field"
   },
   "jellyfin.login.code_label": {
@@ -156,11 +156,11 @@
     "description": "Stash sign-in error: the server's first-run setup is incomplete"
   },
   "jellyfin.login.error_credentials": {
-    "value": "That API key did not work. Copy it again from Stash → Settings → Security → API Key, and leave Username empty.",
+    "value": "That did not work. Check the username and password, or copy the API key again from Stash → Settings → Security and leave Username empty.",
     "description": "Stash sign-in error: wrong username or password"
   },
   "jellyfin.login.error_quick_connect_off": {
-    "value": "Quick Connect is not available on Stash. Sign in with your API key instead.",
+    "value": "Quick Connect is not available on Stash. Sign in with your username and password or your API key instead.",
     "description": "Stash sign-in error: Quick Connect is disabled on the server"
   },
   "jellyfin.login.error_refused": {
@@ -478,7 +478,7 @@
     "description": "Favourites tab: the user has marked nothing as a favourite"
   },
   "jellyfin.favourites.empty_detail": {
-    "value": "Movies, shows, episodes and people you add to Favourites appear here.",
+    "value": "Performers, studios and tags you add to Favourites appear here.",
     "description": "Favourites tab: explanation under 'No favourites yet'"
   },
   "jellyfin.favourites.add": {

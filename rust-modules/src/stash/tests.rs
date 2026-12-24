@@ -87,23 +87,14 @@ fn an_untitled_scene_is_named_after_its_file() {
 }
 
 #[test]
-fn a_group_becomes_a_collection_with_its_covers() {
-    let g = json!({ "id": "1", "name": "Road Trip", "synopsis": "Three drives.", "date": "2024-01-02",
-        "front_image_path": "http://x/group/1/frontimage?t=1", "back_image_path": "http://x/group/1/backimage?t=1&default=true",
-        "scene_count": 3, "updated_at": "2026-12-24T06:20:00Z", "studio": null, "rating100": null });
-    let it: BaseItemDto = serde_json::from_value(convert::group(&g, "s").unwrap()).unwrap();
-    assert_eq!((it.kind.as_str(), it.is_folder), ("BoxSet", true));
-    assert!(it.image_tags.contains_key("Primary"));
-    assert!(it.backdrop_image_tags.is_empty(), "no back cover of its own");
-    assert_eq!(it.child_count, Some(3));
-}
-
-#[test]
-fn the_libraries_are_scenes_and_groups() {
-    let views: QueryResult<BaseItemDto> = serde_json::from_value(convert::query_result(convert::views("s"), 2, 0)).unwrap();
+fn the_libraries_are_two_movie_libraries_and_the_series_libraries() {
+    let all = convert::views("s", true);
+    let views: QueryResult<BaseItemDto> = serde_json::from_value(convert::query_result(all, 7, 0)).unwrap();
     let kinds: Vec<_> = views.items.iter().map(|v| (v.name.as_str(), v.collection_type.as_deref().unwrap_or(""))).collect();
-    assert_eq!(kinds, [("Scenes", "movies"), ("Groups", "boxsets")]);
-    assert!(crate::jf::convert::section(&views.items[0]).is_some(), "the app accepts the Scenes view as a library");
+    assert_eq!(kinds, [("Scenes", "movies"), ("Markers", "movies"), ("Groups", "tvshows"), ("Performers", "tvshows"),
+        ("Studios", "tvshows"), ("Tags", "tvshows"), ("Saved filters", "tvshows")]);
+    assert!(views.items.iter().all(|v| crate::jf::convert::section(v).is_some()), "the app accepts every view as a library");
+    assert_eq!(convert::views("s", false).len(), 6, "no saved filters, no Saved filters library");
 }
 
 #[test]
@@ -118,10 +109,9 @@ fn requests_parse_case_insensitively_and_decode_their_values() {
 fn a_listing_lists_what_its_types_and_parent_say() {
     let t = |q: &str| target(&Request::parse(&format!("/Items?{q}"), Method::Get, None));
     assert_eq!(t("IncludeItemTypes=Movie"), Target::Scenes);
-    assert_eq!(t("IncludeItemTypes=BoxSet"), Target::Groups);
-    assert_eq!(t("IncludeItemTypes=Series"), Target::Nothing, "Stash has no shows");
+    assert_eq!(t("IncludeItemTypes=BoxSet"), Target::Nothing, "groups are series, not collections");
+    assert_eq!(t("IncludeItemTypes=Series"), Target::Nothing, "series are listed by their library");
     assert_eq!(t(&format!("ParentId={}", ids::guid(Kind::Group, 1))), Target::Scenes, "a group's members are scenes");
-    assert_eq!(t(&format!("ParentId={}", ids::guid(Kind::View, ids::GROUPS_VIEW))), Target::Groups);
 }
 
 #[test]
@@ -162,4 +152,18 @@ fn stashs_sign_in_page_is_recognised_and_another_is_not() {
         <body><script>var localeStrings = {"login":"Login"};</script></body></html>"#;
     assert!(is_stash_sign_in_page(stash));
     assert!(!is_stash_sign_in_page(b"<html><title>Login</title><form action=/login></form></html>"));
+}
+
+#[test]
+fn the_sign_in_form_encodes_both_fields() {
+    assert_eq!(sign_in_form("admin", "p&ss w=rd"), "username=admin&password=p%26ss%20w%3Drd");
+    assert_eq!(sign_in_form("", ""), "username=&password=");
+}
+
+#[test]
+fn only_stash_s_session_cookie_counts_as_a_sign_in() {
+    let set = |c: &[&str]| c.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(session_cookie(&set(&["other=1", "session=abc=="])).as_deref(), Some("session=abc=="));
+    assert_eq!(session_cookie(&set(&["sessionid=1"])), None, "a different name is not the session");
+    assert_eq!(session_cookie(&[]), None, "a refused sign-in sets no cookie");
 }

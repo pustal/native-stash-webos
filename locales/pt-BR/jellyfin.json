@@ -111,7 +111,7 @@
   "jellyfin.favourites.loading": "Carregando favoritos…",
   "jellyfin.favourites.failed": "O Stash não conseguiu carregar seus favoritos.",
   "jellyfin.favourites.empty": "Nenhum favorito ainda",
-  "jellyfin.favourites.empty_detail": "Filmes, séries, episódios e pessoas que você adicionar aos Favoritos aparecem aqui.",
+  "jellyfin.favourites.empty_detail": "Os artistas, estúdios e tags que você adicionar aos Favoritos aparecem aqui.",
   "jellyfin.favourites.add": "Adicionar aos Favoritos",
   "jellyfin.favourites.remove": "Remover dos Favoritos"
 }

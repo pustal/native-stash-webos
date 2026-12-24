@@ -485,8 +485,13 @@ struct BodySink {
     body: Vec<u8>,
     max: Option<usize>,
     overflowed: bool,
-    /// Filled by [`header_cb`], which only a request for gzip installs.
+    /// Whether the request asked for gzip: only then does [`header_cb`] read `Content-Encoding`
+    /// into `coding` (any other answer is handed out as the bytes as sent, whatever it says).
+    wants_coding: bool,
+    /// Filled by [`header_cb`] when `wants_coding`.
     coding: ContentCoding,
+    /// The `name=value` pairs of the last response's `Set-Cookie` lines, filled by [`header_cb`].
+    cookies: Vec<String>,
 }
 
 impl BodySink {
@@ -495,7 +500,9 @@ impl BodySink {
             body: Vec::new(),
             max,
             overflowed: false,
+            wants_coding: false,
             coding: ContentCoding::Identity,
+            cookies: Vec::new(),
         }
     }
 
@@ -541,7 +548,8 @@ extern "C" fn write_cb(
 }
 
 /// libcurl `CURLOPT_HEADERFUNCTION`: one response head line per call. A status line starts a new
-/// response (after a `100 Continue` or a followed redirect), so only the last one's coding stays.
+/// response (after a `100 Continue` or a followed redirect), so only the last one's coding and
+/// cookies stay.
 extern "C" fn header_cb(ptr: *mut c_char, size: usize, nmemb: usize, userdata: *mut c_void) -> usize {
     let n = size.saturating_mul(nmemb);
     if userdata.is_null() || ptr.is_null() {
@@ -549,12 +557,39 @@ extern "C" fn header_cb(ptr: *mut c_char, size: usize, nmemb: usize, userdata: *
     }
     let sink = unsafe { &mut *(userdata as *mut BodySink) };
     let line = unsafe { std::slice::from_raw_parts(ptr as *const u8, n) };
-    sink.coding = if line.starts_with(b"HTTP/") {
-        ContentCoding::Identity
-    } else {
-        sink.coding.with_header_line(line)
-    };
+    if line.starts_with(b"HTTP/") {
+        sink.coding = ContentCoding::Identity;
+        sink.cookies.clear();
+        return n;
+    }
+    if sink.wants_coding {
+        sink.coding = sink.coding.with_header_line(line);
+    }
+    if let Some(pair) = set_cookie_pair(line) {
+        // A server sets a handful of cookies at most; a flood is not worth keeping.
+        if sink.cookies.len() < MAX_COOKIES {
+            sink.cookies.push(pair);
+        }
+    }
     n
+}
+
+/// The most `Set-Cookie` pairs one response keeps ([`Resp::cookies`]).
+const MAX_COOKIES: usize = 16;
+
+/// The `name=value` pair of a `Set-Cookie` head line (its attributes — `Path`, `Expires`… — are
+/// dropped), or `None` for any other line or a pair that is not text.
+fn set_cookie_pair(line: &[u8]) -> Option<String> {
+    let colon = line.iter().position(|&b| b == b':')?;
+    if !line[..colon].trim_ascii().eq_ignore_ascii_case(b"set-cookie") {
+        return None;
+    }
+    let value = line[colon + 1..].trim_ascii();
+    let pair = value.split(|&b| b == b';').next()?.trim_ascii();
+    if pair.is_empty() || !pair.contains(&b'=') {
+        return None;
+    }
+    std::str::from_utf8(pair).ok().map(str::to_string)
 }
 
 struct Easy(*mut CURL);
@@ -591,6 +626,10 @@ pub struct Resp {
     /// The answer's `Content-Encoding`, read only for a request that sent [`crate::coding::ACCEPT_GZIP`]
     /// (libcurl is never asked to decode, so `body` is the bytes as sent).
     pub coding: ContentCoding,
+    /// The `name=value` pairs the answer set with `Set-Cookie`, attributes dropped. Nothing in the
+    /// app keeps or sends cookies; this is for the one sign-in that is answered with a session
+    /// cookie (a Stash server's `/login`), which the caller trades for a key straight away.
+    pub cookies: Vec<String>,
 }
 impl Resp {
     pub fn ok(&self) -> bool {
@@ -659,7 +698,7 @@ fn finish_response(
             curl_rc: (rc != 0).then_some(rc as i32),
         });
     }
-    Ok(Resp { status: status.unwrap(), body: sink.body, peer_pin: None, coding: sink.coding })
+    Ok(Resp { status: status.unwrap(), body: sink.body, peer_pin: None, coding: sink.coding, cookies: sink.cookies })
 }
 
 /// **How long one call may take.** The values are a PER-CALL argument rather than constants
@@ -1508,7 +1547,10 @@ fn request_tls_evidence(
                 CURLOPT_WRITEDATA,
                 (&mut sink as *mut BodySink) as *mut c_void,
             );
-            if headers.iter().any(|h| h == crate::coding::ACCEPT_GZIP) {
+            // The head is always read, for its cookies ([`Resp::cookies`]); its coding only
+            // when gzip was asked for.
+            sink.wants_coding = headers.iter().any(|h| h == crate::coding::ACCEPT_GZIP);
+            {
                 let sink = (&mut sink as *mut BodySink) as *mut c_void;
                 curl_easy_setopt_ptr(easy.0, CURLOPT_HEADERDATA, sink);
                 curl_easy_setopt_ptr(easy.0, CURLOPT_HEADERFUNCTION, header_cb as *const c_void);
@@ -3023,6 +3065,31 @@ mod request_tests {
                 });
             }
         }
+    }
+
+    #[test]
+    fn a_set_cookie_line_gives_its_pair_without_attributes() {
+        assert_eq!(set_cookie_pair(b"Set-Cookie: session=abc==; Path=/; HttpOnly\r\n").as_deref(), Some("session=abc=="));
+        assert_eq!(set_cookie_pair(b"set-cookie:a=1\r\n").as_deref(), Some("a=1"));
+        assert_eq!(set_cookie_pair(b"Set-Cookie: ; Path=/\r\n"), None, "no pair");
+        assert_eq!(set_cookie_pair(b"Set-Cookie: flag\r\n"), None, "no value");
+        assert_eq!(set_cookie_pair(b"Content-Type: text/html\r\n"), None);
+        assert_eq!(set_cookie_pair(b"\r\n"), None);
+    }
+
+    #[test]
+    fn an_answer_keeps_the_cookies_it_set_and_only_the_last_responses() {
+        let _serial = nj_base::testlock::serial();
+        assert!(global_init() && available());
+        let reply = b"HTTP/1.1 200 OK\r\nSet-Cookie: session=synthetic; Path=/; Max-Age=3600\r\nSet-Cookie: other=2\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec();
+        with_response(reply, false, |url| {
+            let response = https_post(url, &[], b"").expect("an answer");
+            assert_eq!(response.cookies, vec!["session=synthetic".to_string(), "other=2".to_string()]);
+            assert_eq!(response.body, b"ok");
+        });
+        with_response(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(), false, |url| {
+            assert!(https_get(url, &[]).expect("an answer").cookies.is_empty());
+        });
     }
 
     #[test]

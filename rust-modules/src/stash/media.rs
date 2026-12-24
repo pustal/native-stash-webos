@@ -9,6 +9,9 @@
 //! | `/Items/{tag}/Images/Primary`            | `/tag/{id}/image`                          |
 //! | `/Items/{group}/Images/Primary`          | `/group/{id}/frontimage`                   |
 //! | `/Items/{group}/Images/Backdrop`         | `/group/{id}/backimage`                    |
+//! | `/Items/{marker}/Images/…`               | the marker's scene's screenshot            |
+//! | `/Items/{episode}/Images/…`              | the episode's scene's screenshot           |
+//! | `/Items/{series or season}/Images/…`     | its source's picture (a group's cover…)    |
 //! | `/Videos/{scene}/stream…?static=true`    | `/scene/{id}/stream` (the original file)   |
 //!
 //! A media URL cannot carry a header, so it carries the API key as Stash's `apikey` query
@@ -31,13 +34,27 @@ pub(crate) fn image_path(jf_path: &str) -> Option<String> {
     let backdrop = image_type.eq_ignore_ascii_case("Backdrop") || image_type.eq_ignore_ascii_case("Thumb");
     Some(match kind {
         Kind::Scene => format!("/scene/{n}/screenshot"),
-        Kind::Performer => format!("/performer/{n}/image"),
-        Kind::Studio => format!("/studio/{n}/image"),
-        Kind::Tag => format!("/tag/{n}/image"),
-        Kind::Group if backdrop => format!("/group/{n}/backimage"),
-        Kind::Group => format!("/group/{n}/frontimage"),
-        Kind::Marker => format!("/scene/{n}/screenshot"),
-        Kind::View | Kind::User | Kind::Server => return None,
+        Kind::Performer | Kind::Studio | Kind::Tag | Kind::Group => source_image(ids::Source::of(kind, n)?, backdrop)?,
+        // A marker's own screenshot exists only once Stash's *Generate* task has made it (until
+        // then Stash serves a "Pending Generate" placeholder), so a marker shows its scene's.
+        Kind::Episode | Kind::Marker => format!("/scene/{}/screenshot", ids::scene_of(guid)?),
+        Kind::Series => source_image(ids::series_of(guid)?, backdrop)?,
+        Kind::Season => source_image(ids::season_of(guid)?.0, backdrop)?,
+        Kind::View | Kind::User | Kind::Server | Kind::SavedFilter => return None,
+    })
+}
+
+/// The picture of something that holds scenes: a group's front cover (its back cover as a
+/// backdrop), a performer's, studio's or tag's image. A saved filter has none.
+fn source_image(source: ids::Source, backdrop: bool) -> Option<String> {
+    let n = source.stash_id();
+    Some(match source {
+        ids::Source::Performer(_) => format!("/performer/{n}/image"),
+        ids::Source::Studio(_) => format!("/studio/{n}/image"),
+        ids::Source::Tag(_) => format!("/tag/{n}/image"),
+        ids::Source::Group(_) if backdrop => format!("/group/{n}/backimage"),
+        ids::Source::Group(_) => format!("/group/{n}/frontimage"),
+        ids::Source::SavedFilter(_) => return None,
     })
 }
 
@@ -50,7 +67,7 @@ pub(crate) fn stream_path(jf_path: &str) -> Option<String> {
     if !tail.starts_with("stream") {
         return None;
     }
-    let n = ids::stash_id(guid, Kind::Scene)?;
+    let n = ids::scene_of(guid)?;
     Some(format!("/scene/{n}/stream"))
 }
 
@@ -88,6 +105,23 @@ mod tests {
         assert_eq!(image_path(&format!("/Items/{performer}/Images/Primary")).as_deref(), Some("/performer/2/image"));
         assert_eq!(image_path("/Items/36edf81507b5c8eda566778b2a316c29/Images/Primary"), None);
         assert_eq!(image_path(&format!("/Items/{scene}")), None);
+    }
+
+    #[test]
+    fn series_episodes_and_markers_show_the_right_picture() {
+        let group = ids::Source::Group(3);
+        let series = ids::series_guid(group).unwrap();
+        assert_eq!(image_path(&format!("/Items/{series}/Images/Primary")).as_deref(), Some("/group/3/frontimage"));
+        assert_eq!(image_path(&format!("/Items/{series}/Images/Backdrop/0")).as_deref(), Some("/group/3/backimage"));
+        let season = ids::season_guid(ids::Source::Tag(8), 2).unwrap();
+        assert_eq!(image_path(&format!("/Items/{season}/Images/Primary")).as_deref(), Some("/tag/8/image"));
+        let episode = ids::episode_guid(group, 41).unwrap();
+        assert_eq!(image_path(&format!("/Items/{episode}/Images/Primary")).as_deref(), Some("/scene/41/screenshot"));
+        let marker = ids::marker_guid(41, 7).unwrap();
+        assert_eq!(image_path(&format!("/Items/{marker}/Images/Primary")).as_deref(), Some("/scene/41/screenshot"));
+        let saved = ids::series_guid(ids::Source::SavedFilter(1)).unwrap();
+        assert_eq!(image_path(&format!("/Items/{saved}/Images/Primary")), None, "a saved filter has no picture");
+        assert_eq!(stream_path(&format!("/Videos/{episode}/stream.mp4?static=true")).as_deref(), Some("/scene/41/stream"));
     }
 
     #[test]

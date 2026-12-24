@@ -129,7 +129,7 @@ fn min_play_percent(client: &Client, token: &str) -> f64 {
 /// Take one playback report (the JSON body the player sends) and write what it calls for.
 /// Answers whether the report was taken; a write that fails is logged and does not fail playback.
 pub(crate) fn report(client: &Client, token: &str, kind: Report, body: &Value) -> bool {
-    let Some(scene) = body["ItemId"].as_str().and_then(|g| ids::stash_id(g, ids::Kind::Scene)) else { return false };
+    let Some(scene) = body["ItemId"].as_str().and_then(ids::scene_of) else { return false };
     let session = body["PlaySessionId"].as_str().filter(|s| !s.is_empty()).map(str::to_string)
         .unwrap_or_else(|| format!("scene-{scene}"));
     let position = super::convert::seconds(body["PositionTicks"].as_i64().unwrap_or(0));

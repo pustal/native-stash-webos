@@ -89,8 +89,11 @@ impl ChromeSnapshot {
                 self.keys.push(HomeTab::LiveTv.strip_elem());
             }
             if playlists {
-                self.labels.push(nj_platform::i18n::msg::jellyfin_playlist_title().into());
-                self.keys.push(HomeTab::Playlists.strip_elem());
+                // A Stash server has no playlists, so it gets no Playlists tab; Favourites stays.
+                if !crate::stash::active() {
+                    self.labels.push(nj_platform::i18n::msg::jellyfin_playlist_title().into());
+                    self.keys.push(HomeTab::Playlists.strip_elem());
+                }
                 // Favourites is the same signed-in server's; with none, the page says so itself.
                 self.labels.push(nj_platform::i18n::msg::jellyfin_favourites_title().into());
                 self.keys.push(HomeTab::Favourites.strip_elem());
@@ -249,7 +252,7 @@ mod tests {
         };
         snapshot.refresh(&crate::ui::fixture::FixtureMeasure, directory.view());
         assert_eq!(snapshot.keys, vec![STRIP_BASE, STRIP_BASE + 1, STRIP_BASE + 2, STRIP_BASE + 3]);
-        assert_eq!(&snapshot.labels[..3], &["Home", "Movies", "TV Shows"]);
+        assert_eq!(&snapshot.labels[..3], &["Home", "Scenes", "Collections"]);
         let mut members = Vec::new();
         snapshot.members(0, None, 0.0, &mut members);
         assert_eq!(members.iter().map(|member| member.elem).collect::<Vec<_>>(),

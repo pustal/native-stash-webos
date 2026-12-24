@@ -3783,9 +3783,9 @@ mod localized_type_tests {
     fn library_type_titles_translate_without_changing_the_pms_query_type() {
         use nj_platform::i18n::{LocaleContext, Preference};
         for (preference, expected) in [
-            (Preference::En, ["Movies", "Collections", "TV Shows", "Seasons", "Episodes", "Collections"]),
-            (Preference::Es, ["Películas", "Colecciones", "Series", "Temporadas", "Episodios", "Colecciones"]),
-            (Preference::Be, ["Фільмы", "Калекцыі", "Серыялы", "Сезоны", "Серыі", "Калекцыі"]),
+            (Preference::En, ["Scenes", "Collections", "Collections", "Parts", "Scenes", "Collections"]),
+            (Preference::Es, ["Escenas", "Colecciones", "Colecciones", "Partes", "Escenas", "Colecciones"]),
+            (Preference::Be, ["Сцэны", "Калекцыі", "Калекцыі", "Часткі", "Сцэны", "Калекцыі"]),
         ] {
             let locale = LocaleContext::resolve(preference, None, None, None, None);
             let rows = LibraryType::offered(SecKind::Movie).iter().map(|&t| (t, SecKind::Movie))

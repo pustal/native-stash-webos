@@ -465,7 +465,7 @@ mod tests {
             ep_title: "Laura".into(),
             ..Default::default()
         };
-        assert_eq!(caption(&ep), "Up Next \u{b7} S2, E4 \u{b7} Laura");
+        assert_eq!(caption(&ep), "Up Next \u{b7} P2 \u{b7} #4 \u{b7} Laura");
         let bare = UpNext {
             ep_title: "Laura".into(),
             ..Default::default()

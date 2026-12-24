@@ -817,6 +817,14 @@ impl Client {
         if !self.may_send() { return None; }
         http::request_with_body(&self.origin, &self.origin.api(path), method, headers, body.unwrap_or(&[]), self.resolve_pin.as_ref())
     }
+
+    /// A Stash sign-in form posted to this server: the status and the cookies the answer set
+    /// ([`http::sign_in_for_cookies`]). Only `stash::gateway`'s username-and-password sign-in
+    /// calls it, and trades the session cookie for the account's API key at once.
+    pub(crate) fn stash_sign_in(&self, path: &str, headers: &[&str], form: &[u8]) -> Option<(i32, Vec<String>)> {
+        if !self.may_send() { return None; }
+        http::sign_in_for_cookies(&self.origin, &self.origin.api(path), headers, form, self.resolve_pin.as_ref())
+    }
 }
 
 // The singleton that used to live here — `static PLEX: OnceLock<Client>`, `TOKEN_GEN`, `install`,

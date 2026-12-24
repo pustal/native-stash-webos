@@ -111,7 +111,7 @@
   "jellyfin.favourites.loading": "Načítání oblíbených…",
   "jellyfin.favourites.failed": "Stash nemohl načíst vaše oblíbené položky.",
   "jellyfin.favourites.empty": "Zatím nic oblíbeného",
-  "jellyfin.favourites.empty_detail": "Zde se zobrazí filmy, seriály, epizody a osoby, které přidáte do oblíbených.",
+  "jellyfin.favourites.empty_detail": "Zde se zobrazí účinkující, studia a štítky, které přidáte do oblíbených.",
   "jellyfin.favourites.add": "Přidat do oblíbených",
   "jellyfin.favourites.remove": "Odebrat z oblíbených"
 }

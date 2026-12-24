@@ -16,11 +16,11 @@
     "description": "browse chrome home"
   },
   "browse.kind.movies": {
-    "value": "Movies",
+    "value": "Scenes",
     "description": "browse kind movies"
   },
   "browse.kind.tv_shows": {
-    "value": "TV Shows",
+    "value": "Collections",
     "description": "browse kind tv_shows"
   },
   "browse.kind.others": {
@@ -28,19 +28,19 @@
     "description": "Top-bar tab for libraries that are neither movies nor TV shows (home videos, music videos, mixed)"
   },
   "browse.kind.shows": {
-    "value": "Shows",
+    "value": "Collections",
     "description": "browse kind shows"
   },
   "browse.kind.movie": {
-    "value": "Movie",
+    "value": "Scene",
     "description": "browse kind movie"
   },
   "browse.kind.show": {
-    "value": "Show",
+    "value": "Collection",
     "description": "browse kind show"
   },
   "browse.kind.tv_show": {
-    "value": "TV Show",
+    "value": "Collection",
     "description": "browse kind tv_show"
   },
   "browse.person.empty": {
@@ -148,11 +148,11 @@
     "description": "browse detail mark_unwatched"
   },
   "browse.detail.mark_show_watched": {
-    "value": "Mark Show as Watched",
+    "value": "Mark Collection as Watched",
     "description": "browse detail mark_show_watched"
   },
   "browse.detail.mark_show_unwatched": {
-    "value": "Mark Show as Unwatched",
+    "value": "Mark Collection as Unwatched",
     "description": "browse detail mark_show_unwatched"
   },
   "browse.detail.play_start": {
@@ -236,11 +236,11 @@
     "description": "browse library unwatched_only"
   },
   "browse.library.genre": {
-    "value": "Genre",
+    "value": "Tag",
     "description": "browse library genre"
   },
   "browse.library.tag": {
-    "value": "Tag",
+    "value": "Studio",
     "description": "browse library tag"
   },
   "browse.library.all": {
@@ -248,11 +248,11 @@
     "description": "browse library all"
   },
   "browse.library.all_genres": {
-    "value": "All Genres",
+    "value": "All Tags",
     "description": "browse library all_genres"
   },
   "browse.library.all_tags": {
-    "value": "All Tags",
+    "value": "All Studios",
     "description": "browse library all_tags"
   },
   "browse.library.clear_filters": {
@@ -304,19 +304,19 @@
     "description": "browse library loading"
   },
   "browse.menu.go_episode": {
-    "value": "Go to Episode",
+    "value": "Go to Scene",
     "description": "browse menu go_episode"
   },
   "browse.menu.go_show": {
-    "value": "Go to Show",
+    "value": "Go to Collection",
     "description": "browse menu go_show"
   },
   "browse.menu.go_season": {
-    "value": "Go to Season",
+    "value": "Go to Part",
     "description": "browse menu go_season"
   },
   "browse.menu.go_movie": {
-    "value": "Go to Movie",
+    "value": "Go to Scene",
     "description": "browse menu go_movie"
   },
   "browse.menu.remove_deck": {
@@ -391,8 +391,8 @@
   },
   "browse.person.films": {
     "value": {
-      "one": "{count} film",
-      "other": "{count} films"
+      "one": "{count} scene",
+      "other": "{count} scenes"
     },
     "args": {
       "count": "i64"
@@ -401,8 +401,8 @@
   },
   "browse.person.shows": {
     "value": {
-      "one": "{count} show",
-      "other": "{count} shows"
+      "one": "{count} collection",
+      "other": "{count} collections"
     },
     "args": {
       "count": "i64"
@@ -426,8 +426,8 @@
   },
   "browse.detail.seasons": {
     "value": {
-      "one": "{count} season",
-      "other": "{count} seasons"
+      "one": "{count} part",
+      "other": "{count} parts"
     },
     "args": {
       "count": "i64"
@@ -436,8 +436,8 @@
   },
   "browse.detail.episodes": {
     "value": {
-      "one": "{count} episode",
-      "other": "{count} episodes"
+      "one": "{count} scene",
+      "other": "{count} scenes"
     },
     "args": {
       "count": "i64"
@@ -453,14 +453,14 @@
     "description": "browse detail extent"
   },
   "browse.detail.season_number": {
-    "value": "Season {number}",
+    "value": "Part {number}",
     "args": {
       "number": "i64"
     },
     "description": "browse detail season_number"
   },
   "browse.detail.episode_number": {
-    "value": "EPISODE {number}",
+    "value": "SCENE {number}",
     "args": {
       "number": "i64"
     },
@@ -500,14 +500,14 @@
     "description": "browse library shared_unreachable"
   },
   "browse.library.no_movies": {
-    "value": "No films in {library}",
+    "value": "No scenes in {library}",
     "args": {
       "library": "str"
     },
     "description": "browse library no_movies"
   },
   "browse.library.no_shows": {
-    "value": "No shows in {library}",
+    "value": "Nothing in {library}",
     "args": {
       "library": "str"
     },
@@ -693,7 +693,7 @@
     "description": "browse auth no_source_access"
   },
   "browse.kind.episodes": {
-    "value": "Episodes",
+    "value": "Scenes",
     "description": "browse kind episodes"
   },
   "browse.kind.collections": {
@@ -701,11 +701,11 @@
     "description": "browse kind collections"
   },
   "browse.kind.films": {
-    "value": "Films",
+    "value": "Scenes",
     "description": "browse kind films"
   },
   "browse.kind.tv_shows_sentence": {
-    "value": "TV shows",
+    "value": "collections",
     "description": "browse kind tv_shows_sentence"
   },
   "browse.kind.others_sentence": {
@@ -1416,7 +1416,7 @@
     "description": "Library content-type menu heading"
   },
   "browse.kind.seasons": {
-    "value": "Seasons",
+    "value": "Parts",
     "description": "Library content type"
   },
   "browse.library.plays": {
@@ -1424,14 +1424,14 @@
     "description": "Library sort by play count"
   },
   "browse.library.no_seasons": {
-    "value": "No seasons in {library}",
+    "value": "No parts in {library}",
     "description": "Empty season listing in the selected library",
     "args": {
       "library": "str"
     }
   },
   "browse.library.no_episodes": {
-    "value": "No episodes in {library}",
+    "value": "No scenes in {library}",
     "description": "Empty episode listing in the selected library",
     "args": {
       "library": "str"
@@ -1931,7 +1931,7 @@
     "description": "Collection page meta line; items is a localized item count such as “12 items”"
   },
   "browse.collection.season_mark": {
-    "value": "SEASON {number}",
+    "value": "PART {number}",
     "args": {
       "number": "i64"
     },
@@ -1949,11 +1949,11 @@
     "description": "Home shelf heading for a per-library Recently Added hub (hubIdentifier movie.recentlyadded.<id>/tv.recentlyadded.<id>), or a whole-server home.<type>.recent hub when PMS minted more than one for that type; library is the PMS librarySectionTitle of the hub's items"
   },
   "browse.home.hub.recently_added_movies": {
-    "value": "Recently Added Movies",
+    "value": "Recently Added Scenes",
     "description": "Home shelf heading, client-localized override for PMS hubIdentifier home.movies.recent when it is the household's only movie library (so no library name is needed to disambiguate)"
   },
   "browse.home.hub.recently_added_tv": {
-    "value": "Recently Added TV",
+    "value": "Recently Added Collections",
     "description": "Home shelf heading, client-localized override for PMS hubIdentifier home.television.recent when it is the household's only TV library"
   },
   "browse.library.hub.recently_added": {

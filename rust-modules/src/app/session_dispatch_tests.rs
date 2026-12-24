@@ -22,7 +22,7 @@ fn browse_tab_generation_is_owned_and_chrome_never_replays_a_stale_shape() {
     rig.capture_views(&mut pages);
     rig.capture_chrome(&mut pages);
     let before = rig.chrome.labels();
-    assert!(before.labels.iter().any(|label| label == "TV Shows"));
+    assert!(before.labels.iter().any(|label| label == "Collections"));
     let before_gen = before.generation;
 
     rig.stores.browse.borrow_mut().run(

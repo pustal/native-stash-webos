@@ -116,14 +116,10 @@ impl Rows {
         if dur > 0 {
             self.info.push((nj_platform::i18n::msg::browse_detail_runtime(), crate::ui::fmt::dur_long(dur)));
         }
-        self.info.push((
-            nj_platform::i18n::msg::browse_detail_rated(),
-            if d.rating.is_empty() {
-                nj_platform::i18n::msg::browse_detail_unrated().into()
-            } else {
-                d.rating.clone()
-            },
-        ));
+        // A Stash scene has no content rating: the row is only shown for an item that has one.
+        if !d.rating.is_empty() {
+            self.info.push((nj_platform::i18n::msg::browse_detail_rated(), d.rating.clone()));
+        }
         if !d.countries.is_empty() {
             self.info
                 .push((nj_platform::i18n::msg::browse_detail_origins(), d.countries.join(", ")));

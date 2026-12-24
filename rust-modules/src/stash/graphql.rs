@@ -26,12 +26,21 @@ pub(crate) enum GqlError {
 /// A partial answer (data alongside errors) counts as an error: every query here asks for exactly
 /// what one screen needs, and half of it is not something a screen can show correctly.
 pub(crate) fn query(client: &Client, token: &str, document: &str, variables: Value) -> Result<Value, GqlError> {
-    let body = serde_json::to_vec(&json!({ "query": document, "variables": variables })).map_err(|_| GqlError::Malformed)?;
     let key_header = super::credential(token).map(|k| format!("ApiKey: {k}"));
+    send(client, key_header.as_deref(), document, variables)
+}
+
+/// [`query`] as the holder of a session cookie (`name=value`) from Stash's sign-in page instead of
+/// a key. Only the username-and-password sign-in uses it, to read the account's API key.
+pub(crate) fn query_with_cookie(client: &Client, cookie: &str, document: &str, variables: Value) -> Result<Value, GqlError> {
+    send(client, Some(&format!("Cookie: {cookie}")), document, variables)
+}
+
+/// One `POST /graphql` carrying `credential` (a whole header line) when there is one.
+fn send(client: &Client, credential: Option<&str>, document: &str, variables: Value) -> Result<Value, GqlError> {
+    let body = serde_json::to_vec(&json!({ "query": document, "variables": variables })).map_err(|_| GqlError::Malformed)?;
     let mut headers = vec![crate::http::ACCEPT_JSON, "Content-Type: application/json"];
-    if let Some(h) = key_header.as_deref() {
-        headers.push(h);
-    }
+    headers.extend(credential);
     let reply = client.stash_send("/graphql", Method::Post, &headers, Some(&body)).ok_or(GqlError::Transport)?;
     if matches!(reply.status, 401 | 403) {
         return Err(GqlError::Unauthorized);

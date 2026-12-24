@@ -18,11 +18,13 @@
 //! | Stash          | Seen above the door as                                        |
 //! | -------------- | ------------------------------------------------------------- |
 //! | scene          | a `Movie` in the *Scenes* library (`CollectionType: movies`)    |
-//! | performer      | a `Person` (cast), with biography, birth date and country     |
-//! | studio         | the item's `Studios` entry                                    |
-//! | tag            | the item's `Genres` and `Tags`                                |
-//! | group          | a `BoxSet` (collection), its scenes in running order          |
-//! | scene marker   | a chapter (`Chapters`)                                        |
+//! | scene marker   | a `Movie` in the *Markers* library, starting at its moment, and |
+//! |                | a chapter (`Chapters`) of its scene                            |
+//! | group, performer, studio, tag, saved filter | a `Series` in its own library        |
+//! |                | (`tvshows`); its scenes are the `Episode`s, cut into `Season`s  |
+//! |                | ([`series`]), so its page has Play, Shuffle and Next           |
+//! | performer      | also a `Person` (cast), with biography, birth date and country |
+//! | tag, studio    | the item's `Genres` and `Tags`: the two filter menus           |
 //! | resume time    | `UserData.PlaybackPositionTicks`                              |
 //! | play count     | `UserData.PlayCount` / `Played`                               |
 //!
@@ -33,6 +35,9 @@
 //! * [`queries`]: the GraphQL documents, in one place.
 //! * [`convert`]: Stash objects → Jellyfin-shaped JSON.
 //! * [`gateway`]: the request router and its handlers.
+//! * [`series`]: groups, performers, studios, tags and saved filters as series.
+//! * [`saved`]: saved filters, translated from the shape Stash's web UI stores them in.
+//! * [`markers`]: the *Markers* library.
 //! * [`media`]: artwork and stream paths.
 //! * [`sessions`]: playback reports → Stash's resume point and play count.
 //!
@@ -40,14 +45,23 @@
 //!
 //! The credential is Stash's **API key** (Stash → Settings → Security → API Key), sent as the
 //! `ApiKey` header on API requests and as the `apikey` query parameter on media URLs, the two ways
-//! Stash accepts it. A Stash without a password needs none: the sign-in stores [`NO_PASSWORD`]
-//! instead, and nothing is sent.
+//! Stash accepts it. A username and password are traded once for the account's key
+//! ([`gateway`]'s sign-in: Stash's own sign-in page answers with a session cookie, which reads the
+//! key); the password is never kept. A Stash without a password needs none: the sign-in stores
+//! [`NO_PASSWORD`] instead, and nothing is sent.
+//!
+//! Over plain `http://` the key and the cookie are credentials like any other
+//! (`http::carries_credential`): they are only sent to a server the person agreed to reach
+//! without encryption, as a Jellyfin sign-in is.
 pub(crate) mod convert;
 pub(crate) mod gateway;
 pub(crate) mod graphql;
 pub(crate) mod ids;
 pub(crate) mod media;
+pub(crate) mod markers;
 pub(crate) mod queries;
+pub(crate) mod saved;
+pub(crate) mod series;
 pub(crate) mod sessions;
 
 #[cfg(test)]

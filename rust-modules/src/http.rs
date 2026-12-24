@@ -267,6 +267,51 @@ pub(crate) fn request_with_body(
     Some(reply)
 }
 
+/// A form sign-in whose answer is a session cookie: the status and the `name=value` pairs the
+/// answer set with `Set-Cookie` (nothing else in the app reads a cookie; see
+/// [`nj_net::net::Resp::cookies`]).
+///
+/// It goes through libcurl for `http://` as well as `https://`, because only that transport reads
+/// the response head line by line; the hand-written plaintext reader keeps no headers. The same
+/// credential policy every other request passes is checked first, and redirects are answers, not
+/// instructions, as everywhere else. `None` is a refused or failed transfer.
+pub(crate) fn sign_in_for_cookies(
+    origin: &Origin,
+    path: &str,
+    headers: &[&str],
+    form: &[u8],
+    pin: Option<&ResolvePin>,
+) -> Option<(i32, Vec<String>)> {
+    let _guard =
+        nj_base::task::assert_may_block(const { &nj_base::task::BlockingLabel::new("sign-in HTTP") });
+    // The form carries a password whatever its path and headers say, so it is a credential by
+    // definition and is asked of the authority directly, not through `carries_credential`.
+    if !crate::catalog::grant::request_allowed_under(CredentialPolicy::build(), origin, path) {
+        nj_base::eventlog::log("http: a sign-in form was not sent: this server may not receive a credential without encryption");
+        return None;
+    }
+    let url = format!("{}{}", origin.base(), path);
+    let resolve = pin
+        .filter(|p| p.host() == origin.host() && p.port() == origin.port())
+        .map(nj_net::net::resolve::entry_of);
+    let owned: Vec<String> = headers.iter().map(|h| (*h).to_string()).collect();
+    match nj_net::net::request_result_evidence(
+        &url,
+        &owned,
+        Method::Post.as_str(),
+        Some(form),
+        nj_net::net::API,
+        false,
+        // A sign-in page's answer is small; a server that sends more is not one.
+        Some(64 * 1024),
+        resolve.as_deref(),
+        false,
+    ) {
+        Ok(r) => Some((i32::from(r.status), r.cookies)),
+        Err(_) => None,
+    }
+}
+
 /// A small control-plane request inside an already-running transaction reserve. Plaintext composes
 /// the caller's absolute projection with a rolling inactivity deadline; complete headers and body
 /// bytes renew only that liveness clock. TLS instead composes the remaining reserve with the
@@ -460,6 +505,10 @@ fn carries_credential(path: &str, headers: &[&str]) -> bool {
             header.split_once(':').is_some_and(|(name, _)| {
                 name.trim().eq_ignore_ascii_case("x-plex-token")
                     || name.trim().eq_ignore_ascii_case("authorization")
+                    // A Stash server's credentials: its API key, and the session cookie its
+                    // sign-in page hands out (`stash::gateway`).
+                    || name.trim().eq_ignore_ascii_case("apikey")
+                    || name.trim().eq_ignore_ascii_case("cookie")
             })
         })
 }
@@ -1199,6 +1248,19 @@ mod tests {
         }
         assert!(!carries_credential("/System/Info/Public", &[ACCEPT_JSON]), "the anonymous probe carries nothing");
         assert!(!carries_credential("/Users/Public", &[ACCEPT_JSON]));
+    }
+
+    /// A Stash server's API key and session cookie are credentials: over plaintext they need the
+    /// same consented grant a Jellyfin sign-in does, and an anonymous GraphQL query needs none.
+    #[test]
+    fn a_stash_key_or_cookie_is_a_credential() {
+        let origin = Origin::parse("http://192.168.1.20:9999").unwrap();
+        for header in ["ApiKey: synthetic", "apikey:synthetic", "Cookie: session=synthetic"] {
+            let headers = [ACCEPT_JSON, header];
+            assert!(carries_credential("/graphql", &headers), "{header}");
+            assert!(!credential_transport_allowed_by_policy(&origin, "/graphql", &headers, CredentialPolicy::HttpsOnly), "{header}");
+        }
+        assert!(!carries_credential("/graphql", &[ACCEPT_JSON, "Content-Type: application/json"]));
     }
 
     /// Issue #52's mount must not hide a sign-in from the policy: under `/jellyfin` the password

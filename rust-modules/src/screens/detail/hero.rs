@@ -1710,7 +1710,7 @@ mod tests {
                 .1
                 .to_str()
                 .unwrap(),
-            "Mark Show as Unwatched"
+            "Mark Collection as Unwatched"
         );
     }
 

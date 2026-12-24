@@ -119,11 +119,11 @@
     "description": "Action button in the in-player information card."
   },
   "widgets.info.go_show": {
-    "value": "Go to Show",
+    "value": "Go to Collection",
     "description": "Action button in the in-player information card."
   },
   "widgets.info.go_movie": {
-    "value": "Go to Movie",
+    "value": "Go to Scene",
     "description": "Action button in the in-player information card."
   },
   "widgets.playback.direct_play": {
@@ -177,7 +177,7 @@
     "description": "Are you still watching? card: start the next episode. This answer has the focus."
   },
   "widgets.next.episode": {
-    "value": "Next Episode",
+    "value": "Next Scene",
     "description": "Up-next episode card over the player; keep the supplied episode title intact."
   },
   "widgets.next.credits": {
@@ -220,18 +220,18 @@
     "description": "Bottom navigation tab in the player."
   },
   "widgets.card.new_episode": {
-    "value": "New episode",
+    "value": "New scene",
     "description": "Secondary caption beneath a focused media card."
   },
   "widgets.card.show_new_episode": {
-    "value": "{show} · New episode",
+    "value": "{show} · New scene",
     "description": "Secondary caption beneath a focused media card.",
     "args": {
       "show": "str"
     }
   },
   "widgets.card.season_episode": {
-    "value": "S{season} • E{episode}",
+    "value": "P{season} · #{episode}",
     "description": "Secondary caption beneath a focused media card.",
     "args": {
       "episode": "i64",
@@ -239,7 +239,7 @@
     }
   },
   "widgets.card.episode": {
-    "value": "E{episode}",
+    "value": "#{episode}",
     "description": "Secondary caption beneath a focused media card.",
     "args": {
       "episode": "i64"

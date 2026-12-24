@@ -10,23 +10,32 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.1.0 signs in, browses and plays; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.2.0 signs in, browses every part of a Stash library and plays; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
 | 1 | Sign-in with an API key, Home rows, the Scenes and Groups libraries, scene pages, performers, search, playback with resume, play count and markers | **0.1.0** |
-| 2 | Studio, tag and marker pages, Play all and Shuffle, Stash's saved filters and the full filter panel, username and password sign-in | next |
-| 3 | Galleries and the image viewer, editing and scraping, the PIN lock, colour-button shortcuts, library tasks and Stash server settings | after that |
+| 2 | Performer, studio, tag and group pages with Play all and Shuffle, the Markers library, Stash's saved filters, tag and studio filters, favourites, search across everything, username and password sign-in | **0.2.0** |
+| 3 | Galleries and the image viewer, editing and scraping, the PIN lock, colour-button shortcuts, library tasks and Stash server settings | next |
 
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
 ## Features
 
-- **Home**: Continue watching (scenes with a resume point, last played first) and Recently added.
-- **Libraries**: **Scenes**, with sorting (title, date added, date, rating, last played, length), the letter strip, an Unwatched filter and a tag filter; and **Groups**, whose pages list their scenes in running order.
+- **Two tabs of libraries**, each switched with the pills under the top bar:
+  - **Scenes**: the **Scenes** and **Markers** libraries.
+  - **Collections**: **Groups**, **Performers**, **Studios**, **Tags**, and **Saved filters** when your Stash has any.
+- **Home**: Continue watching (scenes with a resume point, last played first) and Recently added scenes, markers, groups and performers.
+- **Scenes library**: sorting (title, date added, date, rating, last played, length), the letter strip, and filters for unwatched scenes, **tags** and **studios** (any or all of them).
+- **Play all and Shuffle**: every group, performer, studio, tag and saved filter opens as a page with **Play** (carries on where you left off: a scene you stopped part-way, else the first one you haven't watched), **Shuffle**, and its scenes in order. Its scenes then play one after another, with **Previous** and **Next** in the player.
+  - A group plays in its own running order, a saved filter in its saved sort, and a performer, studio or tag newest first.
+  - Long lists are split into parts of 100 scenes (*1–100*, *101–200*…), so a tag on thousands of scenes opens as quickly as a small one.
+- **Markers library**: every marker, newest first, filterable by tag; each one plays its scene **from the marker's moment**.
+- **Saved filters**: the scene filters you saved in Stash's web interface, each with Play all and Shuffle. A criterion the app cannot read is left out (and logged) rather than hiding the whole filter.
 - **Scene page**: cover, details, date, rating, studio, performers, tags, markers as chapters, and More like this (scenes with the same performers, else the same studio or tags).
-- **Performers**: a performer's page shows their details, birth date and country, and every scene they are in.
-- **Search** covers scenes, groups and performers.
+- **Performers**: a performer's page shows their details, birth date and country, every scene they are in, and under *Collections* their own entry, which opens their **Play all / Shuffle** page.
+- **Favourites**: star a performer, studio or tag (on its page) and it appears under Favourites, and in Stash. Stash has no favourite scenes or groups.
+- **Search** covers scenes, performers, groups, studios, tags and saved filters.
 - **Player** (Native Jelly's, unchanged):
   - plays the original file whenever the TV can decode it, so Stash doesn't have to transcode; otherwise it plays one of Stash's transcodes (H.264/AAC), sized to the quality limit in Settings
   - markers appear as chapters
@@ -48,9 +57,14 @@ No root is needed.
 ## Signing in
 
 1. Enter your Stash server's address, as you open it in a web browser (for example `192.168.1.20:9999`; without a port, 9999 is tried first).
-2. Leave **Username** empty and paste your **API key** (Stash → Settings → Security → API Key) into the API key field. If your Stash has no password, leave both empty.
+2. Sign in in one of three ways:
+   - your Stash **username and password**;
+   - or leave **Username** empty and paste your **API key** (Stash → Settings → Security → API Key) as the password;
+   - or, if your Stash has no password, leave both empty.
 
-Native Stash keeps only the API key, never a password. Signing in with a username and password comes in stage 2: Stash only accepts those on its sign-in page, as a session cookie, which the app's network layer cannot read yet.
+Native Stash keeps only the API key, never your password. A username and password are sent once, to Stash's own sign-in page; the session Stash answers with is used to read your account's API key, and from then on the app signs in with the key. If your account has never had an API key, one is made for it then, as Stash → Settings → Security → *Generate* would.
+
+If your server uses plain `http://` (most home servers do), the app asks once before it sends a password or key without encryption, as it does for any server.
 
 ## Progress tracking
 
@@ -68,10 +82,10 @@ Native Jelly's screens, stores and player speak Jellyfin: `/Items` queries, `Pla
 | Stash | Shown in the app as |
 | --- | --- |
 | scene | a title in the Scenes library |
-| performer | a person (cast) |
-| tag | a genre and a tag |
-| group | a collection, its scenes in running order |
-| scene marker | a chapter |
+| scene marker | a title in the Markers library (it starts at the marker), and a chapter in its scene |
+| group, performer, studio, tag, saved filter | a series: its scenes are the episodes, in parts of 100 |
+| performer | also a person (cast) |
+| tag, studio | the two filter menus |
 
 ## Building
 

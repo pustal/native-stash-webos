@@ -801,14 +801,14 @@ mod tests {
 
     #[test]
     fn season_and_episode_projection_uses_persistent_labels_and_show_address_caption() {
-        let season = PmsMovie { kind: 2, season_index: 3, title: "Season 3".into(), ..Default::default() };
-        assert_eq!(member_label(&season), "SEASON 3");
+        let season = PmsMovie { kind: 2, season_index: 3, title: "Part 3".into(), ..Default::default() };
+        assert_eq!(member_label(&season), "PART 3");
         let episode = PmsMovie { kind: 3, season_index: 3, ep_index: 4, title: "The Answer".into(),
             show_title: "Example Show".into(), ..Default::default() };
-        assert_eq!(member_label(&episode), "S3 · E4");
+        assert_eq!(member_label(&episode), "P3 · #4");
         let caption = member_caption(&episode);
         assert_eq!(caption.title.unwrap().to_str().unwrap(), "The Answer");
-        assert_eq!(caption.caption.unwrap().to_str().unwrap(), "Example Show · S3 · E4");
+        assert_eq!(caption.caption.unwrap().to_str().unwrap(), "Example Show · P3 · #4");
     }
 
     fn step(screen: &mut CollectionScreen, ev: ScreenEvent<CollectionHost>,

@@ -61,21 +61,21 @@
     "description": "Shared display formatter: seconds"
   },
   "core.season": {
-    "value": "S{season}",
+    "value": "P{season}",
     "args": {
       "season": "i64"
     },
     "description": "Shared display formatter: season"
   },
   "core.episode": {
-    "value": "E{episode}",
+    "value": "#{episode}",
     "args": {
       "episode": "i64"
     },
     "description": "Shared display formatter: episode"
   },
   "core.episode_ordinal": {
-    "value": "S{season}, E{episode}",
+    "value": "P{season} · #{episode}",
     "args": {
       "season": "i64",
       "episode": "i64"

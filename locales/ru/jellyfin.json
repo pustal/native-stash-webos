@@ -111,7 +111,7 @@
   "jellyfin.favourites.loading": "Загрузка избранного…",
   "jellyfin.favourites.failed": "Stash не удалось загрузить избранное.",
   "jellyfin.favourites.empty": "В избранном пока пусто",
-  "jellyfin.favourites.empty_detail": "Здесь появятся фильмы, сериалы, серии и люди, которых вы добавили в избранное.",
+  "jellyfin.favourites.empty_detail": "Здесь появятся исполнители, студии и теги, добавленные в избранное.",
   "jellyfin.favourites.add": "В избранное",
   "jellyfin.favourites.remove": "Убрать из избранного"
 }

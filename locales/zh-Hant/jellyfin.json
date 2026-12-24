@@ -109,7 +109,7 @@
   "jellyfin.livetv.hold_to_remove": "長按 OK 從收藏中移除",
   "jellyfin.favourites.add": "加入收藏",
   "jellyfin.favourites.empty": "還沒有收藏",
-  "jellyfin.favourites.empty_detail": "你收藏的電影、影集、單集和人物會顯示在這裡。",
+  "jellyfin.favourites.empty_detail": "你加入最愛的演員、工作室和標籤會顯示在這裡。",
   "jellyfin.favourites.failed": "Stash 無法載入你的收藏。",
   "jellyfin.favourites.loading": "正在載入收藏…",
   "jellyfin.favourites.remove": "取消收藏",
