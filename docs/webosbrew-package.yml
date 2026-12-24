@@ -43,7 +43,7 @@ description: |
 
   Native Stash draws its interface directly on the GPU and hands video to the television's own hardware decoder, the same one the built-in apps use. It is built on [Native Jelly](https://github.com/sostk/native-jelly) by sostk, itself built on [PlxNative](https://github.com/GLinnik21/plx-native) by Gleb Linnik, and is the native sibling of [Stash for webOS](https://github.com/pustal/StashWebOS).
 
-  **What it does (0.8.0)**
+  **What it does (0.9.0)**
 
   * Sign in with your Stash username and password, or with its API key, or with nothing when Stash has no password
   * The Scenes and Markers libraries, sorted and filtered by tag, studio or unwatched
@@ -54,6 +54,7 @@ description: |
   * Galleries, with a full-screen image viewer and slideshow
   * A PIN lock, asked for when the app opens and comes back from the background
   * Editing a scene's details, rating, O-count, Organized, studio, performers, tags and markers, and deleting it
+  * Editing galleries and groups
   * Colour-button shortcuts in the player, and Stash's library tasks (Scan, Generate, Auto tag, Clean) from Settings
 
   **Scope — please read before installing**

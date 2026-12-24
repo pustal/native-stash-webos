@@ -1,7 +1,11 @@
-//! **Editing a scene**: reading the fields the TV can change and saving each change to Stash, as
-//! Stash for webOS's editor does: every change is saved at once, with no separate Save step.
+//! **Editing a scene, a gallery or a group** ([`Item`]): reading the fields the TV can change and
+//! saving each change to Stash, as Stash for webOS's editor does: every change is saved at once,
+//! with no separate Save step.
 //!
-//! What a scene's editor covers here (`screens::stash_edit`):
+//! A gallery has a scene's fields less the O-count and markers, and a photographer in place of a
+//! director; a group has a name, aliases, date, director, synopsis, rating, studio and tags
+//! ([`TextField::of`] and `screens::stash_edit` list which). What a scene's editor covers
+//! (`screens::stash_edit`):
 //!
 //! * its details: title, date, studio code, director and description, each typed on the TV's
 //!   keyboard (`screens::text_edit`);
@@ -26,21 +30,61 @@ use super::graphql::{self, GqlError};
 use crate::catalog::Client;
 use serde_json::{json, Value};
 
-/// The editable fields of one scene, as Stash holds them.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct SceneFields {
+/// A kind of item the editor opens.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(crate) enum ItemKind {
+    #[default]
+    Scene,
+    Gallery,
+    Group,
+}
+
+/// An item the editor opens: its kind and Stash id.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(crate) struct Item {
+    pub(crate) kind: ItemKind,
     pub(crate) id: u64,
+}
+
+impl Item {
+    pub(crate) const fn scene(id: u64) -> Self { Item { kind: ItemKind::Scene, id } }
+    pub(crate) const fn gallery(id: u64) -> Self { Item { kind: ItemKind::Gallery, id } }
+    pub(crate) const fn group(id: u64) -> Self { Item { kind: ItemKind::Group, id } }
+
+    /// Stash's names for this kind: the find query, the update mutation and its input type, the
+    /// fields read back, and the destroy mutation and its input type.
+    fn names(self) -> (&'static str, &'static str, &'static str, &'static str, &'static str, &'static str) {
+        match self.kind {
+            ItemKind::Scene => ("findScene", "sceneUpdate", "SceneUpdateInput", SCENE_FIELDS, "sceneDestroy", "SceneDestroyInput"),
+            ItemKind::Gallery => ("findGallery", "galleryUpdate", "GalleryUpdateInput", GALLERY_FIELDS, "galleryDestroy", "GalleryDestroyInput"),
+            ItemKind::Group => ("findGroup", "groupUpdate", "GroupUpdateInput", GROUP_FIELDS, "groupDestroy", "GroupDestroyInput"),
+        }
+    }
+}
+
+/// The editable fields of one item, as Stash holds them (a field a kind does not have stays
+/// empty).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct ItemFields {
+    pub(crate) kind: ItemKind,
+    pub(crate) id: u64,
+    /// A scene's or gallery's title; a group's name.
     pub(crate) title: String,
     /// `YYYY-MM-DD`, or empty.
     pub(crate) date: String,
     pub(crate) code: String,
     pub(crate) director: String,
+    /// A gallery's photographer.
+    pub(crate) photographer: String,
+    /// A group's other names.
+    pub(crate) aliases: String,
+    /// A scene's or gallery's details; a group's synopsis.
     pub(crate) details: String,
     /// 0–100 (stars × 20), `None` when unrated.
     pub(crate) rating100: Option<u32>,
     pub(crate) o_counter: u32,
     pub(crate) organized: bool,
-    /// The file's name, which Stash shows for an untitled scene.
+    /// The file's (or a gallery's folder's) name, which Stash shows for an untitled item.
     pub(crate) file_name: String,
     pub(crate) studio: Option<Named>,
     pub(crate) performers: Vec<Named>,
@@ -65,7 +109,7 @@ pub(crate) struct Marker {
 /// A marker being made: what has been chosen so far, kept until *Create marker*.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct MarkerDraft {
-    pub(crate) scene: u64,
+    pub(crate) scene: Item,
     pub(crate) title: String,
     pub(crate) seconds: Option<f64>,
     pub(crate) tag: Option<Named>,
@@ -130,8 +174,13 @@ impl Link {
     }
 }
 
-impl SceneFields {
-    /// The scene's name as the app shows it: its title, else its file's name.
+impl ItemFields {
+    /// The item this is.
+    pub(crate) fn item(&self) -> Item {
+        Item { kind: self.kind, id: self.id }
+    }
+
+    /// The item's name as the app shows it: its title, else its file's name.
     pub(crate) fn name(&self) -> &str {
         if self.title.trim().is_empty() { &self.file_name } else { &self.title }
     }
@@ -143,6 +192,8 @@ impl SceneFields {
             TextField::Date => &self.date,
             TextField::Code => &self.code,
             TextField::Director => &self.director,
+            TextField::Photographer => &self.photographer,
+            TextField::Aliases => &self.aliases,
             TextField::Details => &self.details,
         }
     }
@@ -151,22 +202,40 @@ impl SceneFields {
 /// A field typed on the keyboard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum TextField {
+    /// A scene's or gallery's title; a group's name.
     Title,
     Date,
     Code,
     Director,
+    Photographer,
+    Aliases,
+    /// A scene's or gallery's details; a group's synopsis.
     Details,
 }
 
 impl TextField {
-    /// Stash's name for the field in `SceneUpdateInput`.
-    fn input_name(self) -> &'static str {
-        match self {
-            TextField::Title => "title",
-            TextField::Date => "date",
-            TextField::Code => "code",
-            TextField::Director => "director",
-            TextField::Details => "details",
+    /// The text fields a kind of item has, in the order its editor lists them.
+    pub(crate) fn of(kind: ItemKind) -> &'static [TextField] {
+        use TextField::*;
+        match kind {
+            ItemKind::Scene => &[Title, Date, Code, Director, Details],
+            ItemKind::Gallery => &[Title, Date, Code, Photographer, Details],
+            ItemKind::Group => &[Title, Aliases, Date, Director, Details],
+        }
+    }
+
+    /// Stash's name for the field in the kind's update input.
+    fn input_name(self, kind: ItemKind) -> &'static str {
+        match (self, kind) {
+            (TextField::Title, ItemKind::Group) => "name",
+            (TextField::Details, ItemKind::Group) => "synopsis",
+            (TextField::Title, _) => "title",
+            (TextField::Date, _) => "date",
+            (TextField::Code, _) => "code",
+            (TextField::Director, _) => "director",
+            (TextField::Photographer, _) => "photographer",
+            (TextField::Aliases, _) => "aliases",
+            (TextField::Details, _) => "details",
         }
     }
 }
@@ -203,6 +272,8 @@ pub(crate) enum EditError {
     BadDate,
     /// A marker's time is not inside the scene.
     BadTime,
+    /// The change is not one this kind of item has (an O-count or a marker on a gallery).
+    NotForThisKind,
     Gql(GqlError),
 }
 
@@ -253,6 +324,9 @@ fn query(client: &Client, document: &str, variables: Value) -> Result<Value, Gql
 const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename duration } \
     studio { id name } performers { id name } tags { id name } \
     scene_markers { id title seconds primary_tag { id name } }";
+const GALLERY_FIELDS: &str = "id title date code photographer details rating100 organized files { basename } folder { path } \
+    studio { id name } performers { id name } tags { id name }";
+const GROUP_FIELDS: &str = "id name aliases date director synopsis rating100 studio { id name } tags { id name }";
 
 /// A scene's markers from Stash's answer, earliest first.
 fn markers_of(v: &Value) -> Vec<Marker> {
@@ -312,21 +386,27 @@ fn named_list(v: &Value) -> Vec<Named> {
     v.as_array().into_iter().flatten().filter_map(named).collect()
 }
 
-/// Read Stash's answer for one scene into [`SceneFields`].
-fn fields_of(scene: &Value) -> Option<SceneFields> {
+/// Read Stash's answer for one item of `kind` into [`ItemFields`].
+fn fields_of(kind: ItemKind, scene: &Value) -> Option<ItemFields> {
     let id = scene["id"].as_str()?.parse().ok()?;
     let text = |k: &str| scene[k].as_str().unwrap_or_default().to_string();
-    Some(SceneFields {
+    let group = kind == ItemKind::Group;
+    // A folder gallery goes by its folder's name.
+    let folder = scene["folder"]["path"].as_str().map(|p| p.rsplit(['/', '\\']).next().unwrap_or(p).to_string());
+    Some(ItemFields {
+        kind,
         id,
-        title: text("title"),
+        title: text(if group { "name" } else { "title" }),
         date: text("date"),
         code: text("code"),
         director: text("director"),
-        details: text("details"),
+        photographer: text("photographer"),
+        aliases: text("aliases"),
+        details: text(if group { "synopsis" } else { "details" }),
         rating100: scene["rating100"].as_u64().map(|r| r.min(100) as u32),
         o_counter: scene["o_counter"].as_u64().unwrap_or(0) as u32,
         organized: scene["organized"].as_bool().unwrap_or(false),
-        file_name: scene["files"][0]["basename"].as_str().unwrap_or_default().to_string(),
+        file_name: scene["files"][0]["basename"].as_str().map(str::to_string).or(folder).unwrap_or_default(),
         studio: named(&scene["studio"]),
         performers: named_list(&scene["performers"]),
         tags: named_list(&scene["tags"]),
@@ -335,32 +415,42 @@ fn fields_of(scene: &Value) -> Option<SceneFields> {
     })
 }
 
-/// Read a scene's editable fields. **Blocking.**
-pub(crate) fn read(client: &Client, id: u64) -> Result<SceneFields, GqlError> {
-    let data = query(client, &format!("query Scene($id: ID!) {{ findScene(id: $id) {{ {SCENE_FIELDS} }} }}"),
-        json!({ "id": id.to_string() }))?;
-    fields_of(&data["findScene"]).ok_or(GqlError::Malformed)
+/// Read an item's editable fields. **Blocking.**
+pub(crate) fn read(client: &Client, item: Item) -> Result<ItemFields, GqlError> {
+    let (find, _, _, fields, _, _) = item.names();
+    let data = query(client, &format!("query Item($id: ID!) {{ {find}(id: $id) {{ {fields} }} }}"),
+        json!({ "id": item.id.to_string() }))?;
+    fields_of(item.kind, &data[find]).ok_or(GqlError::Malformed)
 }
 
-/// Save one change and answer the scene as it now is. **Blocking.**
-pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFields, EditError> {
-    let sid = id.to_string();
+/// Save one change and answer the item as it now is. **Blocking.**
+pub(crate) fn save(client: &Client, item: Item, change: &Change) -> Result<ItemFields, EditError> {
+    let id = item;
+    let sid = item.id.to_string();
+    let (_, mutation, input_type, fields, _, _) = item.names();
     let update = |input: Value| -> Result<Value, GqlError> {
-        query(client, &format!("mutation Update($input: SceneUpdateInput!) {{ sceneUpdate(input: $input) {{ {SCENE_FIELDS} }} }}"),
-            json!({ "input": input }))
+        let data = query(client, &format!("mutation Update($input: {input_type}!) {{ {mutation}(input: $input) {{ {fields} }} }}"),
+            json!({ "input": input }))?;
+        Ok(data[mutation].clone())
     };
+    let scene_only = matches!(change, Change::AddO | Change::RemoveO | Change::CreateMarker { .. }
+        | Change::MarkerTitle(..) | Change::MarkerTime(..) | Change::MarkerTag(..) | Change::DeleteMarker(_));
+    if scene_only && item.kind != ItemKind::Scene {
+        return Err(EditError::NotForThisKind);
+    }
     let scene = match change {
         Change::Text(TextField::Date, date) if !is_date(date.trim()) => return Err(EditError::BadDate),
         Change::Text(field, text) => {
             let text = text.trim();
             // An empty date is no date: Stash wants null, not an empty string.
             let value = if *field == TextField::Date && text.is_empty() { Value::Null } else { Value::from(text) };
-            update(json!({ "id": sid, field.input_name(): value }))?["sceneUpdate"].clone()
+            update(json!({ "id": sid, field.input_name(item.kind): value }))?
         }
-        Change::Rating(r) => update(json!({ "id": sid, "rating100": r }))?["sceneUpdate"].clone(),
-        Change::Organized(on) => update(json!({ "id": sid, "organized": on }))?["sceneUpdate"].clone(),
+        Change::Rating(r) => update(json!({ "id": sid, "rating100": r }))?,
+        Change::Organized(_) if item.kind == ItemKind::Group => return Err(EditError::NotForThisKind),
+        Change::Organized(on) => update(json!({ "id": sid, "organized": on }))?,
         Change::SetStudio(studio) => {
-            update(json!({ "id": sid, "studio_id": studio.map(|n| n.to_string()) }))?["sceneUpdate"].clone()
+            update(json!({ "id": sid, "studio_id": studio.map(|n| n.to_string()) }))?
         }
         Change::AddLink(link, n) | Change::RemoveLink(link, n) => {
             // Stash takes the whole list: read it now, so a change made elsewhere is kept.
@@ -374,8 +464,11 @@ pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFie
             if matches!(change, Change::AddLink(..)) {
                 ids.push(*n);
             }
+            if item.kind == ItemKind::Group && *link == Link::Performers {
+                return Err(EditError::NotForThisKind);
+            }
             let list: Vec<String> = ids.iter().map(u64::to_string).collect();
-            update(json!({ "id": sid, link.names().3: list }))?["sceneUpdate"].clone()
+            update(json!({ "id": sid, link.names().3: list }))?
         }
         Change::CreateMarker { seconds, .. } | Change::MarkerTime(_, seconds)
             if !in_scene(*seconds, read(client, id)?.duration) => return Err(EditError::BadTime),
@@ -407,7 +500,7 @@ pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFie
             return read(client, id).map_err(EditError::from).inspect(|_| saved(id));
         }
     };
-    let fields = fields_of(&scene).ok_or(EditError::Gql(GqlError::Malformed))?;
+    let fields = fields_of(item.kind, &scene).ok_or(EditError::Gql(GqlError::Malformed))?;
     saved(id);
     Ok(fields)
 }
@@ -442,12 +535,18 @@ pub(crate) fn has_exact(results: &[Named], query: &str) -> bool {
     results.iter().any(|n| n.name.trim().to_lowercase() == q)
 }
 
-/// Delete scene `id` from Stash, and its file from disk too when `with_file`. Stash's generated
-/// files (covers, previews) go either way. **Blocking.**
-pub(crate) fn delete(client: &Client, id: u64, with_file: bool) -> Result<(), GqlError> {
-    let data = query_gql(client, "mutation Delete($input: SceneDestroyInput!) { sceneDestroy(input: $input) }",
-        json!({ "input": { "id": id.to_string(), "delete_file": with_file, "delete_generated": true } }))?;
-    if data["sceneDestroy"].as_bool() == Some(true) { Ok(()) } else { Err(GqlError::Malformed) }
+/// Delete `item` from Stash, and a scene's or gallery's file from disk too when `with_file` (a
+/// group has none). Stash's generated files (covers, previews) go either way. **Blocking.**
+pub(crate) fn delete(client: &Client, item: Item, with_file: bool) -> Result<(), GqlError> {
+    let (_, _, _, _, mutation, input_type) = item.names();
+    let sid = item.id.to_string();
+    let input = match item.kind {
+        ItemKind::Scene => json!({ "id": sid, "delete_file": with_file, "delete_generated": true }),
+        ItemKind::Gallery => json!({ "ids": [sid], "delete_file": with_file, "delete_generated": true }),
+        ItemKind::Group => json!({ "id": sid }),
+    };
+    let data = query_gql(client, &format!("mutation Delete($input: {input_type}!) {{ {mutation}(input: $input) }}"), json!({ "input": input }))?;
+    if data[mutation].as_bool() == Some(true) { Ok(()) } else { Err(GqlError::Malformed) }
 }
 
 fn query_gql(client: &Client, document: &str, variables: Value) -> Result<Value, GqlError> {
@@ -455,16 +554,16 @@ fn query_gql(client: &Client, document: &str, variables: Value) -> Result<Value,
 }
 
 /// A name typed to search for, waiting for its page to show the results.
-static QUERY: Mutex<Option<(u64, Find, String)>> = Mutex::new(None);
+static QUERY: Mutex<Option<(Item, Find, String)>> = Mutex::new(None);
 
 /// Keep `query` as the search for scene `id`'s `link` (the text editor, on OK).
-pub(crate) fn set_query(id: u64, link: Find, query: String) {
+pub(crate) fn set_query(id: Item, link: Find, query: String) {
     *QUERY.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
     nj_machine::idle::invalidate();
 }
 
 /// A search typed for scene `id`'s `link` since the last look, once.
-pub(crate) fn take_query(id: u64, link: Find) -> Option<String> {
+pub(crate) fn take_query(id: Item, link: Find) -> Option<String> {
     let mut q = QUERY.lock().unwrap_or_else(|e| e.into_inner());
     match q.as_ref() {
         Some((i, l, _)) if *i == id && *l == link => q.take().map(|(_, _, s)| s),
@@ -474,15 +573,15 @@ pub(crate) fn take_query(id: u64, link: Find) -> Option<String> {
 
 /// The search a results page shows: kept once its links page took it ([`take_query`]), so the
 /// results page can read it when it is built and again if the stack rebuilds it.
-static PICK: Mutex<Option<(u64, Find, String)>> = Mutex::new(None);
+static PICK: Mutex<Option<(Item, Find, String)>> = Mutex::new(None);
 
 /// Keep `query` as the search the results page for scene `id`'s `link` shows.
-pub(crate) fn set_pick(id: u64, link: Find, query: String) {
+pub(crate) fn set_pick(id: Item, link: Find, query: String) {
     *PICK.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
 }
 
 /// The search the results page for scene `id`'s `link` shows.
-pub(crate) fn pick(id: u64, link: Find) -> Option<String> {
+pub(crate) fn pick(id: Item, link: Find) -> Option<String> {
     PICK.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
         .filter(|(i, l, _)| *i == id && *l == link).map(|(_, _, q)| q.clone())
 }
@@ -491,17 +590,17 @@ pub(crate) fn pick(id: u64, link: Find) -> Option<String> {
 static DRAFT: Mutex<Option<MarkerDraft>> = Mutex::new(None);
 
 /// Start a new marker for scene `id`, with nothing chosen yet.
-pub(crate) fn start_draft(id: u64) {
+pub(crate) fn start_draft(id: Item) {
     *DRAFT.lock().unwrap_or_else(|e| e.into_inner()) = Some(MarkerDraft { scene: id, ..Default::default() });
 }
 
 /// The marker being made for scene `id`.
-pub(crate) fn draft(id: u64) -> Option<MarkerDraft> {
+pub(crate) fn draft(id: Item) -> Option<MarkerDraft> {
     DRAFT.lock().unwrap_or_else(|e| e.into_inner()).clone().filter(|d| d.scene == id)
 }
 
 /// Change the marker being made for scene `id` (nothing when there is none).
-pub(crate) fn edit_draft(id: u64, change: impl FnOnce(&mut MarkerDraft)) {
+pub(crate) fn edit_draft(id: Item, change: impl FnOnce(&mut MarkerDraft)) {
     if let Some(d) = DRAFT.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|d| d.scene == id) {
         change(d);
     }
@@ -513,45 +612,52 @@ pub(crate) fn describe(e: &EditError) -> String {
     match e {
         EditError::BadDate => "the date is not YYYY-MM-DD".into(),
         EditError::BadTime => "the marker's time is not inside the scene".into(),
+        EditError::NotForThisKind => "that change is not one this kind of item has".into(),
         EditError::Gql(e) => super::tasks::describe(e),
     }
 }
 
 /// The scene being edited, as last read or saved.
-static CURRENT: Mutex<Option<SceneFields>> = Mutex::new(None);
+static CURRENT: Mutex<Option<ItemFields>> = Mutex::new(None);
 /// A scene saved since the loop last looked: its page is read again.
-static REFRESH: Mutex<Option<u64>> = Mutex::new(None);
+static REFRESH: Mutex<Option<Item>> = Mutex::new(None);
 
 /// The fields of the scene being edited, if they were read.
-pub(crate) fn current(id: u64) -> Option<SceneFields> {
-    CURRENT.lock().unwrap_or_else(|e| e.into_inner()).clone().filter(|f| f.id == id)
+pub(crate) fn current(item: Item) -> Option<ItemFields> {
+    CURRENT.lock().unwrap_or_else(|e| e.into_inner()).clone().filter(|f| f.item() == item)
 }
 
 /// Keep `fields` as the scene being edited (the editor page calls this after each read or save).
-pub(crate) fn set_current(fields: SceneFields) {
+pub(crate) fn set_current(fields: ItemFields) {
     *CURRENT.lock().unwrap_or_else(|e| e.into_inner()) = Some(fields);
 }
 
 /// Note a saved scene: its page is to be read again ([`take_refresh`]).
-fn saved(id: u64) {
+fn saved(id: Item) {
     *REFRESH.lock().unwrap_or_else(|e| e.into_inner()) = Some(id);
     nj_machine::idle::invalidate();
 }
 
 /// The scene whose page must be read again, once.
-pub(crate) fn take_refresh() -> Option<u64> {
+pub(crate) fn take_refresh() -> Option<Item> {
     REFRESH.lock().unwrap_or_else(|e| e.into_inner()).take()
 }
 
-/// The scene a page key belongs to, when it is a scene the editor can open: a scene's own page,
-/// or a scene listed as a part of a group, performer, studio, tag or saved filter. A marker's page
-/// is not one (its Edit would change a different item than the page shows).
-pub(crate) fn editable_scene_of_key(rk: &str) -> Option<u64> {
+/// The item a page key belongs to, when it is one the editor can open: a scene's own page or a
+/// scene listed as a part of a group, performer, studio, tag or saved filter; a gallery; a group's
+/// page. A marker's page is not one (its Edit would change a different item than the page shows).
+pub(crate) fn editable_of_key(rk: &str) -> Option<Item> {
     let guid = crate::jf::ids::guid_of_key(rk)?;
     let (kind, n) = super::ids::parse(&guid)?;
     match kind {
-        super::ids::Kind::Scene => Some(n),
-        super::ids::Kind::Episode => super::ids::episode_of(&guid).map(|(_, scene)| scene),
+        super::ids::Kind::Scene => Some(Item::scene(n)),
+        super::ids::Kind::Episode => super::ids::episode_of(&guid).map(|(_, scene)| Item::scene(scene)),
+        super::ids::Kind::Gallery => Some(Item::gallery(n)),
+        super::ids::Kind::Group => Some(Item::group(n)),
+        super::ids::Kind::Series => match super::ids::series_of(&guid)? {
+            super::ids::Source::Group(g) => Some(Item::group(g)),
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -588,23 +694,23 @@ mod tests {
             "id": "42", "title": "", "date": "2024-05-01", "code": "AB-1", "director": null, "details": "Long",
             "rating100": 70, "o_counter": 3, "organized": true, "files": [{ "basename": "walk.mp4" }]
         });
-        let f = fields_of(&scene).unwrap();
+        let f = fields_of(ItemKind::Scene, &scene).unwrap();
         assert_eq!((f.id, f.date.as_str(), f.code.as_str(), f.director.as_str()), (42, "2024-05-01", "AB-1", ""));
         assert_eq!((f.rating100, f.o_counter, f.organized), (Some(70), 3, true));
         assert_eq!(f.name(), "walk.mp4", "an untitled scene goes by its file");
         assert_eq!(f.text(TextField::Details), "Long");
-        assert!(fields_of(&json!({ "id": "x" })).is_none());
+        assert!(fields_of(ItemKind::Scene, &json!({ "id": "x" })).is_none());
     }
 
     #[test]
     fn links_read_from_stashs_answer_and_an_exact_name_needs_no_creating() {
         let scene = json!({ "id": "1", "studio": { "id": "4", "name": "Acme" },
             "performers": [{ "id": "2", "name": "Alex" }], "tags": [{ "id": "9", "name": "Night" }, { "id": "x" }] });
-        let f = fields_of(&scene).unwrap();
+        let f = fields_of(ItemKind::Scene, &scene).unwrap();
         assert_eq!(f.studio, Some(Named { id: 4, name: "Acme".into() }));
         assert_eq!(f.performers.len(), 1);
         assert_eq!(f.tags, [Named { id: 9, name: "Night".into() }], "an entry without a number id is skipped");
-        assert!(fields_of(&json!({ "id": "1", "studio": null })).unwrap().studio.is_none());
+        assert!(fields_of(ItemKind::Scene, &json!({ "id": "1", "studio": null })).unwrap().studio.is_none());
         assert!(has_exact(&f.tags, "  night "));
         assert!(!has_exact(&f.tags, "Nigh"));
     }
@@ -612,11 +718,26 @@ mod tests {
     #[test]
     fn a_typed_search_is_taken_once_by_its_own_page() {
         let _guard = nj_base::testlock::serial();
-        set_query(3, Find::Link(Link::Tags), "nig".into());
-        assert_eq!(take_query(3, Find::Link(Link::Performers)), None, "another page's");
-        assert_eq!(take_query(3, Find::MarkerTag(0)), None, "a marker's search is another");
-        assert_eq!(take_query(3, Find::Link(Link::Tags)).as_deref(), Some("nig"));
-        assert_eq!(take_query(3, Find::Link(Link::Tags)), None, "once");
+        set_query(Item::scene(3), Find::Link(Link::Tags), "nig".into());
+        assert_eq!(take_query(Item::scene(3), Find::Link(Link::Performers)), None, "another page's");
+        assert_eq!(take_query(Item::scene(3), Find::MarkerTag(0)), None, "a marker's search is another");
+        assert_eq!(take_query(Item::scene(3), Find::Link(Link::Tags)).as_deref(), Some("nig"));
+        assert_eq!(take_query(Item::scene(3), Find::Link(Link::Tags)), None, "once");
+    }
+
+    #[test]
+    fn a_gallery_and_a_group_read_into_the_same_fields() {
+        let gallery = json!({ "id": "2", "title": "", "photographer": "Ana", "files": [], "folder": { "path": "/media/Holiday Pics" } });
+        let g = fields_of(ItemKind::Gallery, &gallery).unwrap();
+        assert_eq!((g.item(), g.photographer.as_str(), g.name()), (Item::gallery(2), "Ana", "Holiday Pics"));
+        let group = json!({ "id": "1", "name": "Road Trip", "aliases": "RT", "synopsis": "Three drives." });
+        let r = fields_of(ItemKind::Group, &group).unwrap();
+        assert_eq!((r.title.as_str(), r.aliases.as_str(), r.details.as_str()), ("Road Trip", "RT", "Three drives."));
+        assert_eq!(TextField::Title.input_name(ItemKind::Group), "name");
+        assert_eq!(TextField::Details.input_name(ItemKind::Group), "synopsis");
+        assert_eq!(TextField::Details.input_name(ItemKind::Gallery), "details");
+        assert!(TextField::of(ItemKind::Gallery).contains(&TextField::Photographer));
+        assert!(!TextField::of(ItemKind::Group).contains(&TextField::Code));
     }
 
     #[test]
@@ -640,7 +761,7 @@ mod tests {
         let scene = json!({ "id": "1", "files": [{ "basename": "a.mp4", "duration": 61.5 }], "scene_markers": [
             { "id": "2", "title": "Late", "seconds": 40.0, "primary_tag": { "id": "3", "name": "Night" } },
             { "id": "1", "title": "Early", "seconds": 5, "primary_tag": { "id": "4", "name": "Day" } } ] });
-        let f = fields_of(&scene).unwrap();
+        let f = fields_of(ItemKind::Scene, &scene).unwrap();
         assert_eq!(f.duration, 61.5);
         assert_eq!(f.markers.iter().map(|m| m.title.as_str()).collect::<Vec<_>>(), ["Early", "Late"]);
         assert_eq!(f.markers[0].tag.name, "Day");
@@ -649,21 +770,24 @@ mod tests {
     #[test]
     fn a_draft_needs_a_time_and_a_tag() {
         let _guard = nj_base::testlock::serial();
-        start_draft(4);
-        assert!(draft(5).is_none(), "another scene's");
-        edit_draft(4, |d| d.seconds = Some(3.0));
-        assert!(!draft(4).unwrap().ready());
-        edit_draft(4, |d| d.tag = Some(Named { id: 1, name: "Night".into() }));
-        assert!(draft(4).unwrap().ready(), "an empty title is allowed");
+        start_draft(Item::scene(4));
+        assert!(draft(Item::scene(5)).is_none(), "another scene's");
+        edit_draft(Item::scene(4), |d| d.seconds = Some(3.0));
+        assert!(!draft(Item::scene(4)).unwrap().ready());
+        edit_draft(Item::scene(4), |d| d.tag = Some(Named { id: 1, name: "Night".into() }));
+        assert!(draft(Item::scene(4)).unwrap().ready(), "an empty title is allowed");
     }
 
     #[test]
-    fn a_scene_or_a_part_is_editable_but_a_marker_is_not() {
+    fn scenes_galleries_and_groups_are_editable_but_a_marker_is_not() {
         use super::super::ids::{guid, Kind};
         let key = |kind, n| crate::jf::ids::rating_key(&guid(kind, n));
-        assert_eq!(editable_scene_of_key(&key(Kind::Scene, 9)), Some(9));
-        assert_eq!(editable_scene_of_key(&key(Kind::Gallery, 9)), None);
-        assert_eq!(editable_scene_of_key(&key(Kind::Marker, (9 << 24) | 1)), None);
-        assert_eq!(editable_scene_of_key("not-a-key"), None);
+        assert_eq!(editable_of_key(&key(Kind::Scene, 9)), Some(Item::scene(9)));
+        assert_eq!(editable_of_key(&key(Kind::Gallery, 9)), Some(Item::gallery(9)));
+        assert_eq!(editable_of_key(&key(Kind::Marker, (9 << 24) | 1)), None);
+        assert_eq!(editable_of_key(&key(Kind::Performer, 9)), None, "not yet");
+        let group = crate::jf::ids::rating_key(&super::super::ids::series_guid(super::super::ids::Source::Group(4)).unwrap());
+        assert_eq!(editable_of_key(&group), Some(Item::group(4)), "a group's page");
+        assert_eq!(editable_of_key("not-a-key"), None);
     }
 }

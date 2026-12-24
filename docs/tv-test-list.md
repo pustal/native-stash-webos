@@ -162,3 +162,16 @@ TV: · webOS:
 - [ ] ★ Playing the scene, the new marker is in Chapters at that time.
 - [ ] Opening a marker and changing its time, title or tag saves each at once.
 - [ ] *Delete marker* asks for a second OK, then removes it.
+
+## 0.9.0 — editing galleries and groups
+
+TV: · webOS:
+
+- [ ] A gallery's page shows the pencil; it opens *Edit gallery* with a
+      photographer row and no O-count or markers.
+- [ ] Titling a gallery shows on its page after closing the editor.
+- [ ] A group's page shows the pencil; *Edit group* has name, aliases and synopsis,
+      no performers, Organized or file delete.
+- [ ] Changing a group's synopsis shows on its page.
+- [ ] A gallery's or group's studio and tags change as a scene's do.
+- [ ] *Delete gallery* / *Delete group* ask for a second OK and leave the page.

@@ -1,7 +1,7 @@
 //! **Edit scene**, pages of the Settings stack: a Stash scene's editor, opened by the Edit disc on
 //! the scene's page (the loop presents Settings rooted at [`SettingsPage::EditScene`]).
 //!
-//! [`EditScenePage`] lists what can be changed (`stash::edit`): the details, each typed on the TV's
+//! [`EditItemPage`] lists what can be changed (`stash::edit`): the details, each typed on the TV's
 //! keyboard in the text editor (`screens::text_edit`, asked for with `LoopReq::EditText`), the
 //! rating (its own page, [`EditRatingPage`]), the O-count, Organized, and the scene's studio,
 //! performers and tags ([`EditLinksPage`], which finds more by name through [`PickLinkPage`]) and
@@ -15,7 +15,7 @@
 //! loop asks the scene's own page to read it again (`stash::edit::take_refresh`).
 use std::borrow::Cow;
 use std::sync::mpsc::{Receiver, TryRecvError};
-use crate::stash::edit::{self, Change, Find, Link, MarkerField, Named, SceneFields, TextField};
+use crate::stash::edit::{self, Change, Find, Item, ItemFields, ItemKind, Link, MarkerField, Named, TextField};
 use crate::ui::form::{Form, FormId, FormSection, FormTable, RowKey, RowKind};
 use crate::ui::frame::Budget;
 use crate::ui::route_screen::RouteLayout;
@@ -78,61 +78,82 @@ impl FormId for RowId {
             RowId::Delete { with_file: false } => 12,
             RowId::Delete { with_file: true } => 13,
             RowId::Markers => 14,
+            RowId::Text(TextField::Photographer) => 15,
+            RowId::Text(TextField::Aliases) => 16,
         })
     }
 }
 
-/// A text field's row label.
-fn label_of(field: TextField) -> &'static str {
+/// A text field's row label (a group's title is its name).
+pub(crate) fn label_of(field: TextField, kind: ItemKind) -> &'static str {
     match field {
+        TextField::Title if kind == ItemKind::Group => msg::settings_stash_edit_name(),
         TextField::Title => msg::settings_stash_edit_title_field(),
         TextField::Date => msg::settings_stash_edit_date(),
         TextField::Code => msg::settings_stash_edit_code(),
         TextField::Director => msg::settings_stash_edit_director(),
+        TextField::Photographer => msg::settings_stash_edit_photographer(),
+        TextField::Aliases => msg::settings_stash_edit_aliases(),
         TextField::Details => msg::settings_stash_edit_description(),
     }
 }
 
-/// The editor's rows from plain inputs: the scene (`None` while it is read), the scene id the
-/// rating page is pushed for, and whether a change is on its way (every row dims).
-fn edit_form(scene: u64, fields: Option<&SceneFields>, busy: bool) -> Form<RowId, RowId, SettingsPage> {
+/// The editor's title for a kind of item: *Edit scene*, *Edit gallery*, *Edit group*.
+fn editor_title(kind: ItemKind) -> &'static str {
+    match kind {
+        ItemKind::Scene => msg::settings_stash_edit_title(),
+        ItemKind::Gallery => msg::settings_stash_edit_title_gallery(),
+        ItemKind::Group => msg::settings_stash_edit_title_group(),
+    }
+}
+
+/// The editor's rows from plain inputs: the item (its kind picks the rows: a gallery has no
+/// O-count or markers, a group no performers, Organized or files), its fields (`None` while they
+/// are read), and whether a change is on its way (every row dims).
+fn edit_form(item: Item, fields: Option<&ItemFields>, busy: bool) -> Form<RowId, RowId, SettingsPage> {
     let dim = busy || fields.is_none();
-    let empty = SceneFields::default();
+    let empty = ItemFields::default();
     let f = fields.unwrap_or(&empty);
+    let (scene, group) = (item.kind == ItemKind::Scene, item.kind == ItemKind::Group);
     let mut details = FormSection::new(msg::settings_stash_edit_details_section());
-    for field in [TextField::Title, TextField::Date, TextField::Code, TextField::Director, TextField::Details] {
-        let mut row = Row::new(label_of(field)).value(preview(f.text(field))).dim(dim);
+    for &field in TextField::of(item.kind) {
+        let mut row = Row::new(label_of(field, item.kind)).value(preview(f.text(field))).dim(dim);
         if field == TextField::Date {
             row = row.detail(msg::settings_stash_edit_date_detail());
         }
         details = details.item(RowId::Text(field), RowKind::Button, RowId::Text(field), row);
     }
     let rating = FormSection::new(msg::settings_stash_edit_rating_section())
-        .item(RowId::Rating, RowKind::Nav(SettingsPage::EditRating(scene)), RowId::Rating,
+        .item(RowId::Rating, RowKind::Nav(SettingsPage::EditRating(item)), RowId::Rating,
             Row::new(msg::settings_stash_edit_rating()).value(rating_text(f.rating100)).chevron(true).dim(dim))
-        .item(RowId::AddO, RowKind::Button, RowId::AddO,
+        .item_if(scene, RowId::AddO, RowKind::Button, RowId::AddO,
             Row::new(msg::settings_stash_edit_o_count()).detail(msg::settings_stash_edit_o_count_detail())
                 .value(f.o_counter.to_string()).dim(dim))
-        .item(RowId::RemoveO, RowKind::Button, RowId::RemoveO,
+        .item_if(scene, RowId::RemoveO, RowKind::Button, RowId::RemoveO,
             Row::new(msg::settings_stash_edit_o_remove()).dim(dim || f.o_counter == 0))
-        .item(RowId::Organized, RowKind::Toggle, RowId::Organized,
+        .item_if(!group, RowId::Organized, RowKind::Toggle, RowId::Organized,
             Row::new(msg::settings_stash_edit_organized()).detail(msg::settings_stash_edit_organized_detail())
                 .toggle(f.organized).dim(dim));
     let studio = f.studio.as_ref().map(|s| preview(&s.name)).unwrap_or_else(|| msg::settings_stash_edit_empty().into());
     let links = FormSection::new(msg::settings_stash_edit_links_section())
-        .item(RowId::Links(Link::Studio), RowKind::Nav(SettingsPage::EditLinks(scene, Link::Studio)), RowId::Links(Link::Studio),
+        .item(RowId::Links(Link::Studio), RowKind::Nav(SettingsPage::EditLinks(item, Link::Studio)), RowId::Links(Link::Studio),
             Row::new(msg::settings_stash_edit_studio()).value(studio).chevron(true).dim(dim))
-        .item(RowId::Links(Link::Performers), RowKind::Nav(SettingsPage::EditLinks(scene, Link::Performers)), RowId::Links(Link::Performers),
+        .item_if(!group, RowId::Links(Link::Performers), RowKind::Nav(SettingsPage::EditLinks(item, Link::Performers)), RowId::Links(Link::Performers),
             Row::new(msg::settings_stash_edit_performers()).value(f.performers.len().to_string()).chevron(true).dim(dim))
-        .item(RowId::Links(Link::Tags), RowKind::Nav(SettingsPage::EditLinks(scene, Link::Tags)), RowId::Links(Link::Tags),
+        .item(RowId::Links(Link::Tags), RowKind::Nav(SettingsPage::EditLinks(item, Link::Tags)), RowId::Links(Link::Tags),
             Row::new(msg::settings_stash_edit_tags()).value(f.tags.len().to_string()).chevron(true).dim(dim))
-        .item(RowId::Markers, RowKind::Nav(SettingsPage::EditMarkers(scene)), RowId::Markers,
+        .item_if(scene, RowId::Markers, RowKind::Nav(SettingsPage::EditMarkers(item)), RowId::Markers,
             Row::new(msg::settings_stash_edit_markers()).value(f.markers.len().to_string()).chevron(true).dim(dim));
+    let (delete_label, delete_detail, files_label) = match item.kind {
+        ItemKind::Scene => (msg::settings_stash_edit_delete(), msg::settings_stash_edit_delete_detail(), msg::settings_stash_edit_delete_files()),
+        ItemKind::Gallery => (msg::settings_stash_edit_delete_gallery(), msg::settings_stash_edit_delete_detail(), msg::settings_stash_edit_delete_gallery_files()),
+        ItemKind::Group => (msg::settings_stash_edit_delete_group(), msg::settings_stash_edit_delete_group_detail(), ""),
+    };
     let delete = FormSection::new(msg::settings_stash_edit_delete_section())
         .item(RowId::Delete { with_file: false }, RowKind::Button, RowId::Delete { with_file: false },
-            Row::new(msg::settings_stash_edit_delete()).detail(msg::settings_stash_edit_delete_detail()).destructive(true).dim(dim))
-        .item(RowId::Delete { with_file: true }, RowKind::Button, RowId::Delete { with_file: true },
-            Row::new(msg::settings_stash_edit_delete_files()).detail(msg::settings_stash_edit_delete_files_detail()).destructive(true).dim(dim));
+            Row::new(delete_label).detail(delete_detail).destructive(true).dim(dim))
+        .item_if(!group, RowId::Delete { with_file: true }, RowKind::Button, RowId::Delete { with_file: true },
+            Row::new(files_label).detail(msg::settings_stash_edit_delete_files_detail()).destructive(true).dim(dim));
     Form::new().section(details).section(rating).section(links).section(delete)
 }
 
@@ -153,7 +174,13 @@ enum Notice {
 }
 
 /// The page's text under its title.
-fn copy_of(notice: Notice) -> &'static str {
+fn copy_of(notice: Notice, kind: ItemKind) -> &'static str {
+    match (notice, kind) {
+        (Notice::ConfirmDelete { with_file: false }, ItemKind::Gallery) => return msg::settings_stash_edit_delete_gallery_confirm(),
+        (Notice::ConfirmDelete { with_file: true }, ItemKind::Gallery) => return msg::settings_stash_edit_delete_gallery_files_confirm(),
+        (Notice::ConfirmDelete { .. }, ItemKind::Group) => return msg::settings_stash_edit_delete_group_confirm(),
+        _ => {}
+    }
     match notice {
         Notice::Loading => msg::settings_stash_edit_copy_loading(),
         Notice::Ready => msg::settings_stash_edit_copy(),
@@ -186,7 +213,7 @@ fn poll<T>(rx: &Option<Receiver<Result<T, ()>>>) -> Option<Result<T, ()>> {
 }
 
 /// Save `change` to scene `id` on a worker.
-fn send_change(id: u64, change: Change) -> Option<Receiver<Result<SceneFields, ()>>> {
+fn send_change(id: Item, change: Change) -> Option<Receiver<Result<ItemFields, ()>>> {
     spawn("stash-edit", move |client| edit::save(client, id, &change).map_err(|e| {
         nj_base::eventlog::log(&format!("stash: a scene change was not saved: {}", edit::describe(&e)));
     }))
@@ -197,7 +224,7 @@ struct State {
     notice: Notice,
     busy: bool,
     /// The scene's fields, as the rows show them.
-    fields: Option<SceneFields>,
+    fields: Option<ItemFields>,
 }
 
 impl LogicalState for State {
@@ -218,24 +245,24 @@ impl LogicalState for State {
     }
 }
 
-pub(crate) struct EditScenePage {
+pub(crate) struct EditItemPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     form: FormTable<RowId, RowId, SettingsPage>,
     state: State,
-    read: Option<Receiver<Result<SceneFields, ()>>>,
-    save: Option<Receiver<Result<SceneFields, ()>>>,
+    read: Option<Receiver<Result<ItemFields, ()>>>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
     /// A delete on its way to the server.
     delete: Option<Receiver<Result<(), ()>>>,
     /// The scene's name, the page's crumb.
     crumb: String,
 }
 
-impl EditScenePage {
-    pub(crate) fn new(entry: EntryId, scene: u64) -> Self {
+impl EditItemPage {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
         // Show what is known at once (a reopened editor), and read the scene again regardless.
-        let known = edit::current(scene);
-        let read = spawn("stash-edit", move |client| edit::read(client, scene).map_err(|e| {
+        let known = edit::current(item);
+        let read = spawn("stash-edit", move |client| edit::read(client, item).map_err(|e| {
             nj_base::eventlog::log(&format!("stash: a scene could not be read for editing: {}", crate::stash::tasks::describe(&e)));
         }));
         let notice = match (&read, &known) {
@@ -245,7 +272,7 @@ impl EditScenePage {
         };
         let mut page = Self {
             entry,
-            scene,
+            item,
             form: FormTable::new(BAND),
             state: State { sel: RowId::Text(TextField::Title).key(), notice, busy: false, fields: known },
             read,
@@ -260,7 +287,7 @@ impl EditScenePage {
     fn rebuild(&mut self) {
         let keep = self.form.selected_id().copied();
         self.form.table.compact = false;
-        self.form.set(edit_form(self.scene, self.state.fields.as_ref(), self.state.busy), keep.as_ref());
+        self.form.set(edit_form(self.item, self.state.fields.as_ref(), self.state.busy), keep.as_ref());
         self.form.table.list_focused = true;
         if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
             self.state.sel = key;
@@ -269,13 +296,13 @@ impl EditScenePage {
     }
 
     fn view(&self) -> TableScreen<'_> {
-        let crumb = if self.crumb.is_empty() { msg::settings_stash_edit_title() } else { self.crumb.as_str() };
+        let crumb = if self.crumb.is_empty() { editor_title(self.item.kind) } else { self.crumb.as_str() };
         TableScreen::new(Header::new(RouteLayout::screen(), Some(crumb),
-            msg::settings_stash_edit_title(), copy_of(self.state.notice)), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
+            editor_title(self.item.kind), copy_of(self.state.notice, self.item.kind)), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
     }
 
     /// Take the scene as Stash now holds it.
-    fn take(&mut self, fields: SceneFields) {
+    fn take(&mut self, fields: ItemFields) {
         edit::set_current(fields.clone());
         self.state.fields = Some(fields);
     }
@@ -285,7 +312,7 @@ impl EditScenePage {
         let Some(fields) = self.state.fields.as_ref().filter(|_| !self.state.busy) else { return };
         let change = match id {
             RowId::Text(field) => {
-                fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { scene: self.scene, target: TextTarget::Field(field) }))));
+                fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { item: self.item, target: TextTarget::Field(field) }))));
                 return;
             }
             // `Nav` rows: the form pushed their page itself.
@@ -298,8 +325,8 @@ impl EditScenePage {
                 return;
             }
             RowId::Delete { with_file } => {
-                let scene = self.scene;
-                self.delete = spawn("stash-edit", move |client| edit::delete(client, scene, with_file).map_err(|e| {
+                let item = self.item;
+                self.delete = spawn("stash-edit", move |client| edit::delete(client, item, with_file).map_err(|e| {
                     nj_base::eventlog::log(&format!("stash: a scene was not deleted: {}", crate::stash::tasks::describe(&e)));
                 }));
                 self.state.busy = self.delete.is_some();
@@ -313,7 +340,7 @@ impl EditScenePage {
             RowId::RemoveO => Change::RemoveO,
             RowId::Organized => Change::Organized(!fields.organized),
         };
-        self.save = send_change(self.scene, change);
+        self.save = send_change(self.item, change);
         if self.save.is_some() {
             self.state.busy = true;
             self.state.notice = Notice::Ready;
@@ -346,7 +373,7 @@ impl EditScenePage {
             }
             changed = true;
         }
-        if let Some(latest) = edit::current(self.scene) {
+        if let Some(latest) = edit::current(self.item) {
             if self.state.fields.as_ref() != Some(&latest) && self.save.is_none() {
                 self.state.fields = Some(latest);
                 self.state.notice = Notice::Ready;
@@ -360,7 +387,7 @@ impl EditScenePage {
     }
 }
 
-impl Machine<InnerHost> for EditScenePage {
+impl Machine<InnerHost> for EditItemPage {
     type Ev = ScreenEvent<InnerHost>;
     fn step(&mut self, ev: &Self::Ev, cx: &Cx<'_, InnerHost>, fx: &mut Effects<'_, InnerHost>) -> Handled {
         match ev {
@@ -382,7 +409,7 @@ impl Machine<InnerHost> for EditScenePage {
                     self.delete = None;
                     self.state.busy = false;
                     match answer {
-                        Ok(()) => fx.push(Fx::App(AppFx::Loop(LoopReq::SceneDeleted(self.scene)))),
+                        Ok(()) => fx.push(Fx::App(AppFx::Loop(LoopReq::ItemDeleted(self.item)))),
                         Err(()) => self.state.notice = Notice::DeleteFailed,
                     }
                     self.rebuild();
@@ -415,12 +442,12 @@ impl Machine<InnerHost> for EditScenePage {
     }
 }
 
-crate::focusable_via_view!(EditScenePage, InnerHost, view);
+crate::focusable_via_view!(EditItemPage, InnerHost, view);
 
-impl Screen<InnerHost> for EditScenePage {
+impl Screen<InnerHost> for EditItemPage {
     fn name(&self) -> &'static str { NAME }
     fn state(&self) -> &dyn LogicalState { &self.state }
-    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(msg::settings_stash_edit_title())) }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
     fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
     fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
         crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
@@ -472,27 +499,27 @@ impl LogicalState for RatingState {
 /// returns to the editor.
 pub(crate) struct EditRatingPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     form: FormTable<Choice, Choice, SettingsPage>,
     state: RatingState,
-    save: Option<Receiver<Result<SceneFields, ()>>>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
     /// The cursor was put on the current rating. Done on the first tick: a pushed page is entered
     /// on its first row by the Settings stack after it mounts (`settings::RouteSurface`).
     seated: bool,
 }
 
 impl EditRatingPage {
-    pub(crate) fn new(entry: EntryId, scene: u64) -> Self {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
         let mut page = Self {
             entry,
-            scene,
+            item,
             form: FormTable::new(BAND),
             state: RatingState { sel: RowKey(0), busy: false, failed: false },
             save: None,
             seated: false,
         };
         // Open on the current rating: the first build keeps that row selected.
-        let current = edit::current(scene).map(|f| f.rating100);
+        let current = edit::current(item).map(|f| f.rating100);
         let open_on = edit::RATINGS.iter().position(|r| current.is_some_and(|c| nearest_half_star(c) == *r)).unwrap_or(0);
         page.state.sel = RowKey(open_on as u32);
         page.rebuild_keeping(Some(Choice(open_on)));
@@ -507,13 +534,13 @@ impl EditRatingPage {
     /// Rebuild the rows with `keep` selected (the first row when `None` or gone).
     fn rebuild_keeping(&mut self, keep: Option<Choice>) {
         self.form.table.compact = false;
-        self.form.set(rating_form(edit::current(self.scene).map(|f| f.rating100), self.state.busy), keep.as_ref());
+        self.form.set(rating_form(edit::current(self.item).map(|f| f.rating100), self.state.busy), keep.as_ref());
         self.form.table.list_focused = true;
     }
 
     fn view(&self) -> TableScreen<'_> {
         let copy = if self.state.failed { msg::settings_stash_edit_copy_save_failed() } else { "" };
-        TableScreen::new(Header::new(RouteLayout::screen(), Some(msg::settings_stash_edit_title()),
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(editor_title(self.item.kind)),
             msg::settings_stash_edit_rating(), copy), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
     }
 }
@@ -570,7 +597,7 @@ impl Machine<InnerHost> for EditRatingPage {
                 if self.state.busy {
                     return Handled::Yes;
                 }
-                self.save = send_change(self.scene, Change::Rating(edit::RATINGS[i]));
+                self.save = send_change(self.item, Change::Rating(edit::RATINGS[i]));
                 self.state.busy = self.save.is_some();
                 self.state.failed = self.save.is_none();
                 self.rebuild();
@@ -587,7 +614,7 @@ crate::focusable_via_view!(EditRatingPage, InnerHost, view);
 impl Screen<InnerHost> for EditRatingPage {
     fn name(&self) -> &'static str { RATING_NAME }
     fn state(&self) -> &dyn LogicalState { &self.state }
-    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(msg::settings_stash_edit_title())) }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
     fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
     fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
         crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
@@ -601,8 +628,8 @@ impl Screen<InnerHost> for EditRatingPage {
 mod tests {
     use super::*;
 
-    fn scene() -> SceneFields {
-        SceneFields { id: 7, title: "Walk".into(), date: "2024-05-01".into(), rating100: Some(70), o_counter: 2, organized: true, ..Default::default() }
+    fn item() -> ItemFields {
+        ItemFields { id: 7, title: "Walk".into(), date: "2024-05-01".into(), rating100: Some(70), o_counter: 2, organized: true, ..Default::default() }
     }
 
     #[test]
@@ -617,11 +644,25 @@ mod tests {
     #[test]
     fn the_editor_lists_every_field_and_the_rating_row_pushes_its_page() {
         let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
-        form.set(edit_form(7, Some(&scene()), false), None);
+        form.set(edit_form(Item::scene(7), Some(&item()), false), None);
         let keys: Vec<u32> = (0..20).filter_map(|i| form.key_at(i)).map(|k| k.0).collect();
         assert_eq!(keys, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 12, 13]);
         let rows = form.table.sections.iter().flat_map(|s| s.rows.iter()).map(|r| r.label.clone()).collect::<Vec<_>>();
         assert!(rows.contains(&msg::settings_stash_edit_rating().to_string()));
+    }
+
+    #[test]
+    fn each_kind_gets_its_own_rows() {
+        let keys = |item: Item| -> Vec<u32> {
+            let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
+            form.set(edit_form(item, Some(&super::tests::item()), false), None);
+            (0..30).filter_map(|i| form.key_at(i)).map(|k| k.0).collect()
+        };
+        // A gallery: a photographer, no O-count, no markers, and both deletes.
+        assert_eq!(keys(Item::gallery(1)), [0, 1, 2, 15, 4, 5, 8, 9, 10, 11, 12, 13]);
+        // A group: a name and aliases, no Organized, no performers, one delete (no files).
+        assert_eq!(keys(Item::group(1)), [0, 16, 1, 3, 4, 5, 9, 11, 12]);
+        assert_eq!(label_of(TextField::Title, ItemKind::Group), msg::settings_stash_edit_name());
     }
 
     #[test]
@@ -641,13 +682,13 @@ mod tests {
     fn every_row_fits_its_column_in_every_language() {
         use nj_platform::i18n::{language_on_this_thread_for_test, SHIPPED};
         let mut out = Vec::new();
-        let long = SceneFields { title: "A very long scene title that goes on".into(), details: "x".repeat(400), o_counter: 1234, ..scene() };
+        let long = ItemFields { title: "A very long scene title that goes on".into(), details: "x".repeat(400), o_counter: 1234, ..item() };
         for language in SHIPPED {
             let _guard = language_on_this_thread_for_test(language);
-            for fields in [None, Some(&long)] {
+            for (item, fields) in [(Item::scene(7), None), (Item::scene(7), Some(&long)), (Item::gallery(7), Some(&long)), (Item::group(7), Some(&long))] {
                 let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
                 form.table.compact = false;
-                form.set(edit_form(7, fields, false), None);
+                form.set(edit_form(item, fields, false), None);
                 out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} edit scene", language.tag())));
             }
             let mut form = FormTable::<Choice, Choice, SettingsPage>::new(BAND);
@@ -666,8 +707,8 @@ mod open_tests {
     #[test]
     fn the_rating_page_opens_on_the_current_rating() {
         let _guard = nj_base::testlock::serial();
-        edit::set_current(SceneFields { id: 77, rating100: Some(70), ..Default::default() });
-        let page = EditRatingPage::new(EntryId(1), 77);
+        edit::set_current(ItemFields { id: 77, rating100: Some(70), ..Default::default() });
+        let page = EditRatingPage::new(EntryId(1), Item::scene(77));
         assert_eq!(page.state.sel, RowKey(7));
         assert_eq!(page.form.table.sel, 7, "the selected row is the checked one");
     }
@@ -713,9 +754,9 @@ fn links_title(link: Link) -> &'static str {
 }
 
 /// A links page's rows: the row that looks for more, then *No studio* or the linked names.
-fn links_form(link: Link, fields: Option<&SceneFields>, busy: bool) -> Form<LinkRow, LinkRow, SettingsPage> {
+fn links_form(link: Link, fields: Option<&ItemFields>, busy: bool) -> Form<LinkRow, LinkRow, SettingsPage> {
     let dim = busy || fields.is_none();
-    let empty = SceneFields::default();
+    let empty = ItemFields::default();
     let f = fields.unwrap_or(&empty);
     let add = match link {
         Link::Studio => msg::settings_stash_edit_choose_studio(),
@@ -762,23 +803,23 @@ impl LogicalState for LinksState {
 /// typed, the page pushes [`PickLinkPage`] with what Stash has of it.
 pub(crate) struct EditLinksPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     link: Link,
     form: FormTable<LinkRow, LinkRow, SettingsPage>,
     state: LinksState,
-    fields: Option<SceneFields>,
-    save: Option<Receiver<Result<SceneFields, ()>>>,
+    fields: Option<ItemFields>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
 }
 
 impl EditLinksPage {
-    pub(crate) fn new(entry: EntryId, scene: u64, link: Link) -> Self {
+    pub(crate) fn new(entry: EntryId, item: Item, link: Link) -> Self {
         let mut page = Self {
             entry,
-            scene,
+            item,
             link,
             form: FormTable::new(BAND),
             state: LinksState { sel: LinkRow::Add.key(), busy: false, failed: false },
-            fields: edit::current(scene),
+            fields: edit::current(item),
             save: None,
         };
         page.rebuild();
@@ -803,7 +844,7 @@ impl EditLinksPage {
         } else {
             msg::settings_stash_edit_links_copy()
         };
-        TableScreen::new(Header::new(RouteLayout::screen(), Some(msg::settings_stash_edit_title()),
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(editor_title(self.item.kind)),
             links_title(self.link), copy), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
     }
 
@@ -814,13 +855,13 @@ impl EditLinksPage {
         }
         let change = match row {
             LinkRow::Add => {
-                fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { scene: self.scene, target: TextTarget::Find(Find::Link(self.link)) }))));
+                fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { item: self.item, target: TextTarget::Find(Find::Link(self.link)) }))));
                 return;
             }
             LinkRow::Clear => Change::SetStudio(None),
             LinkRow::Item(id) => Change::RemoveLink(self.link, id),
         };
-        self.save = send_change(self.scene, change);
+        self.save = send_change(self.item, change);
         self.state.busy = self.save.is_some();
         self.state.failed = self.save.is_none();
         self.rebuild();
@@ -853,15 +894,15 @@ impl Machine<InnerHost> for EditLinksPage {
                     changed = true;
                 }
                 // Follow the scene as the results page or the editor saved it.
-                let latest = edit::current(self.scene);
+                let latest = edit::current(self.item);
                 if latest.is_some() && latest != self.fields && self.save.is_none() {
                     self.fields = latest;
                     changed = true;
                 }
                 // A name was typed: show what Stash has of it.
-                if let Some(query) = edit::take_query(self.scene, Find::Link(self.link)) {
-                    edit::set_pick(self.scene, Find::Link(self.link), query);
-                    fx.push(Fx::Nav(NavOp::Push(SettingsPage::PickLink(self.scene, Find::Link(self.link)))));
+                if let Some(query) = edit::take_query(self.item, Find::Link(self.link)) {
+                    edit::set_pick(self.item, Find::Link(self.link), query);
+                    fx.push(Fx::Nav(NavOp::Push(SettingsPage::PickLink(self.item, Find::Link(self.link)))));
                 }
                 if changed {
                     self.rebuild();
@@ -888,7 +929,7 @@ crate::focusable_via_view!(EditLinksPage, InnerHost, view);
 impl Screen<InnerHost> for EditLinksPage {
     fn name(&self) -> &'static str { LINKS_NAME }
     fn state(&self) -> &dyn LogicalState { &self.state }
-    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(msg::settings_stash_edit_title())) }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
     fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
     fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
         crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
@@ -960,26 +1001,26 @@ impl LogicalState for PickState {
 /// goes back; *Create “name”* first makes it in Stash, name only.
 pub(crate) struct PickLinkPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     find: Find,
     query: String,
     found: Vec<Named>,
     form: FormTable<PickRow, PickRow, SettingsPage>,
     state: PickState,
     search: Option<Receiver<Result<Vec<Named>, ()>>>,
-    save: Option<Receiver<Result<SceneFields, ()>>>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
 }
 
 impl PickLinkPage {
-    pub(crate) fn new(entry: EntryId, scene: u64, find: Find) -> Self {
-        let query = edit::pick(scene, find).unwrap_or_default();
+    pub(crate) fn new(entry: EntryId, item: Item, find: Find) -> Self {
+        let query = edit::pick(item, find).unwrap_or_default();
         let q = query.clone();
         let search = spawn("stash-find", move |client| edit::search(client, find.link(), &q).map_err(|e| {
             nj_base::eventlog::log(&format!("stash: a search for a scene's link failed: {}", crate::stash::tasks::describe(&e)));
         }));
         let notice = if search.is_some() { PickNotice::Searching } else { PickNotice::Failed };
         let mut page = Self {
-            entry, scene, find, query, found: Vec::new(),
+            entry, item, find, query, found: Vec::new(),
             form: FormTable::new(BAND),
             state: PickState { sel: PickRow::Create.key(), notice, busy: false },
             search,
@@ -991,12 +1032,12 @@ impl PickLinkPage {
 
     /// The ids of what is chosen now, of this page's kind.
     fn linked(&self) -> Vec<u64> {
-        let f = edit::current(self.scene).unwrap_or_default();
+        let f = edit::current(self.item).unwrap_or_default();
         match self.find {
             Find::Link(Link::Studio) => f.studio.map(|s| s.id).into_iter().collect(),
             Find::Link(Link::Performers) => f.performers.iter().map(|p| p.id).collect(),
             Find::Link(Link::Tags) => f.tags.iter().map(|t| t.id).collect(),
-            Find::MarkerTag(0) => edit::draft(self.scene).and_then(|d| d.tag).map(|t| t.id).into_iter().collect(),
+            Find::MarkerTag(0) => edit::draft(self.item).and_then(|d| d.tag).map(|t| t.id).into_iter().collect(),
             Find::MarkerTag(marker) => f.markers.iter().filter(|m| m.id == marker).map(|m| m.tag.id).collect(),
         }
     }
@@ -1031,7 +1072,7 @@ impl PickLinkPage {
         if self.state.busy || self.search.is_some() {
             return;
         }
-        let (scene, find, name) = (self.scene, self.find, self.query.trim().to_string());
+        let (item, find, name) = (self.item, self.find, self.query.trim().to_string());
         let chosen = match row {
             PickRow::Found(id) if self.linked().contains(&id) => {
                 // Already chosen: nothing to change.
@@ -1044,7 +1085,7 @@ impl PickLinkPage {
         // The marker being made keeps a found tag without a round trip.
         if let (Find::MarkerTag(0), Some(tag)) = (find, &chosen) {
             let tag = tag.clone();
-            edit::edit_draft(scene, |d| d.tag = Some(tag));
+            edit::edit_draft(item, |d| d.tag = Some(tag));
             fx.push(Fx::Nav(NavOp::Pop));
             return;
         }
@@ -1058,12 +1099,12 @@ impl PickLinkPage {
             let change = match find {
                 Find::Link(link) => Change::AddLink(link, tag.id),
                 Find::MarkerTag(0) => {
-                    edit::edit_draft(scene, |d| d.tag = Some(tag));
-                    return edit::read(client, scene).map_err(|_| ());
+                    edit::edit_draft(item, |d| d.tag = Some(tag));
+                    return edit::read(client, item).map_err(|_| ());
                 }
                 Find::MarkerTag(marker) => Change::MarkerTag(marker, tag.id),
             };
-            edit::save(client, scene, &change).map_err(|e| {
+            edit::save(client, item, &change).map_err(|e| {
                 nj_base::eventlog::log(&format!("stash: a scene's link was not saved: {}", edit::describe(&e)));
             })
         });
@@ -1158,7 +1199,7 @@ mod link_tests {
 
     #[test]
     fn a_links_page_lists_the_linked_names_after_its_add_row() {
-        let f = SceneFields { id: 1, tags: vec![named(9, "Night"), named(3, "City")], studio: Some(named(4, "Acme")), ..Default::default() };
+        let f = ItemFields { id: 1, tags: vec![named(9, "Night"), named(3, "City")], studio: Some(named(4, "Acme")), ..Default::default() };
         let keys = |link| -> Vec<u32> {
             let mut form = FormTable::<LinkRow, LinkRow, SettingsPage>::new(BAND);
             form.set(links_form(link, Some(&f), false), None);
@@ -1186,7 +1227,7 @@ mod link_tests {
     fn every_links_row_fits_its_column_in_every_language() {
         use nj_platform::i18n::{language_on_this_thread_for_test, SHIPPED};
         let mut out = Vec::new();
-        let f = SceneFields { id: 1, studio: Some(named(4, "Acme")), ..Default::default() };
+        let f = ItemFields { id: 1, studio: Some(named(4, "Acme")), ..Default::default() };
         for language in SHIPPED {
             let _guard = language_on_this_thread_for_test(language);
             for link in [Link::Studio, Link::Performers, Link::Tags] {
@@ -1234,12 +1275,12 @@ fn marker_label(m: &edit::Marker) -> String {
 }
 
 /// The markers page's rows: *Add a marker*, then each marker, earliest first.
-fn markers_form(scene: u64, fields: Option<&SceneFields>) -> Form<MarkersRow, MarkersRow, SettingsPage> {
+fn markers_form(item: Item, fields: Option<&ItemFields>) -> Form<MarkersRow, MarkersRow, SettingsPage> {
     let dim = fields.is_none();
     let mut section = FormSection::new("")
         .item(MarkersRow::Add, RowKind::Button, MarkersRow::Add, Row::new(msg::settings_stash_edit_add_marker()).dim(dim));
     for m in fields.map(|f| f.markers.as_slice()).unwrap_or_default() {
-        section = section.item(MarkersRow::Marker(m.id), RowKind::Nav(SettingsPage::EditMarker(scene, m.id)), MarkersRow::Marker(m.id),
+        section = section.item(MarkersRow::Marker(m.id), RowKind::Nav(SettingsPage::EditMarker(item, m.id)), MarkersRow::Marker(m.id),
             Row::new(marker_label(m)).detail(&m.tag.name).chevron(true).dim(dim));
     }
     Form::new().section(section)
@@ -1261,18 +1302,18 @@ impl LogicalState for MarkersState {
 /// **Markers** of a scene: each one, earliest first, opening its own page, and *Add a marker*.
 pub(crate) struct EditMarkersPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     form: FormTable<MarkersRow, MarkersRow, SettingsPage>,
     state: MarkersState,
-    fields: Option<SceneFields>,
+    fields: Option<ItemFields>,
 }
 
 impl EditMarkersPage {
-    pub(crate) fn new(entry: EntryId, scene: u64) -> Self {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
         let mut page = Self {
-            entry, scene, form: FormTable::new(BAND),
+            entry, item, form: FormTable::new(BAND),
             state: MarkersState { sel: MarkersRow::Add.key() },
-            fields: edit::current(scene),
+            fields: edit::current(item),
         };
         page.rebuild();
         page
@@ -1281,7 +1322,7 @@ impl EditMarkersPage {
     fn rebuild(&mut self) {
         let keep = self.form.selected_id().copied();
         self.form.table.compact = false;
-        self.form.set(markers_form(self.scene, self.fields.as_ref()), keep.as_ref());
+        self.form.set(markers_form(self.item, self.fields.as_ref()), keep.as_ref());
         self.form.table.list_focused = true;
         if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
             self.state.sel = key;
@@ -1289,7 +1330,7 @@ impl EditMarkersPage {
     }
 
     fn view(&self) -> TableScreen<'_> {
-        TableScreen::new(Header::new(RouteLayout::screen(), Some(msg::settings_stash_edit_title()),
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(editor_title(self.item.kind)),
             msg::settings_stash_edit_markers(), msg::settings_stash_edit_markers_copy()), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
     }
 }
@@ -1299,7 +1340,7 @@ impl Machine<InnerHost> for EditMarkersPage {
     fn step(&mut self, ev: &Self::Ev, _cx: &Cx<'_, InnerHost>, fx: &mut Effects<'_, InnerHost>) -> Handled {
         match ev {
             ScreenEvent::Tick(t) => {
-                let latest = edit::current(self.scene);
+                let latest = edit::current(self.item);
                 if latest.is_some() && latest != self.fields {
                     self.fields = latest;
                     self.rebuild();
@@ -1318,8 +1359,8 @@ impl Machine<InnerHost> for EditMarkersPage {
             ScreenEvent::Activate(key) => {
                 if let Some(MarkersRow::Add) = form_activate(&self.form, *key, fx) {
                     if self.fields.is_some() {
-                        edit::start_draft(self.scene);
-                        fx.push(Fx::Nav(NavOp::Push(SettingsPage::EditMarker(self.scene, 0))));
+                        edit::start_draft(self.item);
+                        fx.push(Fx::Nav(NavOp::Push(SettingsPage::EditMarker(self.item, 0))));
                     }
                 }
                 Handled::Yes
@@ -1334,7 +1375,7 @@ crate::focusable_via_view!(EditMarkersPage, InnerHost, view);
 impl Screen<InnerHost> for EditMarkersPage {
     fn name(&self) -> &'static str { MARKERS_NAME }
     fn state(&self) -> &dyn LogicalState { &self.state }
-    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(msg::settings_stash_edit_title())) }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
     fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
     fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
         crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
@@ -1406,18 +1447,18 @@ impl LogicalState for MarkerState {
 /// draft until *Create marker*), and *Delete marker* after a second OK.
 pub(crate) struct EditMarkerPage {
     entry: EntryId,
-    scene: u64,
+    item: Item,
     marker: u64,
     form: FormTable<MarkerRow, MarkerRow, SettingsPage>,
     state: MarkerState,
     view_now: MarkerView,
-    save: Option<Receiver<Result<SceneFields, ()>>>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
 }
 
 impl EditMarkerPage {
-    pub(crate) fn new(entry: EntryId, scene: u64, marker: u64) -> Self {
+    pub(crate) fn new(entry: EntryId, item: Item, marker: u64) -> Self {
         let mut page = Self {
-            entry, scene, marker, form: FormTable::new(BAND),
+            entry, item, marker, form: FormTable::new(BAND),
             state: MarkerState { sel: MarkerRow::Time.key(), notice: MarkerNotice::None, busy: false },
             view_now: MarkerView::default(),
             save: None,
@@ -1430,10 +1471,10 @@ impl EditMarkerPage {
     /// The marker as it is now: the draft's, or the scene's marker.
     fn read_view(&self) -> MarkerView {
         if self.marker == 0 {
-            let d = edit::draft(self.scene).unwrap_or_default();
+            let d = edit::draft(self.item).unwrap_or_default();
             MarkerView { seconds: d.seconds, title: d.title.clone(), tag: d.tag.as_ref().map(|t| t.name.clone()), ready: d.ready() }
         } else {
-            edit::current(self.scene).and_then(|f| f.markers.into_iter().find(|m| m.id == self.marker))
+            edit::current(self.item).and_then(|f| f.markers.into_iter().find(|m| m.id == self.marker))
                 .map(|m| MarkerView { seconds: Some(m.seconds), title: m.title, tag: Some(m.tag.name), ready: true })
                 .unwrap_or_default()
         }
@@ -1466,14 +1507,14 @@ impl EditMarkerPage {
         if self.state.busy {
             return;
         }
-        let (scene, marker) = (self.scene, self.marker);
-        let mut text = |target| fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { scene, target }))));
+        let (item, marker) = (self.item, self.marker);
+        let mut text = |target| fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { item, target }))));
         let change = match row {
             MarkerRow::Time => return text(TextTarget::Marker(MarkerField::Time, marker)),
             MarkerRow::Title => return text(TextTarget::Marker(MarkerField::Title, marker)),
             MarkerRow::Tag => return text(TextTarget::Find(Find::MarkerTag(marker))),
             MarkerRow::Create => {
-                let Some(d) = edit::draft(scene).filter(|d| d.ready()) else { return };
+                let Some(d) = edit::draft(item).filter(|d| d.ready()) else { return };
                 Change::CreateMarker { title: d.title, seconds: d.seconds.unwrap_or_default(), tag: d.tag.map_or(0, |t| t.id) }
             }
             MarkerRow::Delete if self.state.notice != MarkerNotice::ConfirmDelete => {
@@ -1483,7 +1524,7 @@ impl EditMarkerPage {
             }
             MarkerRow::Delete => Change::DeleteMarker(marker),
         };
-        self.save = send_change(scene, change);
+        self.save = send_change(item, change);
         self.state.busy = self.save.is_some();
         self.state.notice = if self.save.is_some() { MarkerNotice::None } else { MarkerNotice::Failed };
         self.rebuild();
@@ -1514,9 +1555,9 @@ impl Machine<InnerHost> for EditMarkerPage {
                     fx.invalidate(nj_machine::present::Provenance::Input);
                 }
                 // A tag name was typed: what Stash has of it.
-                if let Some(query) = edit::take_query(self.scene, Find::MarkerTag(self.marker)) {
-                    edit::set_pick(self.scene, Find::MarkerTag(self.marker), query);
-                    fx.push(Fx::Nav(NavOp::Push(SettingsPage::PickLink(self.scene, Find::MarkerTag(self.marker)))));
+                if let Some(query) = edit::take_query(self.item, Find::MarkerTag(self.marker)) {
+                    edit::set_pick(self.item, Find::MarkerTag(self.marker), query);
+                    fx.push(Fx::Nav(NavOp::Push(SettingsPage::PickLink(self.item, Find::MarkerTag(self.marker)))));
                 }
                 // Follow the text editor's and the results page's changes.
                 let now = self.read_view();
@@ -1572,9 +1613,9 @@ mod marker_tests {
     fn markers_list_by_time_and_an_untitled_one_goes_by_its_tag() {
         assert_eq!(marker_label(&marker(1, 90.0, "Bridge")), "1:30  Bridge");
         assert_eq!(marker_label(&marker(1, 5.0, " ")), "0:05  Night");
-        let f = SceneFields { id: 3, markers: vec![marker(4, 5.0, "a"), marker(2, 9.0, "b")], ..Default::default() };
+        let f = ItemFields { id: 3, markers: vec![marker(4, 5.0, "a"), marker(2, 9.0, "b")], ..Default::default() };
         let mut form = FormTable::<MarkersRow, MarkersRow, SettingsPage>::new(BAND);
-        form.set(markers_form(3, Some(&f)), None);
+        form.set(markers_form(Item::scene(3), Some(&f)), None);
         let keys: Vec<u32> = (0..5).filter_map(|i| form.key_at(i)).map(|k| k.0).collect();
         assert_eq!(keys, [0, 5, 3]);
     }
@@ -1595,13 +1636,13 @@ mod marker_tests {
     fn every_marker_row_fits_its_column_in_every_language() {
         use nj_platform::i18n::{language_on_this_thread_for_test, SHIPPED};
         let mut out = Vec::new();
-        let f = SceneFields { id: 3, markers: vec![marker(4, 3725.0, "A marker with a long enough title")], ..Default::default() };
+        let f = ItemFields { id: 3, markers: vec![marker(4, 3725.0, "A marker with a long enough title")], ..Default::default() };
         let view = MarkerView { seconds: Some(3725.0), title: "Title".into(), tag: Some("Night".into()), ready: true };
         for language in SHIPPED {
             let _guard = language_on_this_thread_for_test(language);
             let mut form = FormTable::<MarkersRow, MarkersRow, SettingsPage>::new(BAND);
             form.table.compact = false;
-            form.set(markers_form(3, Some(&f)), None);
+            form.set(markers_form(Item::scene(3), Some(&f)), None);
             out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} markers", language.tag())));
             for new in [true, false] {
                 let mut form = FormTable::<MarkerRow, MarkerRow, SettingsPage>::new(BAND);

@@ -1478,11 +1478,11 @@
     "description": "Scene editor page text"
   },
   "settings.stash_edit.copy_loading": {
-    "value": "Reading the scene from Stash…",
+    "value": "Reading from Stash…",
     "description": "Scene editor page text while the scene is read"
   },
   "settings.stash_edit.copy_read_failed": {
-    "value": "The scene could not be read. Check that Stash is running, then open the editor again.",
+    "value": "This could not be read. Check that Stash is running, then open the editor again.",
     "description": "Scene editor page text when the scene could not be read"
   },
   "settings.stash_edit.copy_save_failed": {
@@ -1667,5 +1667,53 @@
   "settings.stash_edit.pick_marker_copy": {
     "value": "OK makes it the marker's tag.",
     "description": "Results page text when choosing a marker's tag"
+  },
+  "settings.stash_edit.title_gallery": {
+    "value": "Edit gallery",
+    "description": "Gallery editor page title"
+  },
+  "settings.stash_edit.title_group": {
+    "value": "Edit group",
+    "description": "Group editor page title"
+  },
+  "settings.stash_edit.name": {
+    "value": "Name",
+    "description": "Group editor row: the group's name"
+  },
+  "settings.stash_edit.photographer": {
+    "value": "Photographer",
+    "description": "Gallery editor row"
+  },
+  "settings.stash_edit.aliases": {
+    "value": "Aliases",
+    "description": "Group editor row: the group's other names"
+  },
+  "settings.stash_edit.delete_gallery": {
+    "value": "Delete gallery",
+    "description": "Gallery editor row"
+  },
+  "settings.stash_edit.delete_gallery_files": {
+    "value": "Delete gallery and its file",
+    "description": "Gallery editor row"
+  },
+  "settings.stash_edit.delete_group": {
+    "value": "Delete group",
+    "description": "Group editor row"
+  },
+  "settings.stash_edit.delete_group_detail": {
+    "value": "Removes it from Stash. Its scenes stay.",
+    "description": "Group editor row detail"
+  },
+  "settings.stash_edit.delete_gallery_confirm": {
+    "value": "Press OK again to delete the gallery from Stash. This cannot be undone.",
+    "description": "Gallery editor text asking to confirm a delete"
+  },
+  "settings.stash_edit.delete_gallery_files_confirm": {
+    "value": "Press OK again to delete the gallery and its file from disk. This cannot be undone.",
+    "description": "Gallery editor text asking to confirm deleting the file too"
+  },
+  "settings.stash_edit.delete_group_confirm": {
+    "value": "Press OK again to delete the group from Stash. Its scenes stay. This cannot be undone.",
+    "description": "Group editor text asking to confirm a delete"
   }
 }

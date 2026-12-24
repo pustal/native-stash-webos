@@ -2151,16 +2151,16 @@ fn loop_requests(app: &mut App) {
                 super::bridge::open_pin_pad(&mut app.pages, arg);
             }
             // A Stash scene page's Edit disc: Settings, rooted at the scene's editor.
-            crate::screens::registry::LoopReq::EditScene(scene) => {
-                super::bridge::open_settings_at(&mut app.pages, crate::screens::family::SettingsPage::EditScene(scene));
+            crate::screens::registry::LoopReq::EditItem(item) => {
+                super::bridge::open_settings_at(&mut app.pages, crate::screens::family::SettingsPage::EditItem(item));
             }
             // A scene editor's text row: the text editor, over Settings.
             crate::screens::registry::LoopReq::EditText(arg) => {
                 super::bridge::open_text_edit(&mut app.pages, arg);
             }
             // The scene is gone: Settings closes and its page is left.
-            crate::screens::registry::LoopReq::SceneDeleted(scene) => {
-                super::bridge::leave_deleted_scene(&mut app.pages, scene);
+            crate::screens::registry::LoopReq::ItemDeleted(item) => {
+                super::bridge::leave_deleted_item(&mut app.pages, item);
                 // Home's rows read again, so the scene leaves them too.
                 app.refresh_hubs_at = clock::now().wrapping_add(800).max(1);
             }

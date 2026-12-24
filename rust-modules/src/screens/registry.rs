@@ -725,6 +725,9 @@ pub(crate) use crate::stores::ContentArg;
 /// The PIN keypad's argument, named here so Settings' PIN lock page can ask for it (a screen
 /// family names another only through this vocabulary).
 pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
+/// A text field's label, from the editor's page, named here so the text editor titles itself the
+/// same way (a screen family names another only through this vocabulary).
+pub(crate) use crate::screens::stash_edit::label_of as field_label;
 /// The text editor's argument, named here so a scene's editor can ask for it.
 pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 
@@ -1400,13 +1403,13 @@ pub(crate) enum LoopReq {
     /// **Settings → PIN lock**: present the PIN keypad over Settings for this step (set, change
     /// or turn off). The style a surface is presented with is the application's to choose.
     PinPad(PinPadArg),
-    /// **A Stash scene page's Edit disc**: present Settings rooted at that scene's editor
-    /// (`SettingsPage::EditScene`).
-    EditScene(u64),
+    /// **A Stash item page's Edit disc**: present Settings rooted at that scene's, gallery's or
+    /// group's editor (`SettingsPage::EditItem`).
+    EditItem(crate::stash::edit::Item),
     /// **A scene editor's text row**: present the text editor over Settings for that field.
     EditText(TextEditArg),
-    /// **A scene was deleted from its editor**: close Settings and leave the scene's page.
-    SceneDeleted(u64),
+    /// **An item was deleted from its editor**: close Settings and leave the item's page.
+    ItemDeleted(crate::stash::edit::Item),
 }
 
 /// Any host that carries this bundle. The screens under `screens/` are written against it, so the
@@ -2136,7 +2139,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
         AppArg::PersonBio,
         AppArg::ImageViewer(crate::screens::image_viewer::ImageViewerArg { sid: 1, gallery: 1 }),
         AppArg::PinPad(PinPadArg { purpose: PinPurpose::Unlock }),
-        AppArg::TextEdit(TextEditArg { scene: 1, target: TextTarget::Field(crate::stash::edit::TextField::Title) }),
+        AppArg::TextEdit(TextEditArg { item: crate::stash::edit::Item::scene(1), target: TextTarget::Field(crate::stash::edit::TextField::Title) }),
         AppArg::CollectionAbout,
     ];
     // The player's panels are ONE screen with several kinds, and each answers a different

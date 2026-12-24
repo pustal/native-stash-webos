@@ -94,20 +94,20 @@ pub(crate) enum SettingsPage {
     StashTasks,
     /// The PIN lock: set, change or turn off the PIN (`screens::pin_lock_page`).
     PinLock,
-    /// A Stash scene's editor, by Stash scene id (`screens::stash_edit`). The surface is rooted
-    /// here when a scene page's Edit disc opens it.
-    EditScene(u64),
+    /// A Stash scene's, gallery's or group's editor (`screens::stash_edit`). The surface is rooted
+    /// here when an item page's Edit disc opens it.
+    EditItem(crate::stash::edit::Item),
     /// That scene's rating choices (`screens::stash_edit`), pushed from its editor.
-    EditRating(u64),
+    EditRating(crate::stash::edit::Item),
     /// That scene's studio, performers or tags (`screens::stash_edit`), pushed from its editor.
-    EditLinks(u64, crate::stash::edit::Link),
+    EditLinks(crate::stash::edit::Item, crate::stash::edit::Link),
     /// What Stash has of a typed name, for one of those links or a marker's tag
     /// (`screens::stash_edit`), pushed from the page that asked.
-    PickLink(u64, crate::stash::edit::Find),
+    PickLink(crate::stash::edit::Item, crate::stash::edit::Find),
     /// That scene's markers (`screens::stash_edit`), pushed from its editor.
-    EditMarkers(u64),
+    EditMarkers(crate::stash::edit::Item),
     /// One of its markers, by Stash id, or `0` for a new one (`screens::stash_edit`).
-    EditMarker(u64, u64),
+    EditMarker(crate::stash::edit::Item, u64),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -181,7 +181,7 @@ impl ScreenArg for SettingsPage {
             SettingsPage::RootBack => 113,
             SettingsPage::StashTasks => 114,
             SettingsPage::PinLock => 115,
-            SettingsPage::EditScene(_) => 116,
+            SettingsPage::EditItem(_) => 116,
             SettingsPage::EditRating(_) => 117,
             SettingsPage::EditLinks(..) => 118,
             SettingsPage::PickLink(..) => 119,
@@ -228,16 +228,16 @@ impl LogicalState for SettingsPage {
             | SettingsPage::PinLock => 0,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
-            SettingsPage::EditScene(_) | SettingsPage::EditRating(_) => 0,
+            SettingsPage::EditItem(_) | SettingsPage::EditRating(_) => 0,
             SettingsPage::EditLinks(_, link) => *link as u8,
             SettingsPage::PickLink(_, crate::stash::edit::Find::Link(link)) => *link as u8,
             SettingsPage::PickLink(_, crate::stash::edit::Find::MarkerTag(_)) => 8,
             SettingsPage::EditMarkers(_) | SettingsPage::EditMarker(..) => 0,
         });
         // The scene is the page's identity: two scenes' editors are two documents.
-        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) | SettingsPage::EditMarkers(id)
+        if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) | SettingsPage::EditMarkers(id)
             | SettingsPage::EditLinks(id, _) | SettingsPage::PickLink(id, _) | SettingsPage::EditMarker(id, _) = self {
-            w.u64(*id);
+            w.u8(id.kind as u8).u64(id.id);
         }
         // …and the marker its own page's (and a marker tag search's).
         if let SettingsPage::EditMarker(_, marker) | SettingsPage::PickLink(_, crate::stash::edit::Find::MarkerTag(marker)) = self {
@@ -262,27 +262,27 @@ impl LogicalState for SettingsPage {
             SettingsPage::RootBack => "root-back",
             SettingsPage::StashTasks => "stash-tasks",
             SettingsPage::PinLock => "pin-lock",
-            SettingsPage::EditScene(_) => "edit-scene",
+            SettingsPage::EditItem(_) => "edit-item",
             SettingsPage::EditRating(_) => "edit-rating",
             SettingsPage::EditLinks(..) => "edit-links",
             SettingsPage::PickLink(..) => "pick-link",
             SettingsPage::EditMarkers(_) => "edit-markers",
             SettingsPage::EditMarker(..) => "edit-marker",
         });
-        if let SettingsPage::EditScene(id) | SettingsPage::EditRating(id) = self {
-            out.push_str(&format!("[{id}]"));
+        if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
+            out.push_str(&format!("[{:?} {}]", id.kind, id.id));
         }
         if let SettingsPage::EditLinks(id, link) = self {
-            out.push_str(&format!("[{id} {link:?}]"));
+            out.push_str(&format!("[{:?} {} {link:?}]", id.kind, id.id));
         }
         if let SettingsPage::PickLink(id, find) = self {
-            out.push_str(&format!("[{id} {find:?}]"));
+            out.push_str(&format!("[{:?} {} {find:?}]", id.kind, id.id));
         }
         if let SettingsPage::EditMarkers(id) = self {
-            out.push_str(&format!("[{id}]"));
+            out.push_str(&format!("[{}]", id.id));
         }
         if let SettingsPage::EditMarker(id, marker) = self {
-            out.push_str(&format!("[{id} {marker}]"));
+            out.push_str(&format!("[{} {marker}]", id.id));
         }
         if let SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) = self {
             out.push_str(&format!("[{i}]"));
@@ -444,12 +444,12 @@ mod tests {
             SettingsPage::RootBack,
             SettingsPage::StashTasks,
             SettingsPage::PinLock,
-            SettingsPage::EditScene(1),
-            SettingsPage::EditRating(1),
-            SettingsPage::EditLinks(1, crate::stash::edit::Link::Tags),
-            SettingsPage::PickLink(1, crate::stash::edit::Find::Link(crate::stash::edit::Link::Tags)),
-            SettingsPage::EditMarkers(1),
-            SettingsPage::EditMarker(1, 0),
+            SettingsPage::EditItem(crate::stash::edit::Item::scene(1)),
+            SettingsPage::EditRating(crate::stash::edit::Item::scene(1)),
+            SettingsPage::EditLinks(crate::stash::edit::Item::scene(1), crate::stash::edit::Link::Tags),
+            SettingsPage::PickLink(crate::stash::edit::Item::scene(1), crate::stash::edit::Find::Link(crate::stash::edit::Link::Tags)),
+            SettingsPage::EditMarkers(crate::stash::edit::Item::scene(1)),
+            SettingsPage::EditMarker(crate::stash::edit::Item::scene(1), 0),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

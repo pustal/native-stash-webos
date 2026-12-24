@@ -3888,8 +3888,8 @@ impl DetailScreen {
             favourite: self.favourite_room
                 && self.favourite.known().is_some()
                 && self.detail(meta).is_some_and(|d| matches!(d.kind.as_str(), "movie" | "show" | "episode")),
-            // A Stash scene can be edited from its page (`screens::stash_edit`).
-            edit: crate::stash::active() && crate::stash::edit::editable_scene_of_key(&self.rk).is_some(),
+            // A Stash scene, gallery or group can be edited from its page (`screens::stash_edit`).
+            edit: crate::stash::active() && crate::stash::edit::editable_of_key(&self.rk).is_some(),
         }
     }
 
@@ -4042,9 +4042,9 @@ impl DetailScreen {
                 }
             }
             hero::HeroCtl::Edit => {
-                if let Some(scene) = crate::stash::edit::editable_scene_of_key(&self.rk) {
+                if let Some(item) = crate::stash::edit::editable_of_key(&self.rk) {
                     fx.push(Fx::App(crate::screens::registry::AppFx::Loop(
-                        crate::screens::registry::LoopReq::EditScene(scene))));
+                        crate::screens::registry::LoopReq::EditItem(item))));
                 }
             }
             hero::HeroCtl::GoToShow => {

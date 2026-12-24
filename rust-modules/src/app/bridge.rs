@@ -2543,14 +2543,14 @@ pub(crate) fn open_text_edit(d: &mut Dispatcher<AppHost>, arg: crate::screens::r
     d.request(MachineId::Nav, NavOp::Present(AppArg::TextEdit(arg)));
 }
 
-/// **A Stash scene was deleted from its editor**: close Settings, and step back off the scene's
-/// page when it is the one on top (the page a deleted scene leaves would answer nothing). A scene
-/// page further down the stack is left for its own refetch to find gone.
-pub(crate) fn leave_deleted_scene(d: &mut Dispatcher<AppHost>, scene: u64) {
+/// **A Stash item was deleted from its editor**: close Settings, and step back off the item's
+/// page when it is the one on top (the page a deleted item leaves would answer nothing). A page
+/// further down the stack is left for its own refetch to find gone.
+pub(crate) fn leave_deleted_item(d: &mut Dispatcher<AppHost>, item: crate::stash::edit::Item) {
     dismiss_surfaces(d);
     let on_top = d.nav.top_page().is_some_and(|e| matches!(&e.arg,
         AppArg::Content(crate::screens::registry::ContentArg::Detail { rk, .. })
-            if crate::stash::edit::editable_scene_of_key(rk) == Some(scene)));
+            if crate::stash::edit::editable_of_key(rk) == Some(item)));
     if on_top {
         nav_pop(d);
     }

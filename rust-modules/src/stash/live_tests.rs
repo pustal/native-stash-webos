@@ -379,7 +379,7 @@ fn live_scene_edits_save_and_read_back() {
     let c = &l.client;
     let data = super::graphql::query(c, &c.current_token(), "{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }", serde_json::json!({}))
         .expect("a scene");
-    let id: u64 = data["findScenes"]["scenes"][0]["id"].as_str().expect("an id").parse().unwrap();
+    let id = super::edit::Item::scene(data["findScenes"]["scenes"][0]["id"].as_str().expect("an id").parse().unwrap());
     let before = edit::read(c, id).expect("the scene reads");
     let after = edit::save(c, id, &Change::Text(TextField::Title, "  Edited from the TV  ".into())).expect("a title saves");
     assert_eq!(after.title, "Edited from the TV", "saved trimmed");
@@ -414,8 +414,8 @@ fn live_scene_links_search_create_and_unlink() {
     let l = need_live!();
     let c = &l.client;
     let gql = |doc: &str, vars: serde_json::Value| super::graphql::query(c, &c.current_token(), doc, vars).expect("graphql");
-    let id: u64 = gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }", serde_json::json!({}))
-        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap();
+    let id = super::edit::Item::scene(gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }", serde_json::json!({}))
+        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap());
     let before = edit::read(c, id).expect("the scene reads");
     // Studio: any studio Stash has, then none, then back.
     let studios = edit::search(c, Link::Studio, "").expect("studios");
@@ -449,8 +449,8 @@ fn live_scene_markers_make_change_and_delete() {
     let l = need_live!();
     let c = &l.client;
     let gql = |doc: &str| super::graphql::query(c, &c.current_token(), doc, serde_json::json!({})).expect("graphql");
-    let id: u64 = gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }")
-        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap();
+    let id = super::edit::Item::scene(gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }")
+        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap());
     let before = edit::read(c, id).expect("the scene reads");
     assert!(before.duration > 12.0, "a test scene longer than the marker's time");
     let tags = edit::search(c, Link::Tags, "").expect("tags");
@@ -467,4 +467,45 @@ fn live_scene_markers_make_change_and_delete() {
     assert!(after.markers.iter().any(|x| x.id == m.id && x.tag.id == second));
     let after = edit::save(c, id, &Change::DeleteMarker(m.id)).expect("the marker deletes");
     assert_eq!(after, before, "the scene is as it was");
+}
+
+/// A gallery's and a group's editors: their own fields saved and read back (a group's title is its
+/// name, its details its synopsis), a scene-only change refused for them, and both put back.
+#[test]
+#[ignore]
+fn live_gallery_and_group_edits_save_and_read_back() {
+    use super::edit::{self, Change, Item, Link, TextField};
+    let l = need_live!();
+    let c = &l.client;
+    let gql = |doc: &str| super::graphql::query(c, &c.current_token(), doc, serde_json::json!({})).expect("graphql");
+    let first = |data: serde_json::Value, list: &str, items: &str| -> u64 {
+        data[list][items][0]["id"].as_str().expect("one exists").parse().unwrap()
+    };
+    let gallery = Item::gallery(first(gql("{ findGalleries(filter: { per_page: 1 }) { galleries { id } } }"), "findGalleries", "galleries"));
+    let before = edit::read(c, gallery).expect("the gallery reads");
+    let after = edit::save(c, gallery, &Change::Text(TextField::Photographer, "Ana".into())).expect("a photographer saves");
+    assert_eq!(after.photographer, "Ana");
+    let after = edit::save(c, gallery, &Change::Organized(!before.organized)).expect("organized saves");
+    assert_eq!(after.organized, !before.organized);
+    assert!(matches!(edit::save(c, gallery, &Change::AddO), Err(edit::EditError::NotForThisKind)));
+    edit::save(c, gallery, &Change::Text(TextField::Photographer, before.photographer.clone())).unwrap();
+    let back = edit::save(c, gallery, &Change::Organized(before.organized)).unwrap();
+    assert_eq!(back, before, "the gallery is as it was");
+
+    let group = Item::group(first(gql("{ findGroups(filter: { per_page: 1 }) { groups { id } } }"), "findGroups", "groups"));
+    let before = edit::read(c, group).expect("the group reads");
+    assert!(!before.title.is_empty(), "a group's name reads as its title");
+    let after = edit::save(c, group, &Change::Text(TextField::Details, "Edited synopsis".into())).expect("a synopsis saves");
+    assert_eq!(after.details, "Edited synopsis");
+    let after = edit::save(c, group, &Change::Text(TextField::Aliases, "Alias".into())).expect("aliases save");
+    assert_eq!(after.aliases, "Alias");
+    let tags = edit::search(c, Link::Tags, "").unwrap();
+    let after = edit::save(c, group, &Change::AddLink(Link::Tags, tags[0].id)).expect("a tag links");
+    assert!(after.tags.iter().any(|t| t.id == tags[0].id));
+    assert!(matches!(edit::save(c, group, &Change::AddLink(Link::Performers, 1)), Err(edit::EditError::NotForThisKind)));
+    edit::save(c, group, &Change::Text(TextField::Details, before.details.clone())).unwrap();
+    edit::save(c, group, &Change::Text(TextField::Aliases, before.aliases.clone())).unwrap();
+    let back = if before.tags.iter().any(|t| t.id == tags[0].id) { edit::read(c, group).unwrap() }
+        else { edit::save(c, group, &Change::RemoveLink(Link::Tags, tags[0].id)).unwrap() };
+    assert_eq!(back, before, "the group is as it was");
 }

@@ -734,11 +734,11 @@ fn edit_requests(app: &mut App) {
     if app.pages.surface_up() {
         return;
     }
-    let Some(scene) = crate::stash::edit::take_refresh() else { return };
+    let Some(item) = crate::stash::edit::take_refresh() else { return };
     let targets: Vec<crate::stores::viewstate::DetailRefresh> = app.pages.nav.tabs.stack.entries.iter()
         .filter_map(|e| match &e.arg {
             AppArg::Content(ContentArg::Detail { sid, rk })
-                if crate::stash::edit::editable_scene_of_key(rk) == Some(scene) =>
+                if crate::stash::edit::editable_of_key(rk) == Some(item) =>
                 Some(crate::stores::viewstate::DetailRefresh { sid: *sid, rk: rk.clone(), keep: None }),
             _ => None,
         })
