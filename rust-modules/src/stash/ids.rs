@@ -54,6 +54,10 @@ pub(crate) enum Kind {
     Episode = 9,
     /// A saved filter (only ever inside a [`Source`]).
     SavedFilter = 0xb,
+    /// A gallery (`stash::galleries`).
+    Gallery = 0xc,
+    /// One image of a gallery.
+    Image = 0xd,
     /// A library view; the number says which ([`SCENES_VIEW`], [`GROUPS_VIEW`]).
     View = 0xa,
     /// The signed-in user. Stash has one account, so the number is always 1.
@@ -75,6 +79,8 @@ impl Kind {
             8 => Self::Season,
             9 => Self::Episode,
             0xb => Self::SavedFilter,
+            0xc => Self::Gallery,
+            0xd => Self::Image,
             0xa => Self::View,
             0xe => Self::User,
             0xf => Self::Server,
@@ -97,6 +103,8 @@ pub(crate) const PERFORMERS_VIEW: u64 = 5;
 pub(crate) const MARKERS_VIEW: u64 = 6;
 /// The *Saved filters* library's view number.
 pub(crate) const SAVED_VIEW: u64 = 7;
+/// The *Galleries* library's view number.
+pub(crate) const GALLERIES_VIEW: u64 = 8;
 
 /// How many scenes one season of a series holds. A long series (a tag on thousands of scenes) is
 /// cut into seasons of this many, so no screen ever loads more than this at once.

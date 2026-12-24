@@ -89,12 +89,12 @@ fn an_untitled_scene_is_named_after_its_file() {
 #[test]
 fn the_libraries_are_two_movie_libraries_and_the_series_libraries() {
     let all = convert::views("s", true);
-    let views: QueryResult<BaseItemDto> = serde_json::from_value(convert::query_result(all, 7, 0)).unwrap();
+    let views: QueryResult<BaseItemDto> = serde_json::from_value(convert::query_result(all, 8, 0)).unwrap();
     let kinds: Vec<_> = views.items.iter().map(|v| (v.name.as_str(), v.collection_type.as_deref().unwrap_or(""))).collect();
-    assert_eq!(kinds, [("Scenes", "movies"), ("Markers", "movies"), ("Groups", "tvshows"), ("Performers", "tvshows"),
+    assert_eq!(kinds, [("Scenes", "movies"), ("Markers", "movies"), ("Galleries", "movies"), ("Groups", "tvshows"), ("Performers", "tvshows"),
         ("Studios", "tvshows"), ("Tags", "tvshows"), ("Saved filters", "tvshows")]);
     assert!(views.items.iter().all(|v| crate::jf::convert::section(v).is_some()), "the app accepts every view as a library");
-    assert_eq!(convert::views("s", false).len(), 6, "no saved filters, no Saved filters library");
+    assert_eq!(convert::views("s", false).len(), 7, "no saved filters, no Saved filters library");
 }
 
 #[test]

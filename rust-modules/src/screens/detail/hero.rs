@@ -720,6 +720,10 @@ const FACTS_BITS: usize = 8;
 fn play_mode_bits(d: &Detail, after: bool) -> ([Bit; FACTS_BITS], usize) {
     let mut bits = [Bit::Air(0.0); FACTS_BITS];
     let mut n = 0;
+    // A Stash gallery opens in the image viewer: nothing about it plays or converts.
+    if crate::stash::galleries::is_gallery_key(&d.rk) {
+        return (bits, 0);
+    }
     let Some(preview) = crate::route::playback_preview(d) else {
         return (bits, 0);
     };

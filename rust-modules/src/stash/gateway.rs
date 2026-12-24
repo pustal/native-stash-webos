@@ -36,7 +36,7 @@
 use super::convert::{self, text};
 use super::graphql::{self, GqlError};
 use super::ids::{self, Kind};
-use super::{markers, media, queries, saved, series, sessions};
+use super::{galleries, markers, media, queries, saved, series, sessions};
 use crate::catalog::Client;
 use crate::http::{Method, Reply};
 use serde_json::{json, Value};
@@ -516,6 +516,7 @@ fn items(ctx: &Ctx<'_>, req: &Request) -> Answer {
     if let Some(parent) = req.param("parentid") {
         match ids::parse(parent) {
             Some((Kind::View, ids::MARKERS_VIEW)) => return markers::listing(ctx, req, tag_ids(ctx, req)?),
+            Some((Kind::View, ids::GALLERIES_VIEW)) => return galleries::listing(ctx, req),
             Some((Kind::View, view)) => {
                 if let Some(kind) = series::kind_of_view(view) {
                     return series::listing(ctx, req, kind);
@@ -567,6 +568,7 @@ fn search(ctx: &Ctx<'_>, req: &Request, q: &str) -> Answer {
     let limit = req.int("limit").unwrap_or(20).clamp(1, 100);
     let data = ctx.gql(&queries::find_scenes(), json!({ "filter": { "page": 1, "per_page": limit, "q": q, "sort": "title", "direction": "ASC" } }))?;
     let (mut rows, _) = convert_rows(&data["findScenes"], "scenes", |s| convert::scene(s, &ctx.server_id));
+    rows.extend(galleries::search(ctx, q, (limit / 4).max(5))?);
     rows.extend(series::search(ctx, q, (limit / 4).max(5))?);
     let n = rows.len() as i64;
     Ok(ok(convert::query_result(rows, n, 0)))
@@ -622,6 +624,7 @@ fn by_ids(ctx: &Ctx<'_>, asked: &[String]) -> Answer {
     }
     let marker_ids: Vec<&str> = asked.iter().map(String::as_str).filter(|g| ids::marker_of(g).is_some()).collect();
     found.extend(rows_with_ids(&json!(markers::by_ids(ctx, &marker_ids)?), |v| Some(v.clone())));
+    found.extend(rows_with_ids(&json!(galleries::by_ids(ctx, asked)?), |v| Some(v.clone())));
     for g in asked.iter().filter(|g| ids::series_of(g).is_some() || ids::season_of(g).is_some()) {
         let reply = series::item(ctx, g)?;
         if reply.ok() {
@@ -649,6 +652,7 @@ fn latest(ctx: &Ctx<'_>, req: &Request) -> Answer {
     let filter = json!({ "page": 1, "per_page": limit, "sort": "created_at", "direction": "DESC" });
     match req.param("parentid").and_then(ids::parse) {
         Some((Kind::View, ids::MARKERS_VIEW)) => return Ok(ok(json!(markers::latest(ctx, limit)?))),
+        Some((Kind::View, ids::GALLERIES_VIEW)) => return Ok(ok(json!(galleries::latest(ctx, limit)?))),
         // New groups and performers are worth a row on Home; new studios, tags and saved filters
         // are not (they are rarely what someone sits down to watch), so their rows stay empty.
         Some((Kind::View, ids::GROUPS_VIEW)) => return Ok(ok(json!(series::latest(ctx, Kind::Group, limit)?))),
@@ -680,13 +684,13 @@ fn resume(ctx: &Ctx<'_>, req: &Request) -> Answer {
 
 /// `GET /Items/Filters{,2}`: the filter menus. The first (*Tag*) lists the tags used on scenes by
 /// id; the second (*Studio*) the studios with scenes, by name. The *Markers* library filters by
-/// tag only, and the series libraries (groups, performers…) have no filters.
+/// tag only, and the series libraries (groups, performers…) and *Galleries* have no filters.
 fn filters(ctx: &Ctx<'_>, req: &Request) -> Answer {
     let view = match req.param("parentid").and_then(ids::parse) {
         Some((Kind::View, v)) => Some(v),
         _ => None,
     };
-    if view.is_some_and(|v| series::kind_of_view(v).is_some()) {
+    if view.is_some_and(|v| series::kind_of_view(v).is_some() || v == ids::GALLERIES_VIEW) {
         return Ok(ok(json!({ "Genres": [], "Tags": [] })));
     }
     let data = ctx.gql(queries::SCENE_TAGS, json!({}))?;
@@ -707,6 +711,7 @@ fn item(ctx: &Ctx<'_>, guid: &str) -> Answer {
     match kind {
         Kind::Series | Kind::Season | Kind::Episode => return series::item(ctx, guid),
         Kind::Marker => return markers::item(ctx, guid),
+        Kind::Gallery => return galleries::item(ctx, guid),
         _ => {}
     }
     let id = n.to_string();

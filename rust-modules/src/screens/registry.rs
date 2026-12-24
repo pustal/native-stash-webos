@@ -1626,6 +1626,9 @@ pub(crate) enum AppArg {
     /// `AboutPanel`'s reasons: the sheet describes `person::current()`, it opens at the top of the
     /// prose every time, and the host it is presented over is the container's own knowledge.
     PersonBio,
+    /// A Stash gallery's images, full screen (`screens::image_viewer`), presented over the page
+    /// whose Play opened it.
+    ImageViewer(crate::screens::image_viewer::ImageViewerArg),
     /// The Collection page's summary sheet — the About panel over `collection::current()`. **It
     /// carries nothing**, for `PersonBio`'s reasons.
     CollectionAbout,
@@ -1666,7 +1669,7 @@ pub(crate) enum AppArg {
 pub(crate) const ARG_SHAPE: &str = "AppArg{Login,Profiles,Onboard,Home,Library,Search,Player,Content:{Detail{sid:u32,rk:str},Person{sid:u32,key:str,guid:str,name:str,thumb:str},Collection{sid:u32,rk:str,sec:i64,tag:i64,name:str}},Settings:SettingsPage{Root,Playback,AudioSubtitles,Favourites,Privacy,Legal,About,Document(u8),Preview(u8),ConsentStage(u8),Language,Contribute},FirstRunConsent(u8),LibraryMenu{host:u32,target:{epoch:u32,sid:u32,section:u64},kind:u32,anchor:[u32;4]},\
      PlayerOverlay{Tracks(tab:i32),Info,Chapters,More(quality:bool)},\
      AltSources{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
-     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,CollectionAbout,AccountMenu,\
+     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},CollectionAbout,AccountMenu,\
      ItemMenu{sid:u32,rk:str,kind:{Card{from_deck:bool,type:u32},Episode{mark:u32},Season{mark:u32}},\
      host:u32,focus:Option<{entry:u32,elem:u32}>,anchor:[u32;4],loaded_episode:bool,from_home:bool},\
      Versions{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
@@ -1684,6 +1687,7 @@ impl LogicalState for AppArg {
             // a replay. They are allocated forward, exactly as `ScreenId` is.
             Self::AboutPanel => { c.u32(10); }
             Self::PersonBio => { c.u32(11); }
+            Self::ImageViewer(arg) => { c.u32(39); arg.write(c); }
             Self::CollectionAbout => { c.u32(12); }
             Self::Versions(arg) => { c.u32(13); arg.write(c); }
             Self::TrackChoice(arg) => { c.u32(14); arg.write(c); }
@@ -1746,6 +1750,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             | AppArg::TracksPanel(_)
             | AppArg::AboutPanel
             | AppArg::PersonBio
+            | AppArg::ImageViewer(_)
             | AppArg::CollectionAbout => Chrome::None,
         }
     }
@@ -1762,6 +1767,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             // the screen that replaced it.
             AppArg::AboutPanel => 21,
             AppArg::PersonBio => 22,
+            AppArg::ImageViewer(_) => 27,
             AppArg::CollectionAbout => 24,
             AppArg::Versions(_) => 25,
             AppArg::TrackChoice(_) => 26,
@@ -1922,6 +1928,9 @@ where
             ),
             AppArg::PersonBio => Box::new(
                 crate::screens::person_bio::PersonBioScreen::new(entry),
+            ),
+            AppArg::ImageViewer(arg) => Box::new(
+                crate::screens::image_viewer::ImageViewerScreen::new(entry, *arg),
             ),
             AppArg::CollectionAbout => Box::new(
                 crate::screens::about_panel::AboutPanelScreen::collection(entry),
@@ -2096,6 +2105,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
         AppArg::TracksPanel(crate::screens::tracks_panel::TracksPanelArg { page: 1 }),
         AppArg::AboutPanel,
         AppArg::PersonBio,
+        AppArg::ImageViewer(crate::screens::image_viewer::ImageViewerArg { sid: 1, gallery: 1 }),
         AppArg::CollectionAbout,
     ];
     // The player's panels are ONE screen with several kinds, and each answers a different
@@ -2114,6 +2124,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
             | AppArg::TracksPanel(_)
             | AppArg::AboutPanel
             | AppArg::PersonBio
+            | AppArg::ImageViewer(_)
             | AppArg::CollectionAbout
             | AppArg::PlayerOverlay(_)
             | AppArg::Settings(_)
@@ -2353,7 +2364,9 @@ pub(crate) const SCREEN_SHAPES: &[&str] = &[
 // Previous pin: 0xdedfd8e1404ef63b.
 // Search no longer records a source annotation beside a shelf heading.
 // Previous pin: 0x3973d05f2696b226.
-const SCREEN_SHAPES_PIN: u64 = 0x4634c5009fe21e42;
+// Previous pin: 0x4634c5009fe21e42.
+// The Stash image viewer joined the surfaces (`AppArg::ImageViewer`).
+const SCREEN_SHAPES_PIN: u64 = 0xda60c36d7b7a12ea;
 
 #[cfg(test)]
 mod arg_tests {

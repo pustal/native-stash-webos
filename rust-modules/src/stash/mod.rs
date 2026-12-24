@@ -54,6 +54,7 @@
 //! (`http::carries_credential`): they are only sent to a server the person agreed to reach
 //! without encryption, as a Jellyfin sign-in is.
 pub(crate) mod convert;
+pub(crate) mod galleries;
 pub(crate) mod gateway;
 pub(crate) mod graphql;
 pub(crate) mod ids;

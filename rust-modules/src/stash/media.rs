@@ -12,6 +12,9 @@
 //! | `/Items/{marker}/Images/…`               | the marker's scene's screenshot            |
 //! | `/Items/{episode}/Images/…`              | the episode's scene's screenshot           |
 //! | `/Items/{series or season}/Images/…`     | its source's picture (a group's cover…)    |
+//! | `/Items/{gallery}/Images/…`              | `/gallery/{id}/cover`                      |
+//! | `/Items/{image}/Images/Primary`          | `/image/{id}/image` (the picture itself)   |
+//! | `/Items/{image}/Images/Thumb`            | `/image/{id}/thumbnail`                    |
 //! | `/Videos/{scene}/stream…?static=true`    | `/scene/{id}/stream` (the original file)   |
 //!
 //! A media URL cannot carry a header, so it carries the API key as Stash's `apikey` query
@@ -40,6 +43,9 @@ pub(crate) fn image_path(jf_path: &str) -> Option<String> {
         Kind::Episode | Kind::Marker => format!("/scene/{}/screenshot", ids::scene_of(guid)?),
         Kind::Series => source_image(ids::series_of(guid)?, backdrop)?,
         Kind::Season => source_image(ids::season_of(guid)?.0, backdrop)?,
+        Kind::Gallery => format!("/gallery/{n}/cover"),
+        Kind::Image if image_type.eq_ignore_ascii_case("Thumb") => format!("/image/{n}/thumbnail"),
+        Kind::Image => format!("/image/{n}/image"),
         Kind::View | Kind::User | Kind::Server | Kind::SavedFilter => return None,
     })
 }

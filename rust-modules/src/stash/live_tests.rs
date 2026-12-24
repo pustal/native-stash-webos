@@ -344,3 +344,27 @@ fn live_library_tasks_start_show_and_stop() {
     super::tasks::start(c, super::tasks::Task::Generate).expect("a generate starts with the saved options");
     super::tasks::stop_all(c).expect("the queue stops");
 }
+
+/// Galleries: the library lists them, a gallery's page is playable, its images are read in order,
+/// and its Play is kept for the image viewer instead of starting a video.
+#[test]
+#[ignore]
+fn live_galleries_and_the_image_viewer_hand_off() {
+    let l = need_live!();
+    let c = &l.client;
+    let j = c.jf().expect("a seat");
+    let galleries = c.sections().expect("sections").directory.iter().find(|d| d.title == "Galleries")
+        .map(|d| d.key.parse::<i64>().unwrap()).expect("a Galleries library");
+    let page = j.section_page(&SectionQuery { section_key: galleries, sort: "titleSort", filters: &[], start: 0, size: 10, include_meta: false }, &[], &|| true).expect("galleries");
+    eprintln!("galleries: {}", page.total);
+    let Some(g) = page.items.first() else { return };
+    let d = c.metadata(&ids::rating_key(&g.id)).expect("a gallery's page");
+    assert!(!d.media.is_empty(), "the page offers Play");
+    let (_, n) = super::ids::parse(&g.id).expect("one of ours");
+    let images = super::galleries::image_ids(c, n).expect("its images");
+    eprintln!("images in the first gallery: {}", images.len());
+    assert!(!images.is_empty());
+    let _ = super::galleries::take_request();
+    assert!(super::galleries::intercept(1, &g.id), "a gallery's Play is the viewer's");
+    assert_eq!(super::galleries::take_request().map(|r| r.gallery), Some(n));
+}

@@ -703,6 +703,11 @@ mod held_feature_tests {
 
 pub(crate) fn content_requests(app: &mut App, fr: &Frame) {
     halt_preview_off_its_page(app);
+    // A gallery's Play, kept back at the playback door, opens the image viewer instead.
+    if let Some(request) = crate::stash::galleries::take_request() {
+        bridge::open_image_viewer(&mut app.pages,
+            crate::screens::image_viewer::ImageViewerArg { sid: request.sid, gallery: request.gallery });
+    }
     drain_shuffle(app);
     drain_held_feature(app);
     home_requests(app, fr.now);

@@ -106,7 +106,7 @@ pub(crate) fn query_result(items: Vec<Value>, total: i64, start: i64) -> Value {
     json!({ "Items": items, "TotalRecordCount": total.max(0), "StartIndex": start.max(0) })
 }
 
-/// The library views. *Scenes* and *Markers* are movie libraries (they share the app's *Scenes*
+/// The library views. *Scenes*, *Markers* and *Galleries* are movie libraries (they share the app's *Scenes*
 /// tab); *Groups*, *Performers*, *Studios*, *Tags* and *Saved filters* are series libraries (they
 /// share its *Collections* tab), because each of their items is a series of scenes
 /// ([`super::series`]). *Saved filters* is only listed when the server has one.
@@ -118,6 +118,7 @@ pub(crate) fn views(server_id: &str, with_saved: bool) -> Vec<Value> {
     let mut list = vec![
         view(ids::SCENES_VIEW, "Scenes", "movies"),
         view(ids::MARKERS_VIEW, "Markers", "movies"),
+        view(ids::GALLERIES_VIEW, "Galleries", "movies"),
         view(ids::GROUPS_VIEW, "Groups", "tvshows"),
         view(ids::PERFORMERS_VIEW, "Performers", "tvshows"),
         view(ids::STUDIOS_VIEW, "Studios", "tvshows"),

@@ -6631,6 +6631,11 @@ fn request_play_inner(
     if part.is_empty() && rk.is_empty() {
         return false;
     }
+    // A Stash gallery is not played: it opens in the image viewer, which the loop presents from
+    // the request kept here (`stash::galleries::intercept`). Nothing below may start for it.
+    if crate::jf::ids::guid_of_key(rk).is_some_and(|guid| crate::stash::galleries::intercept(sid.raw(), &guid)) {
+        return false;
+    }
     if !begin_playback_request() {
         crate::player::log(
             "playback request: route transition still owns the player; refusing overlapping resolve",

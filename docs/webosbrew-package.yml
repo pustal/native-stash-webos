@@ -43,7 +43,7 @@ description: |
 
   Native Stash draws its interface directly on the GPU and hands video to the television's own hardware decoder, the same one the built-in apps use. It is built on [Native Jelly](https://github.com/sostk/native-jelly) by sostk, itself built on [PlxNative](https://github.com/GLinnik21/plx-native) by Gleb Linnik, and is the native sibling of [Stash for webOS](https://github.com/pustal/StashWebOS).
 
-  **What it does (0.3.0)**
+  **What it does (0.4.0)**
 
   * Sign in with your Stash username and password, or with its API key, or with nothing when Stash has no password
   * The Scenes and Markers libraries, sorted and filtered by tag, studio or unwatched
@@ -51,11 +51,12 @@ description: |
   * Scene pages with performers, studio, tags and markers; performer pages with their scenes; favourites; search across all of it
   * Plays the original file when the television can decode it, and one of Stash's transcodes otherwise
   * Saves your resume point and play count to Stash
+  * Galleries, with a full-screen image viewer and slideshow
   * Colour-button shortcuts in the player, and Stash's library tasks (Scan, Generate, Auto tag, Clean) from Settings
 
   **Scope — please read before installing**
 
-  * **Early.** Galleries and images, the PIN lock, editing and scraping and the other features of Stash for webOS are being ported in stages.
+  * **Early.** The PIN lock, editing and scraping and the other features of Stash for webOS are being ported in stages.
   * **Playback on your set is not yet known.** Native Jelly's player is verified on an LG C1 (webOS 6); Native Stash is only known to start on every firmware from webOS 4. Please [report what happened](https://github.com/pustal/native-stash-webos/issues), whether it worked or not.
   * **A server reached over plain http receives your password or API key unencrypted.** Native Stash asks before it connects to one. Use your server's https address when it has one.
 

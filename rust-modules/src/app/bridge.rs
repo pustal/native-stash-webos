@@ -2498,6 +2498,17 @@ pub(crate) fn open_account_menu(d: &mut Dispatcher<AppHost>) {
     d.request(MachineId::Nav, NavOp::Present(AppArg::AccountMenu));
 }
 
+/// Present the image viewer over the current page, for a gallery whose Play the playback door
+/// kept back (`stash::galleries::intercept`). One viewer at a time: a second Play while one is up
+/// is ignored.
+pub(crate) fn open_image_viewer(d: &mut Dispatcher<AppHost>, arg: crate::screens::image_viewer::ImageViewerArg) {
+    if surface_up(d, |a| matches!(a, AppArg::ImageViewer(_))) {
+        return;
+    }
+    d.nav.next_style = Style::Opaque { snapshot: true };
+    d.request(MachineId::Nav, NavOp::Present(AppArg::ImageViewer(arg)));
+}
+
 /// Is the profile menu up (any phase)?
 pub(crate) fn account_menu_up(d: &Dispatcher<AppHost>) -> bool {
     surface_up(d, |a| matches!(a, AppArg::AccountMenu))

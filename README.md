@@ -10,22 +10,23 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.3.0 signs in, browses every part of a Stash library, plays it and runs Stash's library tasks; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.4.0 signs in, browses every part of a Stash library (galleries included), plays it and runs Stash's library tasks; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
 | 1 | Sign-in with an API key, Home rows, the Scenes and Groups libraries, scene pages, performers, search, playback with resume, play count and markers | **0.1.0** |
 | 2 | Performer, studio, tag and group pages with Play all and Shuffle, the Markers library, Stash's saved filters, tag and studio filters, favourites, search across everything, username and password sign-in | **0.2.0** |
 | 3 | Colour-button shortcuts in the player, Stash's library tasks (Scan, Generate, Auto tag, Clean) | **0.3.0** |
-| 4 | Galleries and the image viewer, the PIN lock | next |
-| 5 | Editing and scraping, Stash server settings | after that |
+| 4 | Galleries and the image viewer | **0.4.0** |
+| 5 | The PIN lock | next |
+| 6 | Editing and scraping, Stash server settings | after that |
 
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
 ## Features
 
 - **Two tabs of libraries**, each switched with the pills under the top bar:
-  - **Scenes**: the **Scenes** and **Markers** libraries.
+  - **Scenes**: the **Scenes**, **Markers** and **Galleries** libraries.
   - **Collections**: **Groups**, **Performers**, **Studios**, **Tags**, and **Saved filters** when your Stash has any.
 - **Home**: Continue watching (scenes with a resume point, last played first) and Recently added scenes, markers, groups and performers.
 - **Scenes library**: sorting (title, date added, date, rating, last played, length), the letter strip, and filters for unwatched scenes, **tags** and **studios** (any or all of them).
@@ -33,11 +34,12 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
   - A group plays in its own running order, a saved filter in its saved sort, and a performer, studio or tag newest first.
   - Long lists are split into parts of 100 scenes (*1–100*, *101–200*…), so a tag on thousands of scenes opens as quickly as a small one.
 - **Markers library**: every marker, newest first, filterable by tag; each one plays its scene **from the marker's moment**.
+- **Galleries library**: every gallery with its cover, details, performers, studio and tags. **Play** opens the **image viewer**: each image full screen and whole, **Left/Right** through the gallery, **OK** or **Play** for a slideshow (an image every 5 seconds), **Back** to close. The next image is fetched while you look at the current one.
 - **Saved filters**: the scene filters you saved in Stash's web interface, each with Play all and Shuffle. A criterion the app cannot read is left out (and logged) rather than hiding the whole filter.
 - **Scene page**: cover, details, date, rating, studio, performers, tags, markers as chapters, and More like this (scenes with the same performers, else the same studio or tags).
 - **Performers**: a performer's page shows their details, birth date and country, every scene they are in, and under *Collections* their own entry, which opens their **Play all / Shuffle** page.
 - **Favourites**: star a performer, studio or tag (on its page) and it appears under Favourites, and in Stash. Stash has no favourite scenes or groups.
-- **Search** covers scenes, performers, groups, studios, tags and saved filters.
+- **Search** covers scenes, galleries, performers, groups, studios, tags and saved filters.
 - **Player** (Native Jelly's, unchanged):
   - plays the original file whenever the TV can decode it, so Stash doesn't have to transcode; otherwise it plays one of Stash's transcodes (H.264/AAC), sized to the quality limit in Settings
   - markers appear as chapters
@@ -86,6 +88,7 @@ Native Jelly's screens, stores and player speak Jellyfin: `/Items` queries, `Pla
 | Stash | Shown in the app as |
 | --- | --- |
 | scene | a title in the Scenes library |
+| gallery | a title in the Galleries library; its Play opens the image viewer |
 | scene marker | a title in the Markers library (it starts at the marker), and a chapter in its scene |
 | group, performer, studio, tag, saved filter | a series: its scenes are the episodes, in parts of 100 |
 | performer | also a person (cast) |
