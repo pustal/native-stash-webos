@@ -323,3 +323,24 @@ fn live_markers_library() {
     assert!(d.view_offset > 0, "a marker starts at its moment");
     assert!(!d.media.is_empty(), "a marker carries its scene's file");
 }
+
+/// Library tasks: a scan starts with Stash's saved options, shows on the job queue, and stops.
+#[test]
+#[ignore]
+fn live_library_tasks_start_show_and_stop() {
+    let l = need_live!();
+    let c = &l.client;
+    super::tasks::start(c, super::tasks::Task::Scan).expect("a scan starts");
+    let mut seen = false;
+    for _ in 0..20 {
+        if super::tasks::current(c).expect("the job queue").is_some() {
+            seen = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    eprintln!("scan on the queue: {seen}");
+    super::tasks::stop_all(c).expect("the queue stops");
+    super::tasks::start(c, super::tasks::Task::Generate).expect("a generate starts with the saved options");
+    super::tasks::stop_all(c).expect("the queue stops");
+}

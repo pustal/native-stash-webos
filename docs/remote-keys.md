@@ -397,10 +397,12 @@ reproduce rather than a rule to obey by quitting.
   predicts — 486-489 sit in a block with 480/481 (evdev 293/294) and 482 (BACK, evdev 303), not
   with each other by colour.
 
-  The app still binds none of them by default (checklist #40 wants them inert), and the presses
-  above confirmed that: four presses, four `key type=0x300` lines, nothing moved. `crate::lab`
-  binds ONE of them in a lab build — `docs/lab-diagnostics.md` §7 — and it is configuration, not a
-  constant, because this measurement is one remote on one firmware.
+  **Native Stash binds them in the player only** (`ui::consts::colour_of`,
+  `screens::player`'s input arm, `app::playback::colour_button`), with Stash for webOS's
+  shortcuts: RED from the start, GREEN the previous item of the queue, YELLOW pause/resume, BLUE
+  the next item. Everywhere else they stay inert. `crate::lab` also binds ONE of them in a lab
+  build — `docs/lab-diagnostics.md` §7 — as configuration, because this measurement is one
+  remote on one firmware.
 
 * **`SDLK_SELECT` is misnamed: `77 | 1<<30` is `SDLK_END`.** `SDL_SCANCODE_SELECT` is 119; 77 sits
   in the `INSERT`/`HOME`/`PAGEUP`/`DELETE`/`END`/`PAGEDOWN` run at 73–78, and the television's table

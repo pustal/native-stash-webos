@@ -62,6 +62,7 @@ pub(crate) mod markers;
 pub(crate) mod queries;
 pub(crate) mod saved;
 pub(crate) mod series;
+pub(crate) mod tasks;
 pub(crate) mod sessions;
 
 #[cfg(test)]

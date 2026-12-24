@@ -683,6 +683,19 @@ impl<H: PlayerLike + crate::screens::registry::MetadataLike> Machine<H> for Play
             }
             ScreenEvent::Input(input) => {
                 let ps = H::session(cx);
+                // The colour buttons are shortcuts on any playing frame (`PlayerReq::Colour`), but
+                // not over a failure read-out, which owns the frame, nor on Live TV.
+                if let InputKind::Key { wcode, edge, .. } = &input.kind {
+                    if let Some(colour) = consts::colour_of(*wcode) {
+                        if crate::appkit::player_hud::transport_hidden(ps) || crate::route::is_live(ps) {
+                            return Handled::No;
+                        }
+                        if *edge == Edge::Down {
+                            Self::ask(fx, PlayerReq::Colour(colour));
+                        }
+                        return Handled::Yes;
+                    }
+                }
                 if let InputKind::Key { key, sym, wcode, edge, .. } = &input.kind {
                     if let Some(handled) = self.channel_key(ps, consts::classify_input(*key, *sym, *wcode), *sym,
                         *edge, input.at.ms, fx) {

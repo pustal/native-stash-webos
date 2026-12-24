@@ -235,6 +235,35 @@ pub const WCODE_EXIT: c_uint = 505;
 pub const WCODE_CH_UP_KEY: c_uint = 300;
 pub const WCODE_CH_DOWN_KEY: c_uint = 301;
 
+/// **The four colour buttons**, measured on the dev set (`docs/remote-keys.md` §9): `wcode`
+/// 486 RED, 487 GREEN, 488 YELLOW, 489 BLUE, with `sym` 0. Only the player binds them
+/// ([`colour_of`]); everywhere else they stay inert.
+pub const WCODE_RED: c_uint = 486;
+pub const WCODE_GREEN: c_uint = 487;
+pub const WCODE_YELLOW: c_uint = 488;
+pub const WCODE_BLUE: c_uint = 489;
+
+/// One of the remote's colour buttons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Colour {
+    Red,
+    Green,
+    Yellow,
+    Blue,
+}
+
+/// The colour button a press is, matched in `wcode` alone (the field the television fills for
+/// them), or `None` for any other key.
+pub fn colour_of(wcode: c_uint) -> Option<Colour> {
+    match wcode {
+        WCODE_RED => Some(Colour::Red),
+        WCODE_GREEN => Some(Colour::Green),
+        WCODE_YELLOW => Some(Colour::Yellow),
+        WCODE_BLUE => Some(Colour::Blue),
+        _ => None,
+    }
+}
+
 /// OK/confirm press — RETURN, keypad ENTER, or the remote's SELECT. The ONE OK predicate
 /// (app.rs + the login/profiles screens all route through it).
 #[inline]
@@ -765,4 +794,16 @@ mod tests {
             assert_eq!(classify(SDLK_DOWN, wcode), Key::Down, "wcode={wcode}");
         }
     }
+
+    #[test]
+    fn the_four_colour_buttons_are_told_apart_and_nothing_else_is_one() {
+        assert_eq!(colour_of(WCODE_RED), Some(Colour::Red));
+        assert_eq!(colour_of(WCODE_GREEN), Some(Colour::Green));
+        assert_eq!(colour_of(WCODE_YELLOW), Some(Colour::Yellow));
+        assert_eq!(colour_of(WCODE_BLUE), Some(Colour::Blue));
+        for other in [0, WCODE_PLAYPAUSE, WCODE_BACK, WCODE_CH_UP_KEY, 485, 490, 504] {
+            assert_eq!(colour_of(other), None, "{other}");
+        }
+    }
+
 }

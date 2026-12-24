@@ -1227,5 +1227,95 @@
     "args": {
       "name": "str"
     }
+  },
+  "settings.stash.section": {
+    "value": "Stash server",
+    "description": "Settings root section heading for the Stash server's own tools"
+  },
+  "settings.stash_tasks.title": {
+    "value": "Library tasks",
+    "description": "Settings row and page title: run Stash library tasks"
+  },
+  "settings.stash_tasks.detail": {
+    "value": "Scan, generate, auto tag or clean the library.",
+    "description": "Settings row detail for Library tasks"
+  },
+  "settings.stash_tasks.copy_idle": {
+    "value": "Tasks run on your Stash server, with the options saved in its Tasks page. Stash is idle.",
+    "description": "Library tasks page text while no task runs"
+  },
+  "settings.stash_tasks.copy_running": {
+    "value": "Running: {task}",
+    "description": "Library tasks page text: the running task, in Stash's own words",
+    "args": {
+      "task": "str"
+    }
+  },
+  "settings.stash_tasks.copy_progress": {
+    "value": "Running: {task} · {percent}%",
+    "description": "Library tasks page text: the running task and how far along it is",
+    "args": {
+      "task": "str",
+      "percent": "i64"
+    }
+  },
+  "settings.stash_tasks.copy_stopping": {
+    "value": "Stopping: {task}",
+    "description": "Library tasks page text while a task is being stopped",
+    "args": {
+      "task": "str"
+    }
+  },
+  "settings.stash_tasks.copy_started": {
+    "value": "Stash has started the task.",
+    "description": "Library tasks page text right after a task was started"
+  },
+  "settings.stash_tasks.copy_failed": {
+    "value": "That did not work. Check that Stash is running, then try again.",
+    "description": "Library tasks page text when a task could not be started or the status read"
+  },
+  "settings.stash_tasks.copy_clean_confirm": {
+    "value": "Clean removes scenes, images and galleries whose files are gone from the database. Press OK on Clean again to start it.",
+    "description": "Library tasks page text asking to confirm Clean"
+  },
+  "settings.stash_tasks.scan": {
+    "value": "Scan for new files",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.scan_detail": {
+    "value": "Finds new and changed files in your library folders.",
+    "description": "Library tasks row detail"
+  },
+  "settings.stash_tasks.generate": {
+    "value": "Generate",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.generate_detail": {
+    "value": "Makes the covers and previews set in Stash's Tasks page.",
+    "description": "Library tasks row detail"
+  },
+  "settings.stash_tasks.auto_tag": {
+    "value": "Auto tag",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.auto_tag_detail": {
+    "value": "Matches performers, studios and tags in file paths.",
+    "description": "Library tasks row detail"
+  },
+  "settings.stash_tasks.clean": {
+    "value": "Clean",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.clean_detail": {
+    "value": "Removes entries whose files are gone.",
+    "description": "Library tasks row detail"
+  },
+  "settings.stash_tasks.stop": {
+    "value": "Stop",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.stop_detail": {
+    "value": "Stops every running and queued task.",
+    "description": "Library tasks row detail"
   }
 }

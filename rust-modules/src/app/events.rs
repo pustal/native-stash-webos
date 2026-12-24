@@ -238,6 +238,11 @@ pub(crate) fn remote_token_key(tok: &str) -> Option<(c_uint, c_uint)> {
         "rew" | "rewind" => (0, crate::ui::consts::WCODE_REWIND),
         "playpause" => (0, crate::ui::consts::WCODE_PLAYPAUSE),
         "exit" => (0, crate::ui::consts::WCODE_EXIT),
+        // The colour buttons, which only the player binds (`ui::consts::colour_of`).
+        "red" => (0, crate::ui::consts::WCODE_RED),
+        "green" => (0, crate::ui::consts::WCODE_GREEN),
+        "yellow" => (0, crate::ui::consts::WCODE_YELLOW),
+        "blue" => (0, crate::ui::consts::WCODE_BLUE),
         // The system keyboard's own two edit keys (`ui::consts`' doc has the protocol). They are
         // here because they are otherwise UNREACHABLE without a human at the panel: no trigger
         // raises the keyboard and `SDL_PushEvent` cannot carry a text event on the simulator, so

@@ -700,7 +700,7 @@ fn the_show_clock_switch_saves_on_and_off() {
 fn inputs_for(signed_in: bool) -> RootInputs {
     RootInputs {
         signed_in, multi_user: true, library_count: 3, auto_sign_in: false, trailer_autoplay: true, cinema_mode: false, compress_library: false, show_clock: false, hold_acceleration: true,
-        language: nj_platform::i18n::Preference::System, plaintext: Vec::new(),
+        language: nj_platform::i18n::Preference::System, plaintext: Vec::new(), stash: false,
     }
 }
 

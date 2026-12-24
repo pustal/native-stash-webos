@@ -465,6 +465,7 @@ fn mount_page(
         SettingsPage::Favourites => Box::new(super::onboard::OnboardScreen::settings(entry, cx.views)),
         SettingsPage::Picker(kind) => Box::new(super::preferences::PickerPage::new(entry, kind)),
         SettingsPage::RootBack => Box::new(super::root_back::RootBackPage::new(entry)),
+        SettingsPage::StashTasks => Box::new(super::stash_tasks::StashTasksPage::new(entry)),
     }
 }
 
@@ -967,6 +968,8 @@ enum RootId {
     CompressLibrary,
     RootBack,
     HoldAcceleration,
+    /// Stash's library tasks (`screens::stash_tasks`).
+    StashTasks,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
     /// ([`root_form`] assigns it); its identity is the machine, so a rebuild keeps the row.
     Plaintext(ServerMachineId),
@@ -995,6 +998,7 @@ impl FormId for RootId {
             RootId::About => 9,
             RootId::RootBack => 10,
             RootId::HoldAcceleration => 12,
+            RootId::StashTasks => 15,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
         })
@@ -1126,6 +1130,8 @@ struct RootInputs {
     /// Unencrypted-connection switches, in row order — empty when signed out or when nobody has
     /// answered the plaintext question.
     plaintext: Vec<PlaintextRowInput>,
+    /// The server is a Stash server (`stash::active`): its *Stash server* section is shown.
+    stash: bool,
 }
 
 /// The Settings root as a [`Form`], built from plain arguments rather than `&self` — see
@@ -1240,6 +1246,17 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
                 .detail(nj_platform::i18n::msg::settings_clock_detail())
                 .toggle(inputs.show_clock),
         );
+    // The Stash server's own tools, for a signed-in Stash server.
+    let stash = FormSection::new(nj_platform::i18n::msg::settings_stash_section())
+        .visible(signed_in && inputs.stash)
+        .item(
+            RootId::StashTasks,
+            RowKind::Nav(SettingsPage::StashTasks),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_stash_tasks_title())
+                .detail(nj_platform::i18n::msg::settings_stash_tasks_detail())
+                .chevron(true),
+        );
     let has_plaintext = signed_in && !inputs.plaintext.is_empty();
     let mut plaintext = FormSection::new(nj_platform::i18n::msg::settings_plaintext_section()).visible(has_plaintext);
     if has_plaintext {
@@ -1290,6 +1307,7 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
         .section(libraries)
         .section(playback)
         .section(system)
+        .section(stash)
         .section(plaintext)
         .section(privacy)
         .section(about)
@@ -1348,6 +1366,7 @@ impl RootPage {
         let form = root_form(&RootInputs {
             signed_in, multi_user, library_count: directory.pinned_count() as i64,
             auto_sign_in, trailer_autoplay, cinema_mode, show_clock, hold_acceleration, compress_library, language: self.state.language, plaintext,
+            stash: crate::stash::active(),
         });
         let keep = self.form.selected_id().cloned();
         self.form.table.compact = false;

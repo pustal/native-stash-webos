@@ -10,13 +10,15 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.2.0 signs in, browses every part of a Stash library and plays; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.3.0 signs in, browses every part of a Stash library, plays it and runs Stash's library tasks; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
 | 1 | Sign-in with an API key, Home rows, the Scenes and Groups libraries, scene pages, performers, search, playback with resume, play count and markers | **0.1.0** |
 | 2 | Performer, studio, tag and group pages with Play all and Shuffle, the Markers library, Stash's saved filters, tag and studio filters, favourites, search across everything, username and password sign-in | **0.2.0** |
-| 3 | Galleries and the image viewer, editing and scraping, the PIN lock, colour-button shortcuts, library tasks and Stash server settings | next |
+| 3 | Colour-button shortcuts in the player, Stash's library tasks (Scan, Generate, Auto tag, Clean) | **0.3.0** |
+| 4 | Galleries and the image viewer, the PIN lock | next |
+| 5 | Editing and scraping, Stash server settings | after that |
 
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
@@ -39,7 +41,9 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
 - **Player** (Native Jelly's, unchanged):
   - plays the original file whenever the TV can decode it, so Stash doesn't have to transcode; otherwise it plays one of Stash's transcodes (H.264/AAC), sized to the quality limit in Settings
   - markers appear as chapters
+  - **colour buttons**, as in Stash for webOS: **Red** plays the scene from the start, **Green** the previous scene of the list, **Yellow** pauses and resumes, **Blue** plays the next scene
   - saves your resume point and play count back to Stash (see [Progress tracking](#progress-tracking))
+- **Library tasks** (Settings → Stash server → Library tasks): **Scan for new files**, **Generate**, **Auto tag** and **Clean** run on your Stash server, with the options saved in Stash's own Tasks page; a status line follows the running task, and **Stop** stops it. Clean asks for a second OK first, because it removes entries from the database.
 - **Magic Remote**: point and click works alongside the D-pad.
 
 ## Requirements

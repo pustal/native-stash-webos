@@ -380,6 +380,10 @@ pub(crate) enum PlayerReq {
     /// CH▲ (`up`) or CH▼ on a Live TV channel: tune the neighbouring channel
     /// (`route::adjacent_channel`). Nothing happens while the channel list has not landed.
     Tune { up: bool },
+    /// A colour button in the player (the same shortcuts Stash for webOS has, left to right):
+    /// RED plays the item from the start, GREEN the previous one in the queue, YELLOW pauses or
+    /// resumes, BLUE plays the next one.
+    Colour(crate::ui::consts::Colour),
     /// A channel typed on the number keys, or the previous channel: tune the channel `rk` from the
     /// playing channel's queue (`route::queued_channel`).
     TuneTo { rk: String },

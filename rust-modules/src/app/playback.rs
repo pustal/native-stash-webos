@@ -613,6 +613,9 @@ pub(crate) fn player_requests(
                 request_seek(ns);
                 resume_if_paused(pa);
             }
+            PlayerReq::Colour(colour) => {
+                colour_button(ps, pa, colour, now, refresh_hubs_at, pages, bridge);
+            }
             // …and its twin, which does NOT resume: the scrub bar is how a paused film is moved.
             // `repause_at` is an `App` field, which is exactly why this is a request.
             PlayerReq::CommitSeek(ns) => commit_seek(ns, repause_at),
@@ -991,6 +994,48 @@ pub(super) fn request_cinema_item(
 pub(super) fn follow_new_playing(meta: &mut crate::stores::metadata::MetadataStore, sid: crate::catalog::ServerId, rk: String) {
     meta.run(crate::stores::metadata::MetadataCmd::RetirePlaying);
     meta.run(crate::stores::metadata::MetadataCmd::RequestDetail { sid, rk });
+}
+
+/// A colour button in the player (`PlayerReq::Colour`): RED from the start, GREEN the previous
+/// item of the queue, YELLOW pause/resume, BLUE the next item (on a pre-roll, BLUE ends it, as
+/// the Next control does). An end of the queue does nothing; the transport is shown either way,
+/// so the press is seen to land.
+fn colour_button(
+    ps: &mut crate::route::PlaybackSession,
+    pa: &mut crate::player::adapter::PlayerAdapter,
+    colour: crate::ui::consts::Colour,
+    now: u32,
+    refresh_hubs_at: &mut u32,
+    pages: &mut crate::ui::dispatch::Dispatcher<super::bridge::AppHost>,
+    bridge: &mut super::bridge::Bridge,
+) {
+    use crate::ui::consts::Colour;
+    match colour {
+        Colour::Red => {
+            if let Some(player) = super::bridge::player_mut(pages) {
+                player.retire_scrub();
+            }
+            request_seek(0);
+            resume_if_paused(pa);
+        }
+        Colour::Yellow => {
+            set_transport_paused(pa, super::lifecycle::transport_target(None, super::lifecycle::viewer_paused()));
+        }
+        Colour::Blue if ps.cinema.is_some() => {
+            finish_playback(ps, pa, refresh_hubs_at, pages, bridge);
+            return;
+        }
+        Colour::Green | Colour::Blue => {
+            if let Some(u) = crate::route::adjacent_episode(ps, colour == Colour::Blue) {
+                let _ = play_queue_episode(ps, pa, HUD_LINGER_MS, pages, bridge, u);
+                return;
+            }
+        }
+    }
+    if let Some(player) = super::bridge::player_mut(pages) {
+        player.hud.extend(now, HUD_LINGER_MS);
+        player.publish();
+    }
 }
 
 /// Shared hand-off for automatic Up Next and explicit episode navigation. The owned descriptor
