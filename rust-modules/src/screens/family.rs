@@ -92,6 +92,8 @@ pub(crate) enum SettingsPage {
     RootBack,
     /// Stash's library tasks: Scan, Generate, Auto tag, Clean (`screens::stash_tasks`).
     StashTasks,
+    /// The PIN lock: set, change or turn off the PIN (`screens::pin_lock_page`).
+    PinLock,
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -164,6 +166,7 @@ impl ScreenArg for SettingsPage {
             SettingsPage::Picker(_) => 112,
             SettingsPage::RootBack => 113,
             SettingsPage::StashTasks => 114,
+            SettingsPage::PinLock => 115,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -201,7 +204,8 @@ impl LogicalState for SettingsPage {
             | SettingsPage::Legal
             | SettingsPage::About
             | SettingsPage::RootBack
-            | SettingsPage::StashTasks => 0,
+            | SettingsPage::StashTasks
+            | SettingsPage::PinLock => 0,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
         });
@@ -223,6 +227,7 @@ impl LogicalState for SettingsPage {
             SettingsPage::Picker(_) => "picker",
             SettingsPage::RootBack => "root-back",
             SettingsPage::StashTasks => "stash-tasks",
+            SettingsPage::PinLock => "pin-lock",
         });
         if let SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) = self {
             out.push_str(&format!("[{i}]"));
@@ -383,6 +388,7 @@ mod tests {
             SettingsPage::Picker(PickerKind::Quality),
             SettingsPage::RootBack,
             SettingsPage::StashTasks,
+            SettingsPage::PinLock,
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

@@ -26,6 +26,8 @@ pub(crate) mod favourites;
 pub(crate) mod livetv;
 pub(crate) mod playlists;
 pub(crate) mod image_viewer;
+pub(crate) mod pin_lock_page;
+pub(crate) mod pin_pad;
 pub(crate) mod person_bio;
 pub(crate) mod home;
 pub(crate) mod item_menu;

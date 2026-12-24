@@ -659,6 +659,12 @@ pub struct Session {
     /// Install-wide, skipped at the default like [`Session::skip_interval`].
     #[serde(default, deserialize_with = "de_soft_back_hides_controls", skip_serializing_if = "is_default_back_hides_controls")]
     pub(crate) back_hides_controls: BackHidesControls,
+    /// **Native Stash's PIN lock** (`stash::pin_lock`): the PIN asked for when the app opens and
+    /// when it comes back from the background, kept as a [`PinVerifier`] rather than the digits.
+    /// Install-wide, like every preference here. `None` (absent, or a record of the wrong shape)
+    /// is no lock. Skipped when absent, so a session without one serializes as before.
+    #[serde(default, deserialize_with = "de_soft_app_lock", skip_serializing_if = "Option::is_none")]
+    pub(crate) app_lock: Option<PinVerifier>,
     /// **Hold acceleration** — see [`HoldAcceleration`]. Install-wide, skipped at the default like
     /// [`Session::instant_dpad_seeking`].
     #[serde(default, deserialize_with = "de_soft_hold_acceleration", skip_serializing_if = "is_default_hold_acceleration")]
@@ -810,6 +816,8 @@ struct CanonicalSessionPreferences {
     instant_dpad_seeking: InstantDpadSeeking,
     #[serde(default, deserialize_with = "de_soft_back_hides_controls", skip_serializing_if = "is_default_back_hides_controls")]
     back_hides_controls: BackHidesControls,
+    #[serde(default, deserialize_with = "de_soft_app_lock", skip_serializing_if = "Option::is_none")]
+    app_lock: Option<PinVerifier>,
     #[serde(default, deserialize_with = "de_soft_hold_acceleration", skip_serializing_if = "is_default_hold_acceleration")]
     hold_acceleration: HoldAcceleration,
     #[serde(default, deserialize_with = "de_soft_dts_passthrough", skip_serializing_if = "is_default_dts_passthrough")]
@@ -866,6 +874,7 @@ impl Default for CanonicalSessionPreferences {
             root_back: RootBack::PlatformHome,
             instant_dpad_seeking: InstantDpadSeeking::Off,
             back_hides_controls: BackHidesControls::Off,
+            app_lock: None,
             hold_acceleration: HoldAcceleration::On,
             dts_passthrough: DtsPassthrough::Off,
             truehd_passthrough: None,
@@ -941,6 +950,7 @@ fn split_public(session: &Session) -> Result<nj_platform::storage::state::Public
         root_back: session.root_back.clone(),
         instant_dpad_seeking: session.instant_dpad_seeking,
         back_hides_controls: session.back_hides_controls,
+        app_lock: session.app_lock.clone(),
         hold_acceleration: session.hold_acceleration,
         dts_passthrough: session.dts_passthrough,
         truehd_passthrough: session.truehd_passthrough,
@@ -1028,6 +1038,7 @@ pub(crate) fn join_canonical(
         root_back: preferences.root_back,
         instant_dpad_seeking: preferences.instant_dpad_seeking,
         back_hides_controls: preferences.back_hides_controls,
+        app_lock: preferences.app_lock.clone(),
         hold_acceleration: preferences.hold_acceleration,
         dts_passthrough: preferences.dts_passthrough,
         truehd_passthrough: preferences.truehd_passthrough,
@@ -1074,6 +1085,7 @@ fn public_session(public: &nj_platform::storage::state::PublicPayload) -> Sessio
         root_back: preferences.root_back,
         instant_dpad_seeking: preferences.instant_dpad_seeking,
         back_hides_controls: preferences.back_hides_controls,
+        app_lock: preferences.app_lock.clone(),
         hold_acceleration: preferences.hold_acceleration,
         dts_passthrough: preferences.dts_passthrough,
         truehd_passthrough: preferences.truehd_passthrough,
@@ -1637,6 +1649,12 @@ fn de_soft_back_hides_controls<'de, D: Deserializer<'de>>(d: D) -> Result<BackHi
     Ok(serde_json::from_value(v).unwrap_or_default())
 }
 fn is_default_back_hides_controls(value: &BackHidesControls) -> bool { *value == BackHidesControls::default() }
+/// The PIN lock's verifier, soft-parsed: anything that is not a well-formed [`PinVerifier`] reads
+/// as no lock rather than failing the file (and a malformed record could never verify a PIN).
+fn de_soft_app_lock<'de, D: Deserializer<'de>>(d: D) -> Result<Option<PinVerifier>, D::Error> {
+    let Ok(v) = serde_json::Value::deserialize(d) else { return Ok(None); };
+    Ok(serde_json::from_value::<PinVerifier>(v).ok().filter(PinVerifier::valid_shape))
+}
 /// Whether a held direction speeds up the longer it is held (`ui::hold`), everywhere a key can be
 /// held: lists, poster grids, the scrubbers and the subtitle Timing capsule. Off keeps the base
 /// rate. Install-wide; unknown persisted values use the default, On.
@@ -1787,7 +1805,7 @@ pub struct PinVerifier {
 }
 
 impl PinVerifier {
-    fn valid_shape(&self) -> bool {
+    pub(crate) fn valid_shape(&self) -> bool {
         self.salt.len() == 32 && unhex(&self.salt).is_some_and(|v| v.len() == 16)
             && self.hash.len() == 64 && unhex(&self.hash).is_some_and(|v| v.len() == 32)
             && (1..=Self::MAX_ITERS).contains(&self.iters)
@@ -2971,6 +2989,13 @@ impl Session {
     }
     pub(crate) fn with_back_hides_controls(&self, value: BackHidesControls) -> Self {
         let mut next = self.clone(); next.back_hides_controls = value; next
+    }
+
+    /// The PIN lock's verifier (`stash::pin_lock`), `None` when no PIN is set.
+    pub(crate) fn app_lock(&self) -> Option<&PinVerifier> { self.app_lock.as_ref() }
+    /// …with the lock set to `lock` (`None` turns it off).
+    pub(crate) fn with_app_lock(&self, lock: Option<PinVerifier>) -> Self {
+        let mut next = self.clone(); next.app_lock = lock; next
     }
     pub(crate) fn dts_passthrough(&self) -> DtsPassthrough { self.dts_passthrough }
     pub(crate) fn with_dts_passthrough(&self, value: DtsPassthrough) -> Self {
@@ -6712,6 +6737,24 @@ mod playback_navigation_preferences_tests {
             serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap()] {
             assert_eq!(restored.dts_passthrough(), DtsPassthrough::On);
         }
+    }
+    /// The PIN lock: absent by default and from a default file, a malformed record reads as no
+    /// lock, and a set lock survives the public/protected split and join and still verifies.
+    #[test]
+    fn the_pin_lock_is_absent_by_default_soft_parsed_and_survives_the_split() {
+        for raw in ["null", "42", "\"1234\"", "{\"salt\":\"00\",\"hash\":\"00\",\"iters\":1}"] {
+            let s: Session = serde_json::from_str(&format!("{{\"app_lock\":{raw}}}")).unwrap();
+            assert!(s.app_lock().is_none(), "{raw}");
+        }
+        assert!(!serde_json::to_string(&Session::default()).unwrap().contains("app_lock"));
+        let s = Session::default().with_app_lock(Some(PinVerifier::with_salt("2580", &[7; 16])));
+        let (public, protected) = split_canonical(&s).unwrap();
+        for restored in [join_canonical(&public, &protected).unwrap(), public_session(&public),
+            serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap()] {
+            let lock = restored.app_lock().expect("the lock survives");
+            assert!(lock.verify("2580") && !lock.verify("0852"));
+        }
+        assert!(s.with_app_lock(None).app_lock().is_none());
     }
     #[test]
     fn the_playback_options_survive_public_protected_split_and_join() {

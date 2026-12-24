@@ -60,6 +60,7 @@ pub(crate) mod graphql;
 pub(crate) mod ids;
 pub(crate) mod media;
 pub(crate) mod markers;
+pub(crate) mod pin_lock;
 pub(crate) mod queries;
 pub(crate) mod saved;
 pub(crate) mod series;

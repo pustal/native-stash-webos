@@ -701,8 +701,35 @@ mod held_feature_tests {
     }
 }
 
+/// When the PIN hold last asked the player to pause, on the frame clock ([`lock_requests`]).
+static LOCK_PAUSE_ASKED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// How often the PIN hold asks again when the player has not paused yet (it may still be loading).
+const LOCK_PAUSE_RETRY_MS: u32 = 500;
+
+/// **Native Stash's PIN lock** (`stash::pin_lock`): while the app is locked, the lock screen is up
+/// over whatever page is showing, and playback under it is held paused (the viewer resumes it
+/// after typing the PIN). The sign-in screens are not covered: there is no library behind them.
+fn lock_requests(app: &mut App, now: u32) {
+    if !crate::stash::pin_lock::is_locked() {
+        return;
+    }
+    if matches!(app.route(), AppArg::Login | AppArg::Profiles | AppArg::Onboard) {
+        return;
+    }
+    bridge::open_lock_screen(&mut app.pages);
+    let playing = bridge::player(&app.pages).is_some()
+        && !crate::player::lifecycle::viewer_paused()
+        && !app.player.lifecycle.awaiting_load();
+    let asked = LOCK_PAUSE_ASKED.load(std::sync::atomic::Ordering::Relaxed);
+    if playing && now.wrapping_sub(asked) >= LOCK_PAUSE_RETRY_MS {
+        LOCK_PAUSE_ASKED.store(now, std::sync::atomic::Ordering::Relaxed);
+        crate::player::lifecycle::set_transport_paused(&mut app.adapters.player, true);
+    }
+}
+
 pub(crate) fn content_requests(app: &mut App, fr: &Frame) {
     halt_preview_off_its_page(app);
+    lock_requests(app, fr.now);
     // A gallery's Play, kept back at the playback door, opens the image viewer instead.
     if let Some(request) = crate::stash::galleries::take_request() {
         bridge::open_image_viewer(&mut app.pages,

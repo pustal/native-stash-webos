@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.4.0 signs in, browses every part of a Stash library (galleries included), plays it and runs Stash's library tasks; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.5.0 signs in, browses every part of a Stash library (galleries included), plays it, runs Stash's library tasks and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
@@ -18,8 +18,10 @@ Native Stash is **early**. Version 0.4.0 signs in, browses every part of a Stash
 | 2 | Performer, studio, tag and group pages with Play all and Shuffle, the Markers library, Stash's saved filters, tag and studio filters, favourites, search across everything, username and password sign-in | **0.2.0** |
 | 3 | Colour-button shortcuts in the player, Stash's library tasks (Scan, Generate, Auto tag, Clean) | **0.3.0** |
 | 4 | Galleries and the image viewer | **0.4.0** |
-| 5 | The PIN lock | next |
-| 6 | Editing and scraping, Stash server settings | after that |
+| 5 | The PIN lock | **0.5.0** |
+| 6 | Editing and scraping, Stash server settings | next |
+
+Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
 
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
@@ -46,6 +48,7 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
   - **colour buttons**, as in Stash for webOS: **Red** plays the scene from the start, **Green** the previous scene of the list, **Yellow** pauses and resumes, **Blue** plays the next scene
   - saves your resume point and play count back to Stash (see [Progress tracking](#progress-tracking))
 - **Library tasks** (Settings → Stash server → Library tasks): **Scan for new files**, **Generate**, **Auto tag** and **Clean** run on your Stash server, with the options saved in Stash's own Tasks page; a status line follows the running task, and **Stop** stops it. Clean asks for a second OK first, because it removes entries from the database.
+- **PIN lock** (Settings → PIN lock): a 4-digit PIN asked for when the app opens and when it comes back from the background, typed with the remote's number keys or the on-screen keypad. After five wrong PINs it waits 30 seconds. Playback under the lock stays paused until the PIN is typed. Only a salted hash of the PIN is kept, never the digits. It keeps children and guests out; it is not encryption. If you forget the PIN, reinstall the app.
 - **Magic Remote**: point and click works alongside the D-pad.
 
 ## Requirements

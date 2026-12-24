@@ -514,6 +514,12 @@ pub(crate) fn dispatch_remote_token(tok: &str, ps: &crate::route::PlaybackSessio
         #[cfg(feature = "hostsim")]
         crate::shot::request();
         true
+    } else if cfg!(feature = "hostsim") && (tok == "app-away" || tok == "app-back") {
+        // Simulator only: an app switch, which a desktop window never sends. `app-away` is
+        // webOS's DID-enter-background and `app-back` its DID-enter-foreground, so the
+        // lifecycle arms (the player's park, the PIN lock) can be driven on the host.
+        remote_synth_lifecycle(if tok == "app-away" { 0x104 } else { 0x106 });
+        true
     } else if tok == "okdown" || tok == "okup" {
         // The two halves of OK let a driver hold it past press::LONG_MS and reach the item menu.
         remote_synth_key_edge(SDLK_RETURN, 0, tok == "okdown");

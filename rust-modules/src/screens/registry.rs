@@ -722,6 +722,9 @@ impl nj_machine::machine::LogicalState for LibraryViewport {
 // screen global. The type lives in `crate::stores` (the data layer's `search` hit names it as its
 // route); this is the screens' spelling of it.
 pub(crate) use crate::stores::ContentArg;
+/// The PIN keypad's argument, named here so Settings' PIN lock page can ask for it (a screen
+/// family names another only through this vocabulary).
+pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
 
 /// Application payload on the container's return state. Focus itself remains engine-owned.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -1392,6 +1395,9 @@ pub(crate) enum LoopReq {
     /// **Jellyfin: that kept user's sign-in was refused** — forget it and ask for their password
     /// again (*Sign in as name*, on the add-a-user screen).
     ReauthJellyfinUser(u8),
+    /// **Settings → PIN lock**: present the PIN keypad over Settings for this step (set, change
+    /// or turn off). The style a surface is presented with is the application's to choose.
+    PinPad(PinPadArg),
 }
 
 /// Any host that carries this bundle. The screens under `screens/` are written against it, so the
@@ -1629,6 +1635,9 @@ pub(crate) enum AppArg {
     /// A Stash gallery's images, full screen (`screens::image_viewer`), presented over the page
     /// whose Play opened it.
     ImageViewer(crate::screens::image_viewer::ImageViewerArg),
+    /// The PIN keypad (`screens::pin_pad`): the lock screen the loop presents while the app is
+    /// locked, and the PIN steps of Settings → PIN lock.
+    PinPad(PinPadArg),
     /// The Collection page's summary sheet — the About panel over `collection::current()`. **It
     /// carries nothing**, for `PersonBio`'s reasons.
     CollectionAbout,
@@ -1669,7 +1678,7 @@ pub(crate) enum AppArg {
 pub(crate) const ARG_SHAPE: &str = "AppArg{Login,Profiles,Onboard,Home,Library,Search,Player,Content:{Detail{sid:u32,rk:str},Person{sid:u32,key:str,guid:str,name:str,thumb:str},Collection{sid:u32,rk:str,sec:i64,tag:i64,name:str}},Settings:SettingsPage{Root,Playback,AudioSubtitles,Favourites,Privacy,Legal,About,Document(u8),Preview(u8),ConsentStage(u8),Language,Contribute},FirstRunConsent(u8),LibraryMenu{host:u32,target:{epoch:u32,sid:u32,section:u64},kind:u32,anchor:[u32;4]},\
      PlayerOverlay{Tracks(tab:i32),Info,Chapters,More(quality:bool)},\
      AltSources{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
-     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},CollectionAbout,AccountMenu,\
+     Playlists{sid:u32,item:Option<str>},LiveTv{sid:u32},Favourites{sid:u32},TracksPanel{page:i32},AboutPanel,PersonBio,ImageViewer{sid:u16,gallery:u64},PinPad{purpose:u8},CollectionAbout,AccountMenu,\
      ItemMenu{sid:u32,rk:str,kind:{Card{from_deck:bool,type:u32},Episode{mark:u32},Season{mark:u32}},\
      host:u32,focus:Option<{entry:u32,elem:u32}>,anchor:[u32;4],loaded_episode:bool,from_home:bool},\
      Versions{host:u32,sid:u32,rk:str,anchor:[u32;4]},\
@@ -1688,6 +1697,7 @@ impl LogicalState for AppArg {
             Self::AboutPanel => { c.u32(10); }
             Self::PersonBio => { c.u32(11); }
             Self::ImageViewer(arg) => { c.u32(39); arg.write(c); }
+            Self::PinPad(arg) => { c.u32(40); arg.write(c); }
             Self::CollectionAbout => { c.u32(12); }
             Self::Versions(arg) => { c.u32(13); arg.write(c); }
             Self::TrackChoice(arg) => { c.u32(14); arg.write(c); }
@@ -1751,6 +1761,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             | AppArg::AboutPanel
             | AppArg::PersonBio
             | AppArg::ImageViewer(_)
+            | AppArg::PinPad(_)
             | AppArg::CollectionAbout => Chrome::None,
         }
     }
@@ -1768,6 +1779,7 @@ impl crate::ui::screen::ScreenArg for AppArg {
             AppArg::AboutPanel => 21,
             AppArg::PersonBio => 22,
             AppArg::ImageViewer(_) => 27,
+            AppArg::PinPad(_) => 28,
             AppArg::CollectionAbout => 24,
             AppArg::Versions(_) => 25,
             AppArg::TrackChoice(_) => 26,
@@ -1932,6 +1944,7 @@ where
             AppArg::ImageViewer(arg) => Box::new(
                 crate::screens::image_viewer::ImageViewerScreen::new(entry, *arg),
             ),
+            AppArg::PinPad(arg) => Box::new(crate::screens::pin_pad::PinPadScreen::new(entry, *arg)),
             AppArg::CollectionAbout => Box::new(
                 crate::screens::about_panel::AboutPanelScreen::collection(entry),
             ),
@@ -2106,6 +2119,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
         AppArg::AboutPanel,
         AppArg::PersonBio,
         AppArg::ImageViewer(crate::screens::image_viewer::ImageViewerArg { sid: 1, gallery: 1 }),
+        AppArg::PinPad(PinPadArg { purpose: PinPurpose::Unlock }),
         AppArg::CollectionAbout,
     ];
     // The player's panels are ONE screen with several kinds, and each answers a different
@@ -2125,6 +2139,7 @@ pub(crate) fn every_surface_arg() -> Vec<AppArg> {
             | AppArg::AboutPanel
             | AppArg::PersonBio
             | AppArg::ImageViewer(_)
+            | AppArg::PinPad(_)
             | AppArg::CollectionAbout
             | AppArg::PlayerOverlay(_)
             | AppArg::Settings(_)
@@ -2366,7 +2381,9 @@ pub(crate) const SCREEN_SHAPES: &[&str] = &[
 // Previous pin: 0x3973d05f2696b226.
 // Previous pin: 0x4634c5009fe21e42.
 // The Stash image viewer joined the surfaces (`AppArg::ImageViewer`).
-const SCREEN_SHAPES_PIN: u64 = 0xda60c36d7b7a12ea;
+// Previous pin: 0xda60c36d7b7a12ea.
+// The PIN keypad joined the surfaces (`AppArg::PinPad`), and Settings gained its PIN lock page.
+const SCREEN_SHAPES_PIN: u64 = 0x3b19cf236a9657a8;
 
 #[cfg(test)]
 mod arg_tests {

@@ -2509,6 +2509,36 @@ pub(crate) fn open_image_viewer(d: &mut Dispatcher<AppHost>, arg: crate::screens
     d.request(MachineId::Nav, NavOp::Present(AppArg::ImageViewer(arg)));
 }
 
+/// Present the PIN keypad (`screens::pin_pad`), opaque over whatever is up (idempotent while a
+/// keypad is up: the lock screen and a Settings step never stack).
+pub(crate) fn open_pin_pad(d: &mut Dispatcher<AppHost>, arg: crate::screens::registry::PinPadArg) {
+    if pin_pad_up(d) {
+        return;
+    }
+    d.nav.next_style = Style::Opaque { snapshot: true };
+    d.request(MachineId::Nav, NavOp::Present(AppArg::PinPad(arg)));
+}
+
+/// Present the lock screen: the PIN keypad for [`PinPurpose::Unlock`], over everything, Settings'
+/// own keypad included (that one may be half-way through a change and must not stand in for the
+/// lock). Idempotent while the lock screen is up.
+///
+/// [`PinPurpose::Unlock`]: crate::screens::registry::PinPurpose::Unlock
+pub(crate) fn open_lock_screen(d: &mut Dispatcher<AppHost>) {
+    use crate::screens::registry::{PinPadArg, PinPurpose};
+    let unlock = PinPadArg { purpose: PinPurpose::Unlock };
+    if surface_up(d, |a| *a == AppArg::PinPad(unlock)) {
+        return;
+    }
+    d.nav.next_style = Style::Opaque { snapshot: true };
+    d.request(MachineId::Nav, NavOp::Present(AppArg::PinPad(unlock)));
+}
+
+/// Is the PIN keypad up (any phase but hidden)?
+pub(crate) fn pin_pad_up(d: &Dispatcher<AppHost>) -> bool {
+    surface_up(d, |a| matches!(a, AppArg::PinPad(_)))
+}
+
 /// Is the profile menu up (any phase)?
 pub(crate) fn account_menu_up(d: &Dispatcher<AppHost>) -> bool {
     surface_up(d, |a| matches!(a, AppArg::AccountMenu))
@@ -2625,6 +2655,7 @@ pub(crate) fn follow_auth_landing(pages: &mut Dispatcher<AppHost>, bridge: &mut 
         crate::route::restore_dts_passthrough(saved.dts_passthrough());
         crate::route::restore_truehd_passthrough(saved.truehd_passthrough());
         crate::route::restore_episode_navigation(saved.episode_navigation());
+        crate::stash::pin_lock::restore(saved.app_lock().is_some());
         crate::player::restore_subtitle_tone(saved.subtitle_tone());
         crate::player::restore_audio_enhancements(saved.audio_enhancements());
         let endpoints = super::boot::install_pms_owned(bridge, &c.origin,

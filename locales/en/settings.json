@@ -1317,5 +1317,92 @@
   "settings.stash_tasks.stop_detail": {
     "value": "Stops every running and queued task.",
     "description": "Library tasks row detail"
+  },
+  "settings.pin_lock.title": {
+    "value": "PIN lock",
+    "description": "Settings row and page title: the PIN lock"
+  },
+  "settings.pin_lock.detail": {
+    "value": "Asks for a PIN to open the app.",
+    "description": "Settings row detail for the PIN lock"
+  },
+  "settings.pin_lock.on": {
+    "value": "On",
+    "description": "Settings row value: the PIN lock is on"
+  },
+  "settings.pin_lock.off": {
+    "value": "Off",
+    "description": "Settings row value: the PIN lock is off"
+  },
+  "settings.pin_lock.copy_on": {
+    "value": "The app asks for the PIN when it opens and when it comes back from the background. It keeps children and guests out; it is not encryption. If you forget the PIN, reinstall the app.",
+    "description": "PIN lock page text while a PIN is set"
+  },
+  "settings.pin_lock.copy_off": {
+    "value": "Lock the app with a 4-digit PIN, typed with the remote's number keys or the on-screen keypad.",
+    "description": "PIN lock page text while no PIN is set"
+  },
+  "settings.pin_lock.set": {
+    "value": "Set a PIN",
+    "description": "PIN lock row"
+  },
+  "settings.pin_lock.set_detail": {
+    "value": "Choose 4 digits, then type them again.",
+    "description": "PIN lock row detail"
+  },
+  "settings.pin_lock.change": {
+    "value": "Change PIN",
+    "description": "PIN lock row"
+  },
+  "settings.pin_lock.change_detail": {
+    "value": "Type the current PIN, then the new one.",
+    "description": "PIN lock row detail"
+  },
+  "settings.pin_lock.turn_off": {
+    "value": "Turn off",
+    "description": "PIN lock row"
+  },
+  "settings.pin_lock.turn_off_detail": {
+    "value": "Type the current PIN to remove the lock.",
+    "description": "PIN lock row detail"
+  },
+  "settings.pin_lock.pad_enter": {
+    "value": "Enter PIN",
+    "description": "PIN keypad title on the lock screen"
+  },
+  "settings.pin_lock.pad_current": {
+    "value": "Current PIN",
+    "description": "PIN keypad title: the PIN that is set now"
+  },
+  "settings.pin_lock.pad_new": {
+    "value": "New PIN",
+    "description": "PIN keypad title: choosing a new PIN"
+  },
+  "settings.pin_lock.pad_new_hint": {
+    "value": "Choose 4 digits.",
+    "description": "PIN keypad line under the title when choosing a PIN"
+  },
+  "settings.pin_lock.pad_repeat": {
+    "value": "Type the new PIN again",
+    "description": "PIN keypad title: confirming the new PIN"
+  },
+  "settings.pin_lock.pad_wrong": {
+    "value": "Wrong PIN",
+    "description": "PIN keypad line: the PIN typed was wrong"
+  },
+  "settings.pin_lock.pad_mismatch": {
+    "value": "The PINs did not match. Choose again.",
+    "description": "PIN keypad line: the new PIN and its repeat differ"
+  },
+  "settings.pin_lock.pad_wait": {
+    "value": "Too many wrong PINs. Try again in {seconds} s.",
+    "description": "PIN keypad line: the wait after too many wrong PINs, counting down",
+    "args": {
+      "seconds": "i64"
+    }
+  },
+  "settings.pin_lock.pad_failed": {
+    "value": "The PIN could not be saved. Try again.",
+    "description": "PIN keypad line: the PIN could not be saved"
   }
 }

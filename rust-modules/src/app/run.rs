@@ -818,6 +818,9 @@ unsafe fn ingest_sdl_event_with_window(app: &mut App, fr: &mut Frame,
         // Outside the player guard below on purpose: this is the OS taking the screen from
         // whatever is on it, not a fact about playback.
         super::bridge::background(&mut app.pages);
+        // Native Stash's PIN lock: whoever comes back to the app types the PIN again
+        // (`content::lock_requests` presents the keypad once a page can be shown).
+        crate::stash::pin_lock::lock();
         // Revoke our borrowed SDL proxies before another frame can use them while backgrounded.
         // SDL owns their lifetime; foreground must query its current window again.
         nj_platform::tv::window::release();
@@ -2143,6 +2146,10 @@ fn loop_requests(app: &mut App) {
             crate::screens::registry::LoopReq::ReauthJellyfinUser(index) => {
                 super::jf_login::reauth_user(&mut app.pages, &mut app.bridge, usize::from(index));
             }
+            // Settings → PIN lock: the keypad, presented over Settings.
+            crate::screens::registry::LoopReq::PinPad(arg) => {
+                super::bridge::open_pin_pad(&mut app.pages, arg);
+            }
             // The host route does NOT move: Settings is a surface presented over the same page,
             // and its Privacy, Legal and Favourite-libraries children are pages of that surface's
             // own inner stack. The account sheet's dismissal and this presentation are two parked
@@ -2767,6 +2774,7 @@ pub(crate) unsafe fn report(app: &mut App, fr: &mut Frame) {
                 | AppArg::AboutPanel
                 | AppArg::PersonBio
                 | AppArg::ImageViewer(_)
+                | AppArg::PinPad(_)
                 | AppArg::CollectionAbout => crate::focusprobe::Screen::Home,
         };
         // The probe reads the OWNER, and answers the resting cursor when no player is mounted —

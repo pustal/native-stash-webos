@@ -466,6 +466,7 @@ fn mount_page(
         SettingsPage::Picker(kind) => Box::new(super::preferences::PickerPage::new(entry, kind)),
         SettingsPage::RootBack => Box::new(super::root_back::RootBackPage::new(entry)),
         SettingsPage::StashTasks => Box::new(super::stash_tasks::StashTasksPage::new(entry)),
+        SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
     }
 }
 
@@ -970,6 +971,8 @@ enum RootId {
     HoldAcceleration,
     /// Stash's library tasks (`screens::stash_tasks`).
     StashTasks,
+    /// The PIN lock (`screens::pin_lock_page`).
+    PinLock,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
     /// ([`root_form`] assigns it); its identity is the machine, so a rebuild keeps the row.
     Plaintext(ServerMachineId),
@@ -999,6 +1002,7 @@ impl FormId for RootId {
             RootId::RootBack => 10,
             RootId::HoldAcceleration => 12,
             RootId::StashTasks => 15,
+            RootId::PinLock => 16,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
         })
@@ -1132,6 +1136,8 @@ struct RootInputs {
     plaintext: Vec<PlaintextRowInput>,
     /// The server is a Stash server (`stash::active`): its *Stash server* section is shown.
     stash: bool,
+    /// A PIN is set (`stash::pin_lock::is_set`): the PIN lock row reads *On*.
+    pin_lock: bool,
 }
 
 /// The Settings root as a [`Form`], built from plain arguments rather than `&self` — see
@@ -1245,6 +1251,17 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             Row::new(nj_platform::i18n::msg::settings_clock_title())
                 .detail(nj_platform::i18n::msg::settings_clock_detail())
                 .toggle(inputs.show_clock),
+        )
+        // Native Stash's PIN lock: the row opens its page, which opens the keypad.
+        .item_if(
+            signed_in && inputs.stash,
+            RootId::PinLock,
+            RowKind::Nav(SettingsPage::PinLock),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_pin_lock_title())
+                .detail(nj_platform::i18n::msg::settings_pin_lock_detail())
+                .value(if inputs.pin_lock { nj_platform::i18n::msg::settings_pin_lock_on() } else { nj_platform::i18n::msg::settings_pin_lock_off() })
+                .chevron(true),
         );
     // The Stash server's own tools, for a signed-in Stash server.
     let stash = FormSection::new(nj_platform::i18n::msg::settings_stash_section())
@@ -1367,6 +1384,7 @@ impl RootPage {
             signed_in, multi_user, library_count: directory.pinned_count() as i64,
             auto_sign_in, trailer_autoplay, cinema_mode, show_clock, hold_acceleration, compress_library, language: self.state.language, plaintext,
             stash: crate::stash::active(),
+            pin_lock: crate::stash::pin_lock::is_set(),
         });
         let keep = self.form.selected_id().cloned();
         self.form.table.compact = false;

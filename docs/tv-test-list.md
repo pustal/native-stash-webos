@@ -1,0 +1,108 @@
+# TV test list
+
+What to try on a real LG TV, release by release. Everything here has run in the
+Linux simulator against a test Stash server (v0.32), but nothing has run on a TV
+yet. This list keeps track of what still needs one.
+
+Tick an item when it works on the TV (note the TV model and webOS version next to
+the release heading). If it fails, open an issue and link it on the item's line.
+
+Items are in the order they are easiest to reach. ★ marks the ones most likely to
+behave differently on a TV than in the simulator: hardware video decoding, the
+remote's own keys, memory, and the app being suspended and resumed.
+
+## 0.1.0 — first release
+
+TV: · webOS:
+
+- [ ] The ipk installs from the Homebrew Channel or with `ares-install`, and the
+      icon (the 3D logo) shows in the launcher.
+- [ ] Sign in with the server address only (`192.168.x.x`, no port: 9999 is tried
+      first).
+- [ ] Sign in with an **API key** (Username empty, key as the password).
+- [ ] On a plain `http://` server, the app asks once before sending the key.
+- [ ] Home: Continue watching and Recently added rows fill in, with covers.
+- [ ] Scenes library: sorting, the letter strip, filters (unwatched, tags, studios).
+- [ ] A scene's page: cover, details, rating, studio, performers, tags, markers
+      as chapters, More like this.
+- [ ] ★ **A scene plays** (direct play of an H.264 MP4).
+- [ ] ★ A scene in a format the TV cannot decode (e.g. an AV1 or WMV file) falls
+      back to Stash's transcode and plays.
+- [ ] ★ Seeking, pausing and the progress bar; markers show as chapters.
+- [ ] Stopping part-way saves the resume point in Stash (check in Stash's web
+      interface); the scene then appears under Continue watching.
+- [ ] Watching to the end raises the play count in Stash.
+- [ ] Performers: a performer's page with details and every scene.
+- [ ] Favourites: star a performer, studio and tag; they appear under Favourites
+      and as favourites in Stash.
+- [ ] Search finds scenes, performers, studios and tags.
+- [ ] ★ Magic Remote: pointing and clicking works alongside the D-pad.
+
+## 0.2.0 — Play all/Shuffle, every library, password sign-in
+
+TV: · webOS:
+
+- [ ] Sign in with **username and password**; after signing out and in again, the
+      app is still signed in with the key (the password is not kept).
+- [ ] The Collections tab: Groups, Performers, Studios, Tags, Saved filters.
+- [ ] A group, performer, studio, tag and saved filter each open with **Play**,
+      **Shuffle** and their scenes in order.
+- [ ] Play carries on where you left off (a scene stopped part-way, else the first
+      one not yet watched).
+- [ ] ★ Scenes then play one after another; **Previous** and **Next** in the
+      player.
+- [ ] A tag or performer with more than 100 scenes is split into parts
+      (*1–100*, *101–200*…) and opens quickly.
+- [ ] Markers library: a marker plays its scene **from the marker's moment**.
+- [ ] Saved filters: each one lists the scenes Stash's web interface shows for it.
+
+## 0.3.0 — colour buttons, library tasks
+
+TV: · webOS:
+
+- [ ] ★ In the player: **Red** plays the scene from the start.
+- [ ] ★ **Yellow** pauses and resumes.
+- [ ] ★ **Green** plays the previous scene of the list, **Blue** the next.
+- [ ] Settings → Stash server → Library tasks: **Scan**, **Generate**, **Auto tag**
+      start on the server; the status line follows the task; **Stop** stops it.
+- [ ] **Clean** asks for a second OK before it runs.
+
+## 0.4.0 — galleries and the image viewer
+
+TV: · webOS:
+
+- [ ] Scenes tab → **Galleries**: covers, sorting, the letter strip.
+- [ ] A gallery's page shows Play, and no Audio & Subtitles, playback note or
+      Add to playlist. No scene page shows Add to playlist either.
+- [ ] **Play** opens the image viewer at the first image, shown whole.
+- [ ] ★ **Left/Right** move through the gallery without a long wait (the next
+      image is fetched ahead).
+- [ ] **OK** or **Play** starts the slideshow (an image every 5 seconds); OK,
+      Pause or Left/Right stop it.
+- [ ] **Back** returns to the gallery's page.
+- [ ] ★ A large gallery (hundreds of images, or very large photos) pages through
+      without the app slowing down or closing.
+- [ ] Search finds galleries.
+
+## 0.5.0 — the PIN lock
+
+TV: · webOS:
+
+- [ ] Settings → PIN lock reads *Off*; **Set a PIN** asks twice, and a different
+      second PIN says so and starts again.
+- [ ] ★ The remote's **number keys** type digits; the D-pad and OK do too; **Back**
+      deletes one.
+- [ ] Settings → PIN lock now reads *On*.
+- [ ] ★ Close the app (Exit, or from the launcher) and open it: the lock is up
+      before anything of the library shows.
+- [ ] A wrong PIN says so; five in a row start a 30-second countdown.
+- [ ] ★ Point and click the keypad with the **Magic Remote**.
+- [ ] ★ Press the TV's Home (or switch to another app) and come back: the lock
+      is up again.
+- [ ] ★ The same while a scene plays: the lock covers the player, the sound
+      stops, and after the PIN the scene is paused where it was.
+- [ ] ★ **Back** on the lock screen with nothing typed goes to the TV's Home, and
+      coming back shows the lock again.
+- [ ] **Change PIN**: the current PIN, then the new one twice; the old PIN no
+      longer opens the app.
+- [ ] **Turn off**: the current PIN; the app then opens without asking.
