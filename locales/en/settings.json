@@ -1611,5 +1611,61 @@
   "settings.stash_edit.delete_failed": {
     "value": "The scene could not be deleted. Check that Stash is running, then try again.",
     "description": "Scene editor text when the delete failed"
+  },
+  "settings.stash_edit.markers": {
+    "value": "Markers",
+    "description": "Scene editor row and page title: the scene's markers"
+  },
+  "settings.stash_edit.markers_copy": {
+    "value": "Markers show as chapters in the player. OK on one changes or deletes it.",
+    "description": "Markers page text"
+  },
+  "settings.stash_edit.add_marker": {
+    "value": "Add a marker",
+    "description": "Markers page row and new marker page title"
+  },
+  "settings.stash_edit.marker": {
+    "value": "Marker",
+    "description": "Marker page title"
+  },
+  "settings.stash_edit.marker_time": {
+    "value": "Time",
+    "description": "Marker page row and text editor title: where the marker starts"
+  },
+  "settings.stash_edit.marker_title": {
+    "value": "Title",
+    "description": "Marker page row and text editor title"
+  },
+  "settings.stash_edit.marker_tag": {
+    "value": "Tag",
+    "description": "Marker page row and results page crumb: the marker's tag"
+  },
+  "settings.stash_edit.create_marker": {
+    "value": "Create marker",
+    "description": "New marker page row"
+  },
+  "settings.stash_edit.delete_marker": {
+    "value": "Delete marker",
+    "description": "Marker page row"
+  },
+  "settings.stash_edit.delete_marker_confirm": {
+    "value": "Press OK again to delete the marker.",
+    "description": "Marker page text asking to confirm a delete"
+  },
+  "settings.stash_edit.new_marker_copy": {
+    "value": "Choose a time and a tag; the title is optional. Then create the marker.",
+    "description": "New marker page text"
+  },
+  "settings.stash_edit.time_hint": {
+    "value": "Type the time as 1:30 or 1:02:03. OK saves.",
+    "description": "Text editor line for a marker's time"
+  },
+  "settings.stash_edit.bad_time": {
+    "value": "That is not a time inside the scene. Type it as 1:30 or 1:02:03.",
+    "description": "Text editor line: the typed time is not a time inside the scene"
+  },
+  "settings.stash_edit.pick_marker_copy": {
+    "value": "OK makes it the marker's tag.",
+    "description": "Results page text when choosing a marker's tag"
   }
 }

@@ -403,5 +403,19 @@
   "settings.stash_edit.delete_files_detail": "Smaže i soubor z disku.",
   "settings.stash_edit.delete_confirm": "Stiskněte OK znovu a scéna se ze Stash smaže. Nelze vrátit.",
   "settings.stash_edit.delete_files_confirm": "Stiskněte OK znovu a scéna i soubor se smažou z disku. Nelze vrátit.",
-  "settings.stash_edit.delete_failed": "Scénu se nepodařilo smazat. Zkontrolujte, že Stash běží, a zkuste to znovu."
+  "settings.stash_edit.delete_failed": "Scénu se nepodařilo smazat. Zkontrolujte, že Stash běží, a zkuste to znovu.",
+  "settings.stash_edit.markers": "Značky",
+  "settings.stash_edit.markers_copy": "Značky se v přehrávači zobrazují jako kapitoly. OK na jedné ji změní nebo smaže.",
+  "settings.stash_edit.add_marker": "Přidat značku",
+  "settings.stash_edit.marker": "Značka",
+  "settings.stash_edit.marker_time": "Čas",
+  "settings.stash_edit.marker_title": "Název",
+  "settings.stash_edit.marker_tag": "Štítek",
+  "settings.stash_edit.create_marker": "Vytvořit značku",
+  "settings.stash_edit.delete_marker": "Smazat značku",
+  "settings.stash_edit.delete_marker_confirm": "Stiskněte OK znovu a značka se smaže.",
+  "settings.stash_edit.new_marker_copy": "Zvolte čas a štítek; název je nepovinný. Pak značku vytvořte.",
+  "settings.stash_edit.time_hint": "Zadejte čas jako 1:30 nebo 1:02:03. OK uloží.",
+  "settings.stash_edit.bad_time": "To není čas uvnitř scény. Zadejte ho jako 1:30 nebo 1:02:03.",
+  "settings.stash_edit.pick_marker_copy": "OK ho nastaví jako štítek značky."
 }

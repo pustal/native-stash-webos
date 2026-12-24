@@ -391,5 +391,19 @@
   "settings.stash_edit.delete_files_detail": "同時從磁碟刪除檔案。",
   "settings.stash_edit.delete_confirm": "再按一次 OK 從 Stash 刪除場景。此操作無法復原。",
   "settings.stash_edit.delete_files_confirm": "再按一次 OK 刪除場景並從磁碟刪除其檔案。此操作無法復原。",
-  "settings.stash_edit.delete_failed": "無法刪除場景。請確認 Stash 正在執行，然後重試。"
+  "settings.stash_edit.delete_failed": "無法刪除場景。請確認 Stash 正在執行，然後重試。",
+  "settings.stash_edit.markers": "標記",
+  "settings.stash_edit.markers_copy": "標記在播放器中顯示為章節。在某個標記上按 OK 可變更或刪除它。",
+  "settings.stash_edit.add_marker": "新增標記",
+  "settings.stash_edit.marker": "標記",
+  "settings.stash_edit.marker_time": "時間",
+  "settings.stash_edit.marker_title": "標題",
+  "settings.stash_edit.marker_tag": "標籤",
+  "settings.stash_edit.create_marker": "建立標記",
+  "settings.stash_edit.delete_marker": "刪除標記",
+  "settings.stash_edit.delete_marker_confirm": "再按一次 OK 刪除標記。",
+  "settings.stash_edit.new_marker_copy": "選擇時間和標籤，標題可選。然後建立標記。",
+  "settings.stash_edit.time_hint": "按 1:30 或 1:02:03 的格式輸入時間。按 OK 儲存。",
+  "settings.stash_edit.bad_time": "這不是場景中的時間。請按 1:30 或 1:02:03 的格式輸入。",
+  "settings.stash_edit.pick_marker_copy": "按 OK 將其設為標記的標籤。"
 }

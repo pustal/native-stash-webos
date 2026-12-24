@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.7.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, runs Stash's library tasks and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.8.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, runs Stash's library tasks and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
@@ -21,9 +21,11 @@ Native Stash is **early**. Version 0.7.0 signs in, browses every part of a Stash
 | 5 | The PIN lock | **0.5.0** |
 | 6 | Editing a scene: details, rating, O-count, Organized | **0.6.0** |
 | 7 | A scene's studio, performers and tags; deleting a scene | **0.7.0** |
-| 8 | A scene's markers; editing galleries, performers, studios, tags and groups | next |
-| 9 | Scraping | after that |
-| 10 | Stash server settings | after that |
+| 8 | A scene's markers | **0.8.0** |
+| 9 | Editing galleries and groups | next |
+| 10 | Editing performers, studios and tags | after that |
+| 11 | Scraping | after that |
+| 12 | Stash server settings | after that |
 
 Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
 
@@ -52,7 +54,7 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
   - **colour buttons**, as in Stash for webOS: **Red** plays the scene from the start, **Green** the previous scene of the list, **Yellow** pauses and resumes, **Blue** plays the next scene
   - saves your resume point and play count back to Stash (see [Progress tracking](#progress-tracking))
 - **Library tasks** (Settings → Stash server → Library tasks): **Scan for new files**, **Generate**, **Auto tag** and **Clean** run on your Stash server, with the options saved in Stash's own Tasks page; a status line follows the running task, and **Stop** stops it. Clean asks for a second OK first, because it removes entries from the database.
-- **Editing scenes**: the pencil disc on a scene's page opens its editor. Change the **title, date, studio code, director and description** (typed on the TV's keyboard), the **rating** (half stars), the **O-count** and **Organized**; its **studio, performers and tags** (find one by typing part of its name, or create it when Stash has none of that name; OK on one removes it); or **delete** the scene, with or without its file (a second OK confirms). Every change is saved to Stash at once, and the scene's page shows it when you close the editor.
+- **Editing scenes**: the pencil disc on a scene's page opens its editor. Change the **title, date, studio code, director and description** (typed on the TV's keyboard), the **rating** (half stars), the **O-count** and **Organized**; its **studio, performers and tags** (find one by typing part of its name, or create it when Stash has none of that name; OK on one removes it); its **markers** (add one at a typed time with a title and a tag, change any of them, or delete it); or **delete** the scene, with or without its file (a second OK confirms). Every change is saved to Stash at once, and the scene's page shows it when you close the editor.
 - **PIN lock** (Settings → PIN lock): a 4-digit PIN asked for when the app opens and when it comes back from the background, typed with the remote's number keys or the on-screen keypad. After five wrong PINs it waits 30 seconds. Playback under the lock stays paused until the PIN is typed. Only a salted hash of the PIN is kept, never the digits. It keeps children and guests out; it is not encryption. If you forget the PIN, reinstall the app.
 - **Magic Remote**: point and click works alongside the D-pad.
 

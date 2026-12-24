@@ -399,5 +399,19 @@
   "settings.stash_edit.delete_files_detail": "También borra el archivo del disco.",
   "settings.stash_edit.delete_confirm": "Pulsa OK otra vez para eliminar la escena de Stash. No se puede deshacer.",
   "settings.stash_edit.delete_files_confirm": "Pulsa OK otra vez para eliminar la escena y su archivo del disco. No se puede deshacer.",
-  "settings.stash_edit.delete_failed": "No se pudo eliminar la escena. Comprueba que Stash está en marcha e inténtalo otra vez."
+  "settings.stash_edit.delete_failed": "No se pudo eliminar la escena. Comprueba que Stash está en marcha e inténtalo otra vez.",
+  "settings.stash_edit.markers": "Marcadores",
+  "settings.stash_edit.markers_copy": "Los marcadores aparecen como capítulos en el reproductor. OK sobre uno lo cambia o elimina.",
+  "settings.stash_edit.add_marker": "Añadir un marcador",
+  "settings.stash_edit.marker": "Marcador",
+  "settings.stash_edit.marker_time": "Tiempo",
+  "settings.stash_edit.marker_title": "Título",
+  "settings.stash_edit.marker_tag": "Etiqueta",
+  "settings.stash_edit.create_marker": "Crear marcador",
+  "settings.stash_edit.delete_marker": "Eliminar marcador",
+  "settings.stash_edit.delete_marker_confirm": "Pulsa OK otra vez para eliminar el marcador.",
+  "settings.stash_edit.new_marker_copy": "Elige un tiempo y una etiqueta; el título es opcional. Luego crea el marcador.",
+  "settings.stash_edit.time_hint": "Escribe el tiempo como 1:30 o 1:02:03. OK guarda.",
+  "settings.stash_edit.bad_time": "Ese no es un tiempo dentro de la escena. Escríbelo como 1:30 o 1:02:03.",
+  "settings.stash_edit.pick_marker_copy": "OK la pone como etiqueta del marcador."
 }

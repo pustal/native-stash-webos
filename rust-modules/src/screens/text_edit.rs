@@ -1,10 +1,12 @@
 //! **The text editor**: one of a Stash scene's text fields, or a name to search for, typed on the
 //! TV's keyboard.
 //!
-//! Presented over Settings when a text row of a scene's editor, or a links page's *Add* row, is
-//! pressed (`screens::stash_edit` asks with `LoopReq::EditText`). A field opens on its current
-//! text (`stash::edit::current`); a search opens empty, and its OK hands the name to the links
-//! page (`stash::edit::set_query`), which lists what Stash has of that name. With the keyboard up:
+//! Presented over Settings when a text row of a scene's editor, a links page's *Add* row, or a
+//! marker's Title, Time or Tag row is pressed (`screens::stash_edit` asks with
+//! `LoopReq::EditText`). A field opens on its current text (`stash::edit::current`, or the marker
+//! being made, `stash::edit::draft`); a search opens empty, and its OK hands the name to the page
+//! that asked (`stash::edit::set_query`), which lists what Stash has of that name. A marker being
+//! made keeps what is typed until *Create marker*; everything else saves on OK. With the keyboard up:
 //!
 //! * takes the keyboard's typing, Left/Right to move the caret, Backspace and Clear;
 //! * **OK** (the remote's, or the keyboard's own Enter) saves the field to Stash on a worker and
@@ -14,7 +16,7 @@
 //! What is typed never reaches the logical state or the log: the canon carries its length only.
 use std::ffi::CString;
 use std::sync::mpsc::{Receiver, TryRecvError};
-use crate::stash::edit::{self, Change, EditError, Link, SceneFields, TextField};
+use crate::stash::edit::{self, Change, EditError, Find, Link, MarkerField, SceneFields, TextField};
 use crate::ui::label::{HAlign, Label, VAlign};
 use crate::ui::text_buffer::TextBuffer;
 use crate::ui::theme;
@@ -32,7 +34,9 @@ pub(crate) enum TextTarget {
     /// One of the scene's text fields, saved to Stash on OK.
     Field(TextField),
     /// A name to look for among Stash's studios, performers or tags.
-    Find(Link),
+    Find(Find),
+    /// A marker's title or time (`0` is the marker being made).
+    Marker(MarkerField, u64),
 }
 
 impl TextTarget {
@@ -40,7 +44,9 @@ impl TextTarget {
     fn code(self) -> u8 {
         match self {
             TextTarget::Field(field) => field as u8,
-            TextTarget::Find(link) => 16 + link as u8,
+            TextTarget::Find(Find::Link(link)) => 16 + link as u8,
+            TextTarget::Find(Find::MarkerTag(_)) => 20,
+            TextTarget::Marker(field, _) => 24 + field as u8,
         }
     }
 }
@@ -55,6 +61,9 @@ pub(crate) struct TextEditArg {
 impl LogicalState for TextEditArg {
     fn write(&self, c: &mut Canon) {
         c.u64(self.scene).u8(self.target.code());
+        if let TextTarget::Marker(_, marker) | TextTarget::Find(Find::MarkerTag(marker)) = self.target {
+            c.u64(marker);
+        }
     }
     fn probe(&self, out: &mut String) {
         out.push_str(&format!("text-edit scene={} {:?}", self.scene, self.target));
@@ -68,6 +77,8 @@ enum Notice {
     Hint,
     Saving,
     BadDate,
+    /// A marker's time that is not a time, or not inside the scene.
+    BadTime,
     Failed,
 }
 
@@ -104,6 +115,7 @@ impl TextEditScreen {
         let text = match arg.target {
             TextTarget::Field(field) => fields.text(field).to_string(),
             TextTarget::Find(_) => String::new(),
+            TextTarget::Marker(field, marker) => marker_text(&fields, arg.scene, field, marker),
         };
         let mut s = Self {
             entry,
@@ -127,6 +139,8 @@ impl TextEditScreen {
         let line = match self.notice {
             Notice::Hint if self.arg.target == TextTarget::Field(TextField::Date) => msg::settings_stash_edit_date_detail(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Find(_)) => msg::settings_stash_edit_find_hint(),
+            Notice::Hint if matches!(self.arg.target, TextTarget::Marker(MarkerField::Time, _)) => msg::settings_stash_edit_time_hint(),
+            Notice::BadTime => msg::settings_stash_edit_bad_time(),
             Notice::Hint => msg::settings_stash_edit_text_hint(),
             Notice::Saving => msg::settings_stash_edit_saving(),
             Notice::BadDate => msg::settings_stash_edit_bad_date(),
@@ -148,29 +162,49 @@ impl TextEditScreen {
             return;
         }
         let text = self.buffer.text().to_string();
-        let field = match self.arg.target {
-            // A search: hand the name to the links page, which lists what Stash has of it.
-            TextTarget::Find(link) => {
+        let scene = self.arg.scene;
+        let change = match self.arg.target {
+            // A search: hand the name to the page that asked, which lists what Stash has of it.
+            TextTarget::Find(find) => {
                 if !text.trim().is_empty() {
-                    edit::set_query(self.arg.scene, link, text.trim().to_string());
+                    edit::set_query(scene, find, text.trim().to_string());
                     self.done = true;
                 }
                 return;
             }
-            TextTarget::Field(field) => field,
+            TextTarget::Field(TextField::Date) if !edit::is_date(text.trim()) => {
+                self.notice = Notice::BadDate;
+                self.retext();
+                return;
+            }
+            TextTarget::Field(field) => Change::Text(field, text),
+            TextTarget::Marker(MarkerField::Time, marker) => {
+                let duration = edit::current(scene).map_or(0.0, |f| f.duration);
+                let Some(seconds) = edit::parse_time(&text).filter(|s| edit::in_scene(*s, duration)) else {
+                    self.notice = Notice::BadTime;
+                    self.retext();
+                    return;
+                };
+                if marker == 0 {
+                    edit::edit_draft(scene, |d| d.seconds = Some(seconds));
+                    self.done = true;
+                    return;
+                }
+                Change::MarkerTime(marker, seconds)
+            }
+            TextTarget::Marker(MarkerField::Title, 0) => {
+                edit::edit_draft(scene, |d| d.title = text.trim().to_string());
+                self.done = true;
+                return;
+            }
+            TextTarget::Marker(MarkerField::Title, marker) => Change::MarkerTitle(marker, text),
         };
-        if field == TextField::Date && !edit::is_date(text.trim()) {
-            self.notice = Notice::BadDate;
-            self.retext();
-            return;
-        }
-        let scene = self.arg.scene;
         let (reply, answer) = std::sync::mpsc::channel();
         let started = nj_base::task::spawn_small("stash-edit", move || {
             let result = match crate::catalog::client_opt() {
-                Some(client) => edit::save(client, scene, &Change::Text(field, text)).map_err(|e| {
+                Some(client) => edit::save(client, scene, &change).map_err(|e| {
                     nj_base::eventlog::log(&format!("stash: a scene's text was not saved: {}", edit::describe(&e)));
-                    matches!(e, EditError::BadDate).then_some(())
+                    matches!(e, EditError::BadDate | EditError::BadTime).then_some(())
                 }),
                 None => Err(None),
             };
@@ -199,6 +233,7 @@ impl TextEditScreen {
                 edit::set_current(fields);
                 self.done = true;
             }
+            Err(Some(())) if matches!(self.arg.target, TextTarget::Marker(..)) => self.notice = Notice::BadTime,
             Err(Some(())) => self.notice = Notice::BadDate,
             Err(None) => self.notice = Notice::Failed,
         }
@@ -241,7 +276,7 @@ impl TextEditScreen {
             Label::new(line.as_ptr(), theme::size::HEADLINE, theme::TEXT_PRIMARY).draw(p.clipped(inner), inner);
         }
         let ink = match self.notice {
-            Notice::BadDate | Notice::Failed => theme::DANGER,
+            Notice::BadDate | Notice::BadTime | Notice::Failed => theme::DANGER,
             _ => theme::TEXT_SECONDARY,
         };
         Label::new(self.line.as_ptr(), theme::size::BODY, ink).h(HAlign::Center)
@@ -257,9 +292,24 @@ fn label_of(target: TextTarget) -> &'static str {
         TextTarget::Field(TextField::Code) => msg::settings_stash_edit_code(),
         TextTarget::Field(TextField::Director) => msg::settings_stash_edit_director(),
         TextTarget::Field(TextField::Details) => msg::settings_stash_edit_description(),
-        TextTarget::Find(Link::Studio) => msg::settings_stash_edit_find_studio(),
-        TextTarget::Find(Link::Performers) => msg::settings_stash_edit_find_performer(),
-        TextTarget::Find(Link::Tags) => msg::settings_stash_edit_find_tag(),
+        TextTarget::Find(Find::Link(Link::Studio)) => msg::settings_stash_edit_find_studio(),
+        TextTarget::Find(Find::Link(Link::Performers)) => msg::settings_stash_edit_find_performer(),
+        TextTarget::Find(Find::Link(Link::Tags) | Find::MarkerTag(_)) => msg::settings_stash_edit_find_tag(),
+        TextTarget::Marker(MarkerField::Title, _) => msg::settings_stash_edit_marker_title(),
+        TextTarget::Marker(MarkerField::Time, _) => msg::settings_stash_edit_marker_time(),
+    }
+}
+
+/// A marker field's text as the editor opens on it: the marker's own (`0`: the one being made).
+fn marker_text(fields: &SceneFields, scene: u64, field: MarkerField, marker: u64) -> String {
+    let (title, seconds) = if marker == 0 {
+        edit::draft(scene).map(|d| (d.title, d.seconds)).unwrap_or_default()
+    } else {
+        fields.markers.iter().find(|m| m.id == marker).map(|m| (m.title.clone(), Some(m.seconds))).unwrap_or_default()
+    };
+    match field {
+        MarkerField::Title => title,
+        MarkerField::Time => seconds.map(edit::format_time).unwrap_or_default(),
     }
 }
 
@@ -409,16 +459,34 @@ mod tests {
     }
 
     #[test]
+    fn a_new_markers_time_is_checked_against_the_scene_and_kept_in_the_draft() {
+        let _guard = nj_base::testlock::serial();
+        edit::set_current(SceneFields { id: 5, duration: 60.0, ..Default::default() });
+        edit::start_draft(5);
+        let mut s = TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Marker(MarkerField::Time, 0) });
+        s.edit(&TextEdit::Commit("1:30".into()));
+        s.submit();
+        assert_eq!(s.notice, Notice::BadTime, "past the end of a one-minute scene");
+        s.edit(&TextEdit::Clear);
+        s.edit(&TextEdit::Commit("0:42".into()));
+        s.submit();
+        assert!(s.done && s.save.is_none(), "kept, not sent");
+        assert_eq!(edit::draft(5).unwrap().seconds, Some(42.0));
+        let reopened = TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Marker(MarkerField::Time, 0) });
+        assert_eq!(reopened.buffer.text(), "0:42");
+    }
+
+    #[test]
     fn a_search_opens_empty_and_hands_its_name_to_the_links_page() {
         let _guard = nj_base::testlock::serial();
         edit::set_current(SceneFields { id: 5, title: "Walk".into(), ..Default::default() });
-        let mut s = TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Find(Link::Tags) });
+        let mut s = TextEditScreen::new(EntryId(1), InstanceId(1), TextEditArg { scene: 5, target: TextTarget::Find(Find::Link(Link::Tags)) });
         assert_eq!(s.buffer.text(), "");
         s.submit();
         assert!(!s.done, "an empty search is no search");
         s.edit(&TextEdit::Commit("  nig ".into()));
         s.submit();
         assert!(s.done && s.save.is_none(), "nothing is saved");
-        assert_eq!(edit::take_query(5, Link::Tags).as_deref(), Some("nig"));
+        assert_eq!(edit::take_query(5, Find::Link(Link::Tags)).as_deref(), Some("nig"));
     }
 }

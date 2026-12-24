@@ -403,5 +403,19 @@
   "settings.stash_edit.delete_files_detail": "Также удаляет файл с диска.",
   "settings.stash_edit.delete_confirm": "Нажмите OK ещё раз, чтобы удалить сцену из Stash. Это нельзя отменить.",
   "settings.stash_edit.delete_files_confirm": "Нажмите OK ещё раз, чтобы удалить сцену и файл с диска. Это нельзя отменить.",
-  "settings.stash_edit.delete_failed": "Не удалось удалить сцену. Проверьте, что Stash работает, и попробуйте снова."
+  "settings.stash_edit.delete_failed": "Не удалось удалить сцену. Проверьте, что Stash работает, и попробуйте снова.",
+  "settings.stash_edit.markers": "Метки",
+  "settings.stash_edit.markers_copy": "Метки показываются в плеере как главы. OK на метке меняет или удаляет её.",
+  "settings.stash_edit.add_marker": "Добавить метку",
+  "settings.stash_edit.marker": "Метка",
+  "settings.stash_edit.marker_time": "Время",
+  "settings.stash_edit.marker_title": "Название",
+  "settings.stash_edit.marker_tag": "Тег",
+  "settings.stash_edit.create_marker": "Создать метку",
+  "settings.stash_edit.delete_marker": "Удалить метку",
+  "settings.stash_edit.delete_marker_confirm": "Нажмите OK ещё раз, чтобы удалить метку.",
+  "settings.stash_edit.new_marker_copy": "Выберите время и тег; название необязательно. Затем создайте метку.",
+  "settings.stash_edit.time_hint": "Введите время как 1:30 или 1:02:03. OK сохраняет.",
+  "settings.stash_edit.bad_time": "Это не время внутри сцены. Введите как 1:30 или 1:02:03.",
+  "settings.stash_edit.pick_marker_copy": "OK делает его тегом метки."
 }

@@ -9,7 +9,9 @@
 //!   (one more, one fewer) and whether it is organized;
 //! * its links: its studio, its performers and its tags, found by name ([`search`]) and created
 //!   when Stash has none of that name ([`create`]);
-//! * deleting it, with or without its file ([`delete`]).
+//! * deleting it, with or without its file ([`delete`]);
+//! * its markers: a new one at a typed time, with a title and the tag Stash requires, and each
+//!   one's title, time and tag changed, or the marker deleted.
 //!
 //! Every call here is a **blocking** GraphQL round trip for a worker thread, never for the frame.
 //!
@@ -25,7 +27,7 @@ use crate::catalog::Client;
 use serde_json::{json, Value};
 
 /// The editable fields of one scene, as Stash holds them.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct SceneFields {
     pub(crate) id: u64,
     pub(crate) title: String,
@@ -43,6 +45,61 @@ pub(crate) struct SceneFields {
     pub(crate) studio: Option<Named>,
     pub(crate) performers: Vec<Named>,
     pub(crate) tags: Vec<Named>,
+    /// The scene's markers, earliest first.
+    pub(crate) markers: Vec<Marker>,
+    /// The file's length in seconds (0 when unknown): a marker must start inside it.
+    pub(crate) duration: f64,
+}
+
+/// One of a scene's markers.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Marker {
+    pub(crate) id: u64,
+    pub(crate) title: String,
+    /// Where it starts, in seconds from the start of the scene.
+    pub(crate) seconds: f64,
+    /// The tag Stash files it under (every marker has one).
+    pub(crate) tag: Named,
+}
+
+/// A marker being made: what has been chosen so far, kept until *Create marker*.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct MarkerDraft {
+    pub(crate) scene: u64,
+    pub(crate) title: String,
+    pub(crate) seconds: Option<f64>,
+    pub(crate) tag: Option<Named>,
+}
+
+impl MarkerDraft {
+    /// It has what Stash needs: a time and a tag (the title may be empty).
+    pub(crate) fn ready(&self) -> bool {
+        self.seconds.is_some() && self.tag.is_some()
+    }
+}
+
+/// What a search is for: one of the scene's links, or a marker's tag (`0` is the marker being made).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum Find {
+    Link(Link),
+    MarkerTag(u64),
+}
+
+impl Find {
+    /// The kind of thing searched for.
+    pub(crate) fn link(self) -> Link {
+        match self {
+            Find::Link(link) => link,
+            Find::MarkerTag(_) => Link::Tags,
+        }
+    }
+}
+
+/// A marker's field typed on the keyboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum MarkerField {
+    Title,
+    Time,
 }
 
 /// A studio, performer or tag a scene links to: its Stash id and name.
@@ -115,7 +172,7 @@ impl TextField {
 }
 
 /// One change to a scene.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Change {
     Text(TextField, String),
     /// `None` clears the rating.
@@ -131,6 +188,12 @@ pub(crate) enum Change {
     AddLink(Link, u64),
     /// Unlink a performer or tag.
     RemoveLink(Link, u64),
+    /// A new marker.
+    CreateMarker { title: String, seconds: f64, tag: u64 },
+    MarkerTitle(u64, String),
+    MarkerTime(u64, f64),
+    MarkerTag(u64, u64),
+    DeleteMarker(u64),
 }
 
 /// Why a change was not saved.
@@ -138,6 +201,8 @@ pub(crate) enum Change {
 pub(crate) enum EditError {
     /// The typed date is not a date (`YYYY-MM-DD`).
     BadDate,
+    /// A marker's time is not inside the scene.
+    BadTime,
     Gql(GqlError),
 }
 
@@ -185,8 +250,57 @@ fn query(client: &Client, document: &str, variables: Value) -> Result<Value, Gql
     graphql::query(client, &client.current_token(), document, variables)
 }
 
-const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename } \
-    studio { id name } performers { id name } tags { id name }";
+const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename duration } \
+    studio { id name } performers { id name } tags { id name } \
+    scene_markers { id title seconds primary_tag { id name } }";
+
+/// A scene's markers from Stash's answer, earliest first.
+fn markers_of(v: &Value) -> Vec<Marker> {
+    let mut out: Vec<Marker> = v.as_array().into_iter().flatten().filter_map(|m| Some(Marker {
+        id: m["id"].as_str()?.parse().ok()?,
+        title: m["title"].as_str().unwrap_or_default().to_string(),
+        seconds: m["seconds"].as_f64().unwrap_or(0.0).max(0.0),
+        tag: named(&m["primary_tag"]).unwrap_or_default(),
+    })).collect();
+    out.sort_by(|a, b| a.seconds.total_cmp(&b.seconds).then(a.id.cmp(&b.id)));
+    out
+}
+
+/// `seconds` as a time on the scene: `m:ss`, or `h:mm:ss` from an hour on (whole seconds).
+pub(crate) fn format_time(seconds: f64) -> String {
+    let s = seconds.max(0.0).round() as u64;
+    let (h, m, s) = (s / 3600, s / 60 % 60, s % 60);
+    if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m}:{s:02}") }
+}
+
+/// A typed time: `ss`, `m:ss` or `h:mm:ss` (seconds may carry a decimal part). `None` when it is
+/// not one, or a part is out of range (minutes or seconds past 59 after the first part).
+pub(crate) fn parse_time(text: &str) -> Option<f64> {
+    let parts: Vec<&str> = text.trim().split(':').collect();
+    if parts.is_empty() || parts.len() > 3 || parts.iter().any(|p| p.is_empty()) {
+        return None;
+    }
+    let (last, rest) = parts.split_last()?;
+    let seconds: f64 = last.parse().ok().filter(|s: &f64| s.is_finite() && *s >= 0.0)?;
+    if !rest.is_empty() && seconds >= 60.0 {
+        return None;
+    }
+    let mut total = seconds;
+    for (i, part) in rest.iter().rev().enumerate() {
+        let n: u64 = part.parse().ok().filter(|_| part.bytes().all(|b| b.is_ascii_digit()))?;
+        // The part just before the seconds is minutes; before that, hours (which may be any size).
+        if i == 0 && rest.len() == 2 && n >= 60 {
+            return None;
+        }
+        total += n as f64 * if i == 0 { 60.0 } else { 3600.0 };
+    }
+    Some(total)
+}
+
+/// Is `seconds` a place a marker can start in a scene of `duration` (0: unknown, anything goes)?
+pub(crate) fn in_scene(seconds: f64, duration: f64) -> bool {
+    seconds >= 0.0 && (duration <= 0.0 || seconds < duration)
+}
 
 /// A `{ id name }` object, as Stash answers it.
 fn named(v: &Value) -> Option<Named> {
@@ -216,6 +330,8 @@ fn fields_of(scene: &Value) -> Option<SceneFields> {
         studio: named(&scene["studio"]),
         performers: named_list(&scene["performers"]),
         tags: named_list(&scene["tags"]),
+        markers: markers_of(&scene["scene_markers"]),
+        duration: scene["files"][0]["duration"].as_f64().unwrap_or(0.0),
     })
 }
 
@@ -260,6 +376,30 @@ pub(crate) fn save(client: &Client, id: u64, change: &Change) -> Result<SceneFie
             }
             let list: Vec<String> = ids.iter().map(u64::to_string).collect();
             update(json!({ "id": sid, link.names().3: list }))?["sceneUpdate"].clone()
+        }
+        Change::CreateMarker { seconds, .. } | Change::MarkerTime(_, seconds)
+            if !in_scene(*seconds, read(client, id)?.duration) => return Err(EditError::BadTime),
+        Change::CreateMarker { title, seconds, tag } => {
+            query(client, "mutation Make($input: SceneMarkerCreateInput!) { sceneMarkerCreate(input: $input) { id } }",
+                json!({ "input": { "scene_id": sid, "title": title.trim(), "seconds": seconds, "primary_tag_id": tag.to_string() } }))?;
+            return read(client, id).map_err(EditError::from).inspect(|_| saved(id));
+        }
+        Change::MarkerTitle(marker, _) | Change::MarkerTime(marker, _) | Change::MarkerTag(marker, _) => {
+            let field = match change {
+                Change::MarkerTitle(_, title) => json!({ "title": title.trim() }),
+                Change::MarkerTime(_, seconds) => json!({ "seconds": seconds }),
+                Change::MarkerTag(_, tag) => json!({ "primary_tag_id": tag.to_string() }),
+                _ => unreachable!("matched above"),
+            };
+            let mut input = field;
+            input["id"] = Value::from(marker.to_string());
+            query(client, "mutation Change($input: SceneMarkerUpdateInput!) { sceneMarkerUpdate(input: $input) { id } }",
+                json!({ "input": input }))?;
+            return read(client, id).map_err(EditError::from).inspect(|_| saved(id));
+        }
+        Change::DeleteMarker(marker) => {
+            query(client, "mutation Delete($id: ID!) { sceneMarkerDestroy(id: $id) }", json!({ "id": marker.to_string() }))?;
+            return read(client, id).map_err(EditError::from).inspect(|_| saved(id));
         }
         Change::AddO | Change::RemoveO => {
             let name = if *change == Change::AddO { "sceneAddO" } else { "sceneDeleteO" };
@@ -314,17 +454,17 @@ fn query_gql(client: &Client, document: &str, variables: Value) -> Result<Value,
     query(client, document, variables)
 }
 
-/// A name typed to search for, waiting for its links page to show the results.
-static QUERY: Mutex<Option<(u64, Link, String)>> = Mutex::new(None);
+/// A name typed to search for, waiting for its page to show the results.
+static QUERY: Mutex<Option<(u64, Find, String)>> = Mutex::new(None);
 
 /// Keep `query` as the search for scene `id`'s `link` (the text editor, on OK).
-pub(crate) fn set_query(id: u64, link: Link, query: String) {
+pub(crate) fn set_query(id: u64, link: Find, query: String) {
     *QUERY.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
     nj_machine::idle::invalidate();
 }
 
 /// A search typed for scene `id`'s `link` since the last look, once.
-pub(crate) fn take_query(id: u64, link: Link) -> Option<String> {
+pub(crate) fn take_query(id: u64, link: Find) -> Option<String> {
     let mut q = QUERY.lock().unwrap_or_else(|e| e.into_inner());
     match q.as_ref() {
         Some((i, l, _)) if *i == id && *l == link => q.take().map(|(_, _, s)| s),
@@ -334,23 +474,45 @@ pub(crate) fn take_query(id: u64, link: Link) -> Option<String> {
 
 /// The search a results page shows: kept once its links page took it ([`take_query`]), so the
 /// results page can read it when it is built and again if the stack rebuilds it.
-static PICK: Mutex<Option<(u64, Link, String)>> = Mutex::new(None);
+static PICK: Mutex<Option<(u64, Find, String)>> = Mutex::new(None);
 
 /// Keep `query` as the search the results page for scene `id`'s `link` shows.
-pub(crate) fn set_pick(id: u64, link: Link, query: String) {
+pub(crate) fn set_pick(id: u64, link: Find, query: String) {
     *PICK.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, link, query));
 }
 
 /// The search the results page for scene `id`'s `link` shows.
-pub(crate) fn pick(id: u64, link: Link) -> Option<String> {
+pub(crate) fn pick(id: u64, link: Find) -> Option<String> {
     PICK.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
         .filter(|(i, l, _)| *i == id && *l == link).map(|(_, _, q)| q.clone())
+}
+
+/// The marker being made, if one is.
+static DRAFT: Mutex<Option<MarkerDraft>> = Mutex::new(None);
+
+/// Start a new marker for scene `id`, with nothing chosen yet.
+pub(crate) fn start_draft(id: u64) {
+    *DRAFT.lock().unwrap_or_else(|e| e.into_inner()) = Some(MarkerDraft { scene: id, ..Default::default() });
+}
+
+/// The marker being made for scene `id`.
+pub(crate) fn draft(id: u64) -> Option<MarkerDraft> {
+    DRAFT.lock().unwrap_or_else(|e| e.into_inner()).clone().filter(|d| d.scene == id)
+}
+
+/// Change the marker being made for scene `id` (nothing when there is none).
+pub(crate) fn edit_draft(id: u64, change: impl FnOnce(&mut MarkerDraft)) {
+    if let Some(d) = DRAFT.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|d| d.scene == id) {
+        change(d);
+    }
+    nj_machine::idle::invalidate();
 }
 
 /// What went wrong, for the log.
 pub(crate) fn describe(e: &EditError) -> String {
     match e {
         EditError::BadDate => "the date is not YYYY-MM-DD".into(),
+        EditError::BadTime => "the marker's time is not inside the scene".into(),
         EditError::Gql(e) => super::tasks::describe(e),
     }
 }
@@ -450,10 +612,49 @@ mod tests {
     #[test]
     fn a_typed_search_is_taken_once_by_its_own_page() {
         let _guard = nj_base::testlock::serial();
-        set_query(3, Link::Tags, "nig".into());
-        assert_eq!(take_query(3, Link::Performers), None, "another page's");
-        assert_eq!(take_query(3, Link::Tags).as_deref(), Some("nig"));
-        assert_eq!(take_query(3, Link::Tags), None, "once");
+        set_query(3, Find::Link(Link::Tags), "nig".into());
+        assert_eq!(take_query(3, Find::Link(Link::Performers)), None, "another page's");
+        assert_eq!(take_query(3, Find::MarkerTag(0)), None, "a marker's search is another");
+        assert_eq!(take_query(3, Find::Link(Link::Tags)).as_deref(), Some("nig"));
+        assert_eq!(take_query(3, Find::Link(Link::Tags)), None, "once");
+    }
+
+    #[test]
+    fn times_read_and_print_as_a_player_shows_them() {
+        assert_eq!(parse_time("90"), Some(90.0));
+        assert_eq!(parse_time("1:30"), Some(90.0));
+        assert_eq!(parse_time(" 1:02:03 "), Some(3723.0));
+        assert_eq!(parse_time("0:07.5"), Some(7.5));
+        assert_eq!(parse_time("125:00"), Some(7500.0), "minutes may run past an hour when they lead");
+        for bad in ["", "1:60", "1:75:00", "a:10", "1::2", "-5", "1:2:3:4", "1:-2"] {
+            assert_eq!(parse_time(bad), None, "{bad:?}");
+        }
+        assert_eq!(format_time(90.0), "1:30");
+        assert_eq!(format_time(3723.4), "1:02:03");
+        assert_eq!(format_time(5.0), "0:05");
+        assert!(in_scene(59.0, 60.0) && !in_scene(60.0, 60.0) && in_scene(5000.0, 0.0));
+    }
+
+    #[test]
+    fn markers_read_earliest_first_with_their_tag() {
+        let scene = json!({ "id": "1", "files": [{ "basename": "a.mp4", "duration": 61.5 }], "scene_markers": [
+            { "id": "2", "title": "Late", "seconds": 40.0, "primary_tag": { "id": "3", "name": "Night" } },
+            { "id": "1", "title": "Early", "seconds": 5, "primary_tag": { "id": "4", "name": "Day" } } ] });
+        let f = fields_of(&scene).unwrap();
+        assert_eq!(f.duration, 61.5);
+        assert_eq!(f.markers.iter().map(|m| m.title.as_str()).collect::<Vec<_>>(), ["Early", "Late"]);
+        assert_eq!(f.markers[0].tag.name, "Day");
+    }
+
+    #[test]
+    fn a_draft_needs_a_time_and_a_tag() {
+        let _guard = nj_base::testlock::serial();
+        start_draft(4);
+        assert!(draft(5).is_none(), "another scene's");
+        edit_draft(4, |d| d.seconds = Some(3.0));
+        assert!(!draft(4).unwrap().ready());
+        edit_draft(4, |d| d.tag = Some(Named { id: 1, name: "Night".into() }));
+        assert!(draft(4).unwrap().ready(), "an empty title is allowed");
     }
 
     #[test]

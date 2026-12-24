@@ -146,3 +146,19 @@ TV: · webOS:
       scene's page; the file is still on disk (Stash can scan it back in).
 - [ ] *Delete scene and its file* deletes the file too.
 - [ ] After an edit or a delete, Home's rows show the change.
+
+## 0.8.0 — a scene's markers
+
+TV: · webOS:
+
+- [ ] The editor's Markers row shows how many the scene has; its page lists them
+      earliest first, with time, title and tag.
+- [ ] *Add a marker*: *Create marker* stays dimmed until there is a time and a tag.
+- [ ] ★ Time: typed as `1:30` (or `90`, or `1:02:03`); a time past the end of the
+      scene is refused with a message.
+- [ ] Tag: found by name (the results page says it sets the marker's tag), or
+      created.
+- [ ] *Create marker* returns to the list with the new marker in time order.
+- [ ] ★ Playing the scene, the new marker is in Chapters at that time.
+- [ ] Opening a marker and changing its time, title or tag saves each at once.
+- [ ] *Delete marker* asks for a second OK, then removes it.

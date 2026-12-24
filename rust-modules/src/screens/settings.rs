@@ -470,7 +470,9 @@ fn mount_page(
         SettingsPage::EditScene(id) => Box::new(super::stash_edit::EditScenePage::new(entry, id)),
         SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
         SettingsPage::EditLinks(id, link) => Box::new(super::stash_edit::EditLinksPage::new(entry, id, link)),
-        SettingsPage::PickLink(id, link) => Box::new(super::stash_edit::PickLinkPage::new(entry, id, link)),
+        SettingsPage::PickLink(id, find) => Box::new(super::stash_edit::PickLinkPage::new(entry, id, find)),
+        SettingsPage::EditMarkers(id) => Box::new(super::stash_edit::EditMarkersPage::new(entry, id)),
+        SettingsPage::EditMarker(id, marker) => Box::new(super::stash_edit::EditMarkerPage::new(entry, id, marker)),
     }
 }
 

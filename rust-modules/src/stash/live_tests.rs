@@ -439,3 +439,32 @@ fn live_scene_links_search_create_and_unlink() {
     gql("mutation D($id: ID!) { tagDestroy(input: { id: $id }) }", serde_json::json!({ "id": tag.id.to_string() }));
     assert_eq!(edit::read(c, id).unwrap(), before, "the scene is as it was");
 }
+
+/// A scene's markers: one made at a time with a tag, its title, time and tag changed, a time past
+/// the end refused, and the marker deleted, leaving the scene as it was.
+#[test]
+#[ignore]
+fn live_scene_markers_make_change_and_delete() {
+    use super::edit::{self, Change, Link};
+    let l = need_live!();
+    let c = &l.client;
+    let gql = |doc: &str| super::graphql::query(c, &c.current_token(), doc, serde_json::json!({})).expect("graphql");
+    let id: u64 = gql("{ findScenes(filter: { per_page: 1, sort: \"id\" }) { scenes { id } } }")
+        ["findScenes"]["scenes"][0]["id"].as_str().unwrap().parse().unwrap();
+    let before = edit::read(c, id).expect("the scene reads");
+    assert!(before.duration > 12.0, "a test scene longer than the marker's time");
+    let tags = edit::search(c, Link::Tags, "").expect("tags");
+    let (first, second) = (tags[0].id, tags.get(1).map_or(tags[0].id, |t| t.id));
+    let after = edit::save(c, id, &Change::CreateMarker { title: " Live marker ".into(), seconds: 10.0, tag: first }).expect("a marker is made");
+    let m = after.markers.iter().find(|m| m.title == "Live marker").expect("the new marker, trimmed").clone();
+    assert_eq!((m.seconds, m.tag.id), (10.0, first));
+    let after = edit::save(c, id, &Change::MarkerTitle(m.id, "Renamed".into())).expect("a title saves");
+    assert!(after.markers.iter().any(|x| x.id == m.id && x.title == "Renamed"));
+    let after = edit::save(c, id, &Change::MarkerTime(m.id, 12.0)).expect("a time saves");
+    assert!(after.markers.iter().any(|x| x.id == m.id && x.seconds == 12.0));
+    assert!(matches!(edit::save(c, id, &Change::MarkerTime(m.id, before.duration + 5.0)), Err(edit::EditError::BadTime)));
+    let after = edit::save(c, id, &Change::MarkerTag(m.id, second)).expect("a tag saves");
+    assert!(after.markers.iter().any(|x| x.id == m.id && x.tag.id == second));
+    let after = edit::save(c, id, &Change::DeleteMarker(m.id)).expect("the marker deletes");
+    assert_eq!(after, before, "the scene is as it was");
+}
