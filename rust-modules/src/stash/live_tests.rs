@@ -661,3 +661,40 @@ fn live_server_settings_browse_add_and_restore() {
     let restored = server::save(c, &Change::Folders(before.folders.clone())).expect("the folder removes");
     assert_eq!(restored, before, "the folder list is as it was");
 }
+
+/// Plugins: the test server's `nstest` plugin listed with its task and three settings; each kind of
+/// setting saved (the others kept), the plugin turned off and on, its task started, the plugins
+/// reloaded, and every setting cleared again. Skips when the server has no `nstest` plugin.
+#[test]
+#[ignore]
+fn live_plugins_settings_switch_and_task() {
+    use super::plugins::{self, value_of, SettingKind};
+    let l = need_live!();
+    let c = &l.client;
+    let find = |list: Vec<plugins::Plugin>| list.into_iter().find(|p| p.id == "nstest");
+    let Some(before) = find(plugins::list(c).expect("the plugins list")) else {
+        eprintln!("no nstest plugin — skipping");
+        return;
+    };
+    assert_eq!(before.tasks.len(), 1);
+    assert_eq!(before.settings.iter().map(|s| s.kind).collect::<Vec<_>>(), [SettingKind::Text, SettingKind::Boolean, SettingKind::Number]);
+    let after = find(plugins::save_setting(c, "nstest", "repeat", value_of(SettingKind::Number, "3").unwrap()).expect("a number saves")).unwrap();
+    assert_eq!(after.text(&after.settings[2]), "3");
+    let after = find(plugins::save_setting(c, "nstest", "greeting", value_of(SettingKind::Text, " hi there ").unwrap()).expect("text saves")).unwrap();
+    assert_eq!(after.text(&after.settings[0]), "hi there");
+    assert_eq!(after.text(&after.settings[2]), "3", "a save keeps the other settings");
+    let after = find(plugins::save_setting(c, "nstest", "loud", serde_json::Value::from(true)).expect("a switch saves")).unwrap();
+    assert!(after.flag(&after.settings[1]));
+    let off = find(plugins::set_enabled(c, "nstest", false).expect("it turns off")).unwrap();
+    assert!(!off.enabled);
+    let on = find(plugins::set_enabled(c, "nstest", true).expect("it turns on")).unwrap();
+    assert!(on.enabled);
+    plugins::run_task(c, "nstest", "Say hello").expect("its task starts");
+    assert!(find(plugins::reload(c).expect("the plugins reload")).is_some());
+    for name in ["repeat", "greeting", "loud"] {
+        plugins::save_setting(c, "nstest", name, serde_json::Value::Null).unwrap();
+    }
+    let back = find(plugins::list(c).unwrap()).unwrap();
+    assert_eq!(back.values, before.values, "the settings are as they were");
+    assert_eq!(back.enabled, before.enabled);
+}

@@ -509,5 +509,22 @@
   "settings.stash_server.inside": "Папкі ўнутры",
   "settings.stash_server.browse_copy": "Адкрыйце папку і дадайце яе. Stash шукае ў ёй відэа і выявы.",
   "settings.stash_server.already": "Гэтая папка ўжо ў бібліятэцы.",
-  "settings.stash_server.browse_failed": "Не ўдалося прачытаць гэтую папку."
+  "settings.stash_server.browse_failed": "Не ўдалося прачытаць гэтую папку.",
+  "settings.stash_plugins.title": "Убудовы",
+  "settings.stash_plugins.detail": "Уключайце ўбудовы, мяняйце налады, запускайце задачы.",
+  "settings.stash_plugins.copy": "Выберыце ўбудову, каб уключыць яе, змяніць налады ці запусціць задачы.",
+  "settings.stash_plugins.none": "У Stash няма ўбудоў. Дадайце іх у вэб-інтэрфейсе і перазагрузіце.",
+  "settings.stash_plugins.installed": "Усталяваныя",
+  "settings.stash_plugins.reload": "Перазагрузіць убудовы",
+  "settings.stash_plugins.reload_detail": "Пасля дадання ці змены на серверы.",
+  "settings.stash_plugins.on": "Укл.",
+  "settings.stash_plugins.off": "Выкл.",
+  "settings.stash_plugins.enabled": "Уключана",
+  "settings.stash_plugins.version": "Версія {version}",
+  "settings.stash_plugins.tasks": "Задачы",
+  "settings.stash_plugins.settings": "Налады",
+  "settings.stash_plugins.started": "{task} запушчана. «Задачы бібліятэкі» паказваюць ход.",
+  "settings.stash_plugins.run_failed": "Задача не запусцілася. Праверце, што ўбудова ўключана і Stash працуе.",
+  "settings.stash_plugins.not_a_number": "Гэтая налада патрабуе лік.",
+  "settings.stash_plugins.number_hint": "Увядзіце лік або пакіньце пустым, каб ачысціць."
 }

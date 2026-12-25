@@ -497,5 +497,22 @@
   "settings.stash_server.inside": "其中的文件夹",
   "settings.stash_server.browse_copy": "打开一个文件夹，然后添加。Stash 会扫描其中的视频和图片。",
   "settings.stash_server.already": "此文件夹已在媒体库中。",
-  "settings.stash_server.browse_failed": "无法读取该文件夹。"
+  "settings.stash_server.browse_failed": "无法读取该文件夹。",
+  "settings.stash_plugins.title": "插件",
+  "settings.stash_plugins.detail": "开关插件、更改其设置、运行其任务。",
+  "settings.stash_plugins.copy": "选择插件以开关它、更改设置或运行任务。",
+  "settings.stash_plugins.none": "Stash 中没有安装插件。请在网页界面添加后重新加载。",
+  "settings.stash_plugins.installed": "已安装",
+  "settings.stash_plugins.reload": "重新加载插件",
+  "settings.stash_plugins.reload_detail": "在服务器上添加或更改插件后。",
+  "settings.stash_plugins.on": "开",
+  "settings.stash_plugins.off": "关",
+  "settings.stash_plugins.enabled": "已启用",
+  "settings.stash_plugins.version": "版本 {version}",
+  "settings.stash_plugins.tasks": "任务",
+  "settings.stash_plugins.settings": "设置",
+  "settings.stash_plugins.started": "{task} 已开始。媒体库任务中可查看进度。",
+  "settings.stash_plugins.run_failed": "任务未开始。请确认插件已启用且 Stash 正在运行。",
+  "settings.stash_plugins.not_a_number": "该设置需要数字。",
+  "settings.stash_plugins.number_hint": "输入数字，或留空以清除。"
 }

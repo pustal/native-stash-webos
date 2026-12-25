@@ -505,5 +505,22 @@
   "settings.stash_server.inside": "Pastas dentro",
   "settings.stash_server.browse_copy": "Abra uma pasta e adicione-a. O Stash procura vídeos e imagens nela.",
   "settings.stash_server.already": "Esta pasta já está na biblioteca.",
-  "settings.stash_server.browse_failed": "Não foi possível ler essa pasta."
+  "settings.stash_server.browse_failed": "Não foi possível ler essa pasta.",
+  "settings.stash_plugins.title": "Plugins",
+  "settings.stash_plugins.detail": "Ative ou desative plugins, mude configurações, execute tarefas.",
+  "settings.stash_plugins.copy": "Escolha um plugin para ativá-lo, mudar configurações ou executar tarefas.",
+  "settings.stash_plugins.none": "Não há plugins instalados no Stash. Adicione-os na interface web e recarregue.",
+  "settings.stash_plugins.installed": "Instalados",
+  "settings.stash_plugins.reload": "Recarregar plugins",
+  "settings.stash_plugins.reload_detail": "Depois de adicionar ou mudar um no servidor.",
+  "settings.stash_plugins.on": "Ativado",
+  "settings.stash_plugins.off": "Desativado",
+  "settings.stash_plugins.enabled": "Ativado",
+  "settings.stash_plugins.version": "Versão {version}",
+  "settings.stash_plugins.tasks": "Tarefas",
+  "settings.stash_plugins.settings": "Configurações",
+  "settings.stash_plugins.started": "{task} iniciada. Tarefas da biblioteca mostra o andamento.",
+  "settings.stash_plugins.run_failed": "A tarefa não iniciou. Verifique se o plugin está ativado e o Stash em execução.",
+  "settings.stash_plugins.not_a_number": "Essa configuração precisa de um número.",
+  "settings.stash_plugins.number_hint": "Digite um número, ou deixe vazio para limpar."
 }

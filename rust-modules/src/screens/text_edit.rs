@@ -39,6 +39,11 @@ pub(crate) enum TextTarget {
     Marker(MarkerField, u64),
     /// A page's URL to scrape the item from.
     ScrapeUrl,
+    /// A number or text setting of a Stash plugin: the plugin's position in
+    /// `stash::plugins::current`, and the setting's among its settings. The argument's item is
+    /// not used; OK hands the text to the plugin's page (`stash::plugins::set_typed`), which
+    /// checks and saves it.
+    PluginSetting(u32, u32),
 }
 
 impl TextTarget {
@@ -50,6 +55,7 @@ impl TextTarget {
             TextTarget::Find(Find::MarkerTag(_)) => 20,
             TextTarget::Marker(field, _) => 24 + field as u8,
             TextTarget::ScrapeUrl => 30,
+            TextTarget::PluginSetting(..) => 31,
         }
     }
 }
@@ -61,11 +67,29 @@ pub(crate) struct TextEditArg {
     pub(crate) target: TextTarget,
 }
 
+impl TextEditArg {
+    /// Setting `setting` of plugin `plugin` (positions, as [`TextTarget::PluginSetting`]).
+    pub(crate) fn plugin_setting(plugin: u32, setting: u32) -> Self {
+        // No Stash item is edited: the item is a placeholder the plugin target never reads.
+        TextEditArg { item: Item::scene(0), target: TextTarget::PluginSetting(plugin, setting) }
+    }
+}
+
+/// The plugin and setting a [`TextTarget::PluginSetting`] names, if they are still in the list.
+fn plugin_setting(plugin: u32, setting: u32) -> Option<(crate::stash::plugins::Plugin, crate::stash::plugins::Setting)> {
+    let p = crate::stash::plugins::current()?.into_iter().nth(plugin as usize)?;
+    let s = p.settings.get(setting as usize)?.clone();
+    Some((p, s))
+}
+
 impl LogicalState for TextEditArg {
     fn write(&self, c: &mut Canon) {
         c.u8(self.item.kind as u8).u64(self.item.id).u8(self.target.code());
         if let TextTarget::Marker(_, marker) | TextTarget::Find(Find::MarkerTag(marker)) = self.target {
             c.u64(marker);
+        }
+        if let TextTarget::PluginSetting(plugin, setting) = self.target {
+            c.u32(plugin).u32(setting);
         }
     }
     fn probe(&self, out: &mut String) {
@@ -121,6 +145,12 @@ impl TextEditScreen {
             TextTarget::Field(field) => fields.text(field).to_string(),
             TextTarget::Find(_) | TextTarget::ScrapeUrl => String::new(),
             TextTarget::Marker(field, marker) => marker_text(&fields, arg.item, field, marker),
+            TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map(|(p, s)| p.text(&s)).unwrap_or_default(),
+        };
+        // A plugin setting is titled with its own label, under its plugin's name.
+        let (title, above) = match arg.target {
+            TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map_or_else(Default::default, |(p, s)| (s.label, p.name)),
+            _ => (label_of(arg.target, arg.item.kind).to_string(), fields.name().to_string()),
         };
         let mut s = Self {
             entry,
@@ -132,8 +162,8 @@ impl TextEditScreen {
             notice: Notice::Hint,
             save: None,
             done: false,
-            title: CString::new(label_of(arg.target, arg.item.kind)).unwrap_or_default(),
-            scene_name: CString::new(fields.name()).unwrap_or_default(),
+            title: CString::new(title).unwrap_or_default(),
+            scene_name: CString::new(above).unwrap_or_default(),
             line: CString::default(),
         };
         s.retext();
@@ -145,8 +175,10 @@ impl TextEditScreen {
             Notice::Hint if matches!(self.arg.target, TextTarget::Field(TextField::Date | TextField::DeathDate)) => msg::settings_stash_edit_date_detail(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Find(_)) => msg::settings_stash_edit_find_hint(),
             Notice::Hint if self.arg.target == TextTarget::ScrapeUrl => msg::settings_stash_edit_url_hint(),
+            Notice::Hint if self.is_number_setting() => msg::settings_stash_plugins_number_hint(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Marker(MarkerField::Time, _)) => msg::settings_stash_edit_time_hint(),
             Notice::BadTime => msg::settings_stash_edit_bad_time(),
+            Notice::BadNumber if matches!(self.arg.target, TextTarget::PluginSetting(..)) => msg::settings_stash_plugins_not_a_number(),
             Notice::BadNumber => msg::settings_stash_edit_bad_height(),
             Notice::Hint if self.arg.target == TextTarget::Field(TextField::Height) => msg::settings_stash_edit_height_hint(),
             Notice::Hint => msg::settings_stash_edit_text_hint(),
@@ -155,6 +187,15 @@ impl TextEditScreen {
             Notice::Failed => msg::settings_stash_edit_copy_save_failed(),
         };
         self.line = CString::new(line).unwrap_or_default();
+    }
+
+    /// Whether the field is a plugin's number setting (its hint says how to clear it).
+    fn is_number_setting(&self) -> bool {
+        match self.arg.target {
+            TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting)
+                .is_some_and(|(_, s)| s.kind == crate::stash::plugins::SettingKind::Number),
+            _ => false,
+        }
     }
 
     fn keyboard<H: crate::screens::registry::AppLike>(&mut self, up: bool, fx: &mut Effects<'_, H>) {
@@ -178,6 +219,20 @@ impl TextEditScreen {
                     edit::set_query(item, find, text.trim().to_string());
                     self.done = true;
                 }
+                return;
+            }
+            // A plugin setting: hand it to the plugin's page, which checks and saves it.
+            TextTarget::PluginSetting(plugin, setting) => {
+                if let Some((p, s)) = plugin_setting(plugin, setting) {
+                    // A number setting refuses anything else here, so the viewer can fix it.
+                    if crate::stash::plugins::value_of(s.kind, &text).is_err() {
+                        self.notice = Notice::BadNumber;
+                        self.retext();
+                        return;
+                    }
+                    crate::stash::plugins::set_typed(&p.id, &s.name, text);
+                }
+                self.done = true;
                 return;
             }
             // A page to scrape: hand it to the sources page, which scrapes it.
@@ -315,6 +370,8 @@ fn label_of(target: TextTarget, kind: crate::stash::edit::ItemKind) -> &'static 
         TextTarget::Marker(MarkerField::Title, _) => msg::settings_stash_edit_marker_title(),
         TextTarget::Marker(MarkerField::Time, _) => msg::settings_stash_edit_marker_time(),
         TextTarget::ScrapeUrl => msg::settings_stash_edit_page_url(),
+        // Titled with the setting's own label (see `TextEditScreen::new`).
+        TextTarget::PluginSetting(..) => "",
     }
 }
 

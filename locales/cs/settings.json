@@ -509,5 +509,22 @@
   "settings.stash_server.inside": "Složky uvnitř",
   "settings.stash_server.browse_copy": "Otevřete složku a přidejte ji. Stash v ní hledá videa a obrázky.",
   "settings.stash_server.already": "Tato složka už je v knihovně.",
-  "settings.stash_server.browse_failed": "Tuto složku nešlo načíst."
+  "settings.stash_server.browse_failed": "Tuto složku nešlo načíst.",
+  "settings.stash_plugins.title": "Pluginy",
+  "settings.stash_plugins.detail": "Zapínejte pluginy, měňte nastavení, spouštějte úlohy.",
+  "settings.stash_plugins.copy": "Vyberte plugin a zapněte ho, změňte nastavení nebo spusťte úlohy.",
+  "settings.stash_plugins.none": "Ve Stash nejsou žádné pluginy. Přidejte je ve webovém rozhraní a znovu načtěte.",
+  "settings.stash_plugins.installed": "Nainstalované",
+  "settings.stash_plugins.reload": "Znovu načíst pluginy",
+  "settings.stash_plugins.reload_detail": "Po přidání nebo změně na serveru.",
+  "settings.stash_plugins.on": "Zapnuto",
+  "settings.stash_plugins.off": "Vypnuto",
+  "settings.stash_plugins.enabled": "Zapnuto",
+  "settings.stash_plugins.version": "Verze {version}",
+  "settings.stash_plugins.tasks": "Úlohy",
+  "settings.stash_plugins.settings": "Nastavení",
+  "settings.stash_plugins.started": "{task} spuštěna. Úlohy knihovny ukazují průběh.",
+  "settings.stash_plugins.run_failed": "Úloha se nespustila. Zkontrolujte, že plugin je zapnutý a Stash běží.",
+  "settings.stash_plugins.not_a_number": "Toto nastavení vyžaduje číslo.",
+  "settings.stash_plugins.number_hint": "Zadejte číslo, nebo nechte prázdné pro vymazání."
 }

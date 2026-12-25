@@ -2035,5 +2035,79 @@
   "settings.stash_server.browse_failed": {
     "value": "That folder could not be read.",
     "description": "Browse page text when a folder could not be read"
+  },
+  "settings.stash_plugins.title": {
+    "value": "Plugins",
+    "description": "Settings row and page title: the Stash server's plugins"
+  },
+  "settings.stash_plugins.detail": {
+    "value": "Turn plugins on or off, change their settings, run their tasks.",
+    "description": "Settings row detail for Plugins"
+  },
+  "settings.stash_plugins.copy": {
+    "value": "Choose a plugin to turn it on or off, change its settings or run its tasks.",
+    "description": "Plugins page text"
+  },
+  "settings.stash_plugins.none": {
+    "value": "No plugins are installed in Stash. Add them in Stash's web interface, then reload.",
+    "description": "Plugins page text when none are installed"
+  },
+  "settings.stash_plugins.installed": {
+    "value": "Installed",
+    "description": "Plugins page section"
+  },
+  "settings.stash_plugins.reload": {
+    "value": "Reload plugins",
+    "description": "Plugins page row: re-read plugin files"
+  },
+  "settings.stash_plugins.reload_detail": {
+    "value": "After adding or changing one on the server.",
+    "description": "Row detail"
+  },
+  "settings.stash_plugins.on": {
+    "value": "On",
+    "description": "Plugin state"
+  },
+  "settings.stash_plugins.off": {
+    "value": "Off",
+    "description": "Plugin state"
+  },
+  "settings.stash_plugins.enabled": {
+    "value": "Turned on",
+    "description": "Plugin page row: the plugin is turned on"
+  },
+  "settings.stash_plugins.version": {
+    "value": "Version {version}",
+    "description": "Plugin page row detail: its version",
+    "args": {
+      "version": "str"
+    }
+  },
+  "settings.stash_plugins.tasks": {
+    "value": "Tasks",
+    "description": "Plugin page section"
+  },
+  "settings.stash_plugins.settings": {
+    "value": "Settings",
+    "description": "Plugin page section"
+  },
+  "settings.stash_plugins.started": {
+    "value": "{task} started. Library tasks shows how it is going.",
+    "description": "Plugin page text after a task started",
+    "args": {
+      "task": "str"
+    }
+  },
+  "settings.stash_plugins.run_failed": {
+    "value": "The task did not start. Check that the plugin is on and Stash is running.",
+    "description": "Plugin page text when a task did not start"
+  },
+  "settings.stash_plugins.not_a_number": {
+    "value": "That setting takes a number.",
+    "description": "Plugin page text when a number setting got text"
+  },
+  "settings.stash_plugins.number_hint": {
+    "value": "Type a number, or leave it empty to clear it.",
+    "description": "Text editor line for a plugin's number setting"
   }
 }

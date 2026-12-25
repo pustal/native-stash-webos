@@ -497,5 +497,22 @@
   "settings.stash_server.inside": "其中的資料夾",
   "settings.stash_server.browse_copy": "開啟一個資料夾，然後新增。Stash 會掃描其中的影片和圖片。",
   "settings.stash_server.already": "此資料夾已在媒體庫中。",
-  "settings.stash_server.browse_failed": "無法讀取該資料夾。"
+  "settings.stash_server.browse_failed": "無法讀取該資料夾。",
+  "settings.stash_plugins.title": "外掛",
+  "settings.stash_plugins.detail": "開關外掛、變更其設定、執行其工作。",
+  "settings.stash_plugins.copy": "選擇外掛以開關它、變更設定或執行工作。",
+  "settings.stash_plugins.none": "Stash 中沒有安裝外掛。請在網頁介面新增後重新載入。",
+  "settings.stash_plugins.installed": "已安裝",
+  "settings.stash_plugins.reload": "重新載入外掛",
+  "settings.stash_plugins.reload_detail": "在伺服器上新增或變更外掛後。",
+  "settings.stash_plugins.on": "開",
+  "settings.stash_plugins.off": "關",
+  "settings.stash_plugins.enabled": "已啟用",
+  "settings.stash_plugins.version": "版本 {version}",
+  "settings.stash_plugins.tasks": "工作",
+  "settings.stash_plugins.settings": "設定",
+  "settings.stash_plugins.started": "{task} 已開始。媒體庫工作中可查看進度。",
+  "settings.stash_plugins.run_failed": "工作未開始。請確認外掛已啟用且 Stash 正在執行。",
+  "settings.stash_plugins.not_a_number": "該設定需要數字。",
+  "settings.stash_plugins.number_hint": "輸入數字，或留空以清除。"
 }

@@ -122,6 +122,10 @@ pub(crate) enum SettingsPage {
     BrowseFolder,
     /// A transcode size or the parallel-task count (`screens::stash_server`).
     ServerChoice(super::stash_server::ServerChoice),
+    /// The Stash server's plugins (`screens::stash_plugins`).
+    StashPlugins,
+    /// One plugin, by position in the list (`screens::stash_plugins`).
+    Plugin(u32),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -208,6 +212,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::ServerFolder(_) => 126,
             SettingsPage::BrowseFolder => 127,
             SettingsPage::ServerChoice(_) => 128,
+            SettingsPage::StashPlugins => 129,
+            SettingsPage::Plugin(_) => 130,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -249,7 +255,9 @@ impl LogicalState for SettingsPage {
             | SettingsPage::PinLock
             | SettingsPage::StashServer
             | SettingsPage::BrowseFolder
-            | SettingsPage::ServerFolder(_) => 0,
+            | SettingsPage::ServerFolder(_)
+            | SettingsPage::StashPlugins
+            | SettingsPage::Plugin(_) => 0,
             SettingsPage::ServerChoice(which) => *which as u8,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
@@ -267,7 +275,7 @@ impl LogicalState for SettingsPage {
             w.u8(id.kind as u8).u64(id.id);
         }
         // A folder page is its folder's.
-        if let SettingsPage::ServerFolder(i) = self {
+        if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) = self {
             w.u32(*i);
         }
         // …and the marker its own page's (and a marker tag search's).
@@ -306,6 +314,8 @@ impl LogicalState for SettingsPage {
             SettingsPage::ServerFolder(_) => "stash-folder",
             SettingsPage::BrowseFolder => "stash-browse",
             SettingsPage::ServerChoice(_) => "stash-choice",
+            SettingsPage::StashPlugins => "stash-plugins",
+            SettingsPage::Plugin(_) => "stash-plugin",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -495,6 +505,8 @@ mod tests {
             SettingsPage::ServerFolder(0),
             SettingsPage::BrowseFolder,
             SettingsPage::ServerChoice(super::super::stash_server::ServerChoice::ParallelTasks),
+            SettingsPage::StashPlugins,
+            SettingsPage::Plugin(0),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

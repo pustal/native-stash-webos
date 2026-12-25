@@ -505,5 +505,22 @@
   "settings.stash_server.inside": "Carpetas dentro",
   "settings.stash_server.browse_copy": "Abre una carpeta y añádela. Stash buscará vídeos e imágenes en ella.",
   "settings.stash_server.already": "Esta carpeta ya está en la biblioteca.",
-  "settings.stash_server.browse_failed": "No se pudo leer esa carpeta."
+  "settings.stash_server.browse_failed": "No se pudo leer esa carpeta.",
+  "settings.stash_plugins.title": "Plugins",
+  "settings.stash_plugins.detail": "Activa plugins, cambia sus ajustes, ejecuta sus tareas.",
+  "settings.stash_plugins.copy": "Elige un plugin para activarlo, cambiar sus ajustes o ejecutar sus tareas.",
+  "settings.stash_plugins.none": "No hay plugins instalados en Stash. Añádelos en su interfaz web y recarga.",
+  "settings.stash_plugins.installed": "Instalados",
+  "settings.stash_plugins.reload": "Recargar plugins",
+  "settings.stash_plugins.reload_detail": "Tras añadir o cambiar uno en el servidor.",
+  "settings.stash_plugins.on": "Activado",
+  "settings.stash_plugins.off": "Desactivado",
+  "settings.stash_plugins.enabled": "Activado",
+  "settings.stash_plugins.version": "Versión {version}",
+  "settings.stash_plugins.tasks": "Tareas",
+  "settings.stash_plugins.settings": "Ajustes",
+  "settings.stash_plugins.started": "{task} iniciada. Tareas de la biblioteca muestra cómo va.",
+  "settings.stash_plugins.run_failed": "La tarea no se inició. Comprueba que el plugin está activado y Stash en marcha.",
+  "settings.stash_plugins.not_a_number": "Ese ajuste necesita un número.",
+  "settings.stash_plugins.number_hint": "Escribe un número, o déjalo vacío para borrarlo."
 }

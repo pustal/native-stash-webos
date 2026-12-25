@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.12.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks, changes its library folders and transcoding and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.13.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks, changes its library folders, transcoding and plugins and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
@@ -26,9 +26,10 @@ Native Stash is **early**. Version 0.12.0 signs in, browses every part of a Stas
 | 10 | Editing performers, studios and tags | **0.10.0** |
 | 11 | Scraping scenes and galleries | **0.11.0** |
 | 12 | Stash server settings: library folders, transcoding, parallel tasks | **0.12.0** |
-| 13 | Stash server settings: plugins | next |
-| 14 | Stash server settings: security (username, password, API key) | after that |
-| 15 | Stash server settings: the rest (paths, previews, DLNA, logs, database) | after that |
+| 13 | Plugins: on or off, their settings, their tasks | **0.13.0** |
+| 14 | Packages (install, update and remove scrapers and plugins) and stash-box servers | next |
+| 15 | Stash server settings: security (username, password, API key) | after that |
+| 16 | Identify and task options; the rest of the server settings (paths, previews, DLNA, logs, database) | after that |
 
 Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
 
@@ -58,6 +59,7 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
   - saves your resume point and play count back to Stash (see [Progress tracking](#progress-tracking))
 - **Library tasks** (Settings → Stash server → Library tasks): **Scan for new files**, **Generate**, **Auto tag** and **Clean** run on your Stash server, with the options saved in Stash's own Tasks page; a status line follows the running task, and **Stop** stops it. Clean asks for a second OK first, because it removes entries from the database.
 - **Server settings** (Settings → Stash server → Server settings): your Stash server's own **library folders** (add one by browsing the server's folders, choose whether it is scanned for videos, images or both, or remove it; its files stay on the disk), the **largest generated** and **largest live transcode** sizes, **hardware acceleration** and **parallel tasks**. Each change is saved in Stash at once, and shared with its web interface.
+- **Plugins** (Settings → Stash server → Plugins): every plugin installed in your Stash, on or off. Open one to **turn it on or off**, **run its tasks** (they run on Stash's job queue, so Library tasks shows how they are going) and change **its own settings**: a yes/no setting is a switch, and a number or text is typed on the TV's keyboard (a number setting refuses anything else). **Reload plugins** picks up one added or changed on the server.
 - **Editing scenes**: the pencil disc on a scene's page opens its editor. Change the **title, date, studio code, director and description** (typed on the TV's keyboard), the **rating** (half stars), the **O-count** and **Organized**; its **studio, performers and tags** (find one by typing part of its name, or create it when Stash has none of that name; OK on one removes it); its **markers** (add one at a typed time with a title and a tag, change any of them, or delete it); or **delete** the scene, with or without its file (a second OK confirms). Every change is saved to Stash at once, and the scene's page shows it when you close the editor.
 - **Editing galleries and groups**: the same pencil on a gallery's or group's page opens its editor. A gallery has a scene's fields with a **photographer** in place of the director, and no O-count or markers. A group has its **name, aliases**, date, director, **synopsis**, rating, studio and tags. Either can be deleted (a gallery with or without its file; a group's scenes stay).
 - **Editing performers, studios and tags**: the pencil on a performer's, studio's or tag's collection page opens its editor. A performer has a name, disambiguation, aliases (typed as one line, separated by commas), **gender**, birth and death dates, country, height, details, rating, **favourite** and tags; a studio a name, aliases, details, rating, favourite, **parent studio** and tags; a tag a name, aliases, description and favourite. Each can be deleted; its scenes stay.

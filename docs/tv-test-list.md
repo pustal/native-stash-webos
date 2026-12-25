@@ -223,3 +223,17 @@ TV: · webOS:
 - [ ] A transcode size and parallel tasks open on the current value; choosing
       one saves it.
 - [ ] Hardware acceleration turns on and off.
+
+## 0.13.0 — plugins
+
+TV: · webOS:
+
+- [ ] Settings → Stash server has *Plugins*; it lists your plugins, On or Off.
+- [ ] A plugin's page shows its description, version, tasks and settings.
+- [ ] ★ Running one of its tasks says it started; *Library tasks* shows it running.
+- [ ] Turning the plugin off dims its tasks; the list then says Off.
+- [ ] A yes/no setting switches; a text setting opens the keyboard on its value
+      and saves.
+- [ ] A number setting refuses letters in the keyboard; a number saves; empty
+      clears it.
+- [ ] *Reload plugins* still lists them afterwards.

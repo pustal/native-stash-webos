@@ -509,5 +509,22 @@
   "settings.stash_server.inside": "Папки внутри",
   "settings.stash_server.browse_copy": "Откройте папку и добавьте её. Stash ищет в ней видео и изображения.",
   "settings.stash_server.already": "Эта папка уже в библиотеке.",
-  "settings.stash_server.browse_failed": "Не удалось прочитать эту папку."
+  "settings.stash_server.browse_failed": "Не удалось прочитать эту папку.",
+  "settings.stash_plugins.title": "Плагины",
+  "settings.stash_plugins.detail": "Включайте плагины, меняйте настройки, запускайте задачи.",
+  "settings.stash_plugins.copy": "Выберите плагин, чтобы включить его, изменить настройки или запустить задачи.",
+  "settings.stash_plugins.none": "В Stash нет плагинов. Добавьте их в веб-интерфейсе и перезагрузите.",
+  "settings.stash_plugins.installed": "Установленные",
+  "settings.stash_plugins.reload": "Перезагрузить плагины",
+  "settings.stash_plugins.reload_detail": "После добавления или изменения на сервере.",
+  "settings.stash_plugins.on": "Вкл.",
+  "settings.stash_plugins.off": "Выкл.",
+  "settings.stash_plugins.enabled": "Включён",
+  "settings.stash_plugins.version": "Версия {version}",
+  "settings.stash_plugins.tasks": "Задачи",
+  "settings.stash_plugins.settings": "Настройки",
+  "settings.stash_plugins.started": "{task} запущена. «Задачи библиотеки» показывают ход.",
+  "settings.stash_plugins.run_failed": "Задача не запустилась. Проверьте, что плагин включён и Stash работает.",
+  "settings.stash_plugins.not_a_number": "Эта настройка требует число.",
+  "settings.stash_plugins.number_hint": "Введите число или оставьте пустым, чтобы очистить."
 }
