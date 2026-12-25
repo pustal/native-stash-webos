@@ -47,6 +47,9 @@ pub(crate) enum TextTarget {
     /// A field of the stash-box server being added (`stash::stash_box`'s draft). The argument's
     /// item is not used; OK puts the text in the draft. An API key is drawn as dots.
     StashBox(crate::stash::stash_box::Field),
+    /// A field of the username and password being set (`stash::security`'s draft). The item is
+    /// not used; OK puts the text in the draft. Passwords are drawn as dots, and open empty.
+    Credential(crate::stash::security::Field),
 }
 
 impl TextTarget {
@@ -60,6 +63,7 @@ impl TextTarget {
             TextTarget::ScrapeUrl => 30,
             TextTarget::PluginSetting(..) => 31,
             TextTarget::StashBox(field) => 32 + field as u8,
+            TextTarget::Credential(field) => 40 + field as u8,
         }
     }
 }
@@ -76,6 +80,11 @@ impl TextEditArg {
     pub(crate) fn plugin_setting(plugin: u32, setting: u32) -> Self {
         // No Stash item is edited: the item is a placeholder the plugin target never reads.
         TextEditArg { item: Item::scene(0), target: TextTarget::PluginSetting(plugin, setting) }
+    }
+
+    /// Field `field` of the username and password being set.
+    pub(crate) fn credential(field: crate::stash::security::Field) -> Self {
+        TextEditArg { item: Item::scene(0), target: TextTarget::Credential(field) }
     }
 
     /// Field `field` of the stash-box server being added.
@@ -157,11 +166,15 @@ impl TextEditScreen {
             TextTarget::Marker(field, marker) => marker_text(&fields, arg.item, field, marker),
             TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map(|(p, s)| p.text(&s)).unwrap_or_default(),
             TextTarget::StashBox(field) => crate::stash::stash_box::draft().get(field).to_string(),
+            // A password is typed afresh each time; the username opens on itself.
+            TextTarget::Credential(field) if field.secret() => String::new(),
+            TextTarget::Credential(field) => crate::stash::security::draft().get(field).to_string(),
         };
         // A plugin setting is titled with its own label, under its plugin's name.
         let (title, above) = match arg.target {
             TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map_or_else(Default::default, |(p, s)| (s.label, p.name)),
             TextTarget::StashBox(field) => (crate::screens::registry::stash_box_field_label(field).to_string(), msg::settings_stash_boxes_add().to_string()),
+            TextTarget::Credential(field) => (crate::screens::registry::credential_label(field).to_string(), msg::settings_stash_security_title().to_string()),
             _ => (label_of(arg.target, arg.item.kind).to_string(), fields.name().to_string()),
         };
         let mut s = Self {
@@ -244,6 +257,12 @@ impl TextEditScreen {
                     }
                     crate::stash::plugins::set_typed(&p.id, &s.name, text);
                 }
+                self.done = true;
+                return;
+            }
+            // A username or password: into the draft the credentials page shows.
+            TextTarget::Credential(field) => {
+                crate::stash::security::set_draft(field, text);
                 self.done = true;
                 return;
             }
@@ -361,7 +380,12 @@ impl TextEditScreen {
         let text = self.buffer.text();
         let caret = self.buffer.caret();
         // An API key is drawn as one dot per character, like a password field.
-        let shown = if self.arg.target == TextTarget::StashBox(crate::stash::stash_box::Field::ApiKey) {
+        let secret = match self.arg.target {
+            TextTarget::StashBox(field) => field == crate::stash::stash_box::Field::ApiKey,
+            TextTarget::Credential(field) => field.secret(),
+            _ => false,
+        };
+        let shown = if secret {
             let dots = |s: &str| "\u{2022}".repeat(s.chars().count());
             format!("{}\u{2502}{}", dots(&text[..caret]), dots(&text[caret..]))
         } else {
@@ -397,6 +421,7 @@ fn label_of(target: TextTarget, kind: crate::stash::edit::ItemKind) -> &'static 
         // Titled with the setting's own label (see `TextEditScreen::new`).
         TextTarget::PluginSetting(..) => "",
         TextTarget::StashBox(field) => crate::screens::registry::stash_box_field_label(field),
+        TextTarget::Credential(field) => crate::screens::registry::credential_label(field),
     }
 }
 

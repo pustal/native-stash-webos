@@ -765,3 +765,50 @@ fn live_stash_box_refuse_list_and_remove() {
     let back = stash_box::remove(c, &test.endpoint).expect("it removes");
     assert_eq!(back, before, "the list is as it was, every other key kept");
 }
+
+/// Security, against a server whose username and password are `STASH_USER`/`STASH_PASSWORD`:
+/// the same username and password saved again and signed in with (the key the TV goes on with
+/// works); a new key made (it works, the old one is refused); the password removed (no key is
+/// needed); and the username and password put back, signed in with
+/// from a client that sends no key. **This changes the server's API key**, so it runs only with
+/// `STASH_SECURITY_TEST=1`, and writes the key it leaves the server with to `STASH_KEY_OUT` (a
+/// file path) when set. It prints no key.
+#[test]
+#[ignore]
+fn live_security_credentials_new_key_and_no_password() {
+    use super::security;
+    if std::env::var("STASH_SECURITY_TEST").as_deref() != Ok("1") {
+        eprintln!("STASH_SECURITY_TEST unset — skipping (it changes the server's API key)");
+        return;
+    }
+    let (Ok(user), Ok(password)) = (std::env::var("STASH_USER"), std::env::var("STASH_PASSWORD")) else {
+        eprintln!("STASH_USER / STASH_PASSWORD unset — skipping");
+        return;
+    };
+    let l = need_live!();
+    let c = &l.client;
+    // The sign-in form goes through libcurl, which the app starts at boot.
+    assert!(nj_net::net::global_init(), "libcurl starts");
+    let works = |token: &str| super::graphql::query(c, token, "{ version { version } }", serde_json::json!({})).is_ok();
+    assert_eq!(security::username(c).expect("the username reads"), user);
+    let first = security::set_credentials(c, &user, &password).expect("the same credentials save and sign in");
+    assert!(works(&first));
+    c.set_token(&first);
+    let second = security::new_key(c).expect("a new key is made");
+    assert_ne!(second, first);
+    assert!(works(&second) && !works(&first), "the new key works, the old one no longer");
+    c.set_token(&second);
+    let none = security::remove_credentials(c).expect("the password is removed");
+    assert_eq!(none, super::NO_PASSWORD);
+    assert!(works(&none), "no password: no key needed");
+    c.set_token(&none);
+    assert_eq!(security::username(c).unwrap(), "");
+    let back = security::set_credentials(c, &user, &password).expect("the credentials are put back");
+    assert!(works(&back));
+    assert!(!works(&none), "a password again: a key is needed");
+    if let Ok(path) = std::env::var("STASH_KEY_OUT") {
+        std::fs::write(path, &back).expect("the new key is written out");
+    }
+    eprintln!("the server's API key changed during this test");
+}
+

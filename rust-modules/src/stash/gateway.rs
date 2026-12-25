@@ -285,19 +285,25 @@ fn authenticate(ctx: &Ctx<'_>, req: &Request) -> Answer {
 /// The API key of the account `username`/`password` signs in to, or `None` when Stash refused
 /// them. An account that never made a key gets one now, as Stash → Settings → Security would.
 fn key_for_password(ctx: &Ctx<'_>, username: &str, password: &str) -> Result<Option<String>, GqlError> {
+    key_for(ctx.client, username, password)
+}
+
+/// [`key_for_password`] on any client of the server: also how the security page (`stash::security`)
+/// gets the key this TV goes on with after the username or password changed. **Blocking.**
+pub(crate) fn key_for(client: &Client, username: &str, password: &str) -> Result<Option<String>, GqlError> {
     let form = sign_in_form(username, password);
     let headers = ["Content-Type: application/x-www-form-urlencoded", "Accept: */*"];
-    let (code, cookies) = ctx.client.stash_sign_in("/login", &headers, form.as_bytes()).ok_or(GqlError::Transport)?;
+    let (code, cookies) = client.stash_sign_in("/login", &headers, form.as_bytes()).ok_or(GqlError::Transport)?;
     let Some(cookie) = session_cookie(&cookies) else {
         nj_base::eventlog::log(&format!("stash: the sign-in page refused the username and password (status {code})"));
         return Ok(None);
     };
-    let data = graphql::query_with_cookie(ctx.client, &cookie, queries::ACCOUNT_KEY, json!({}))?;
+    let data = graphql::query_with_cookie(client, &cookie, queries::ACCOUNT_KEY, json!({}))?;
     if let Some(key) = text(&data["configuration"]["general"], "apiKey").filter(|k| !k.is_empty()) {
         return Ok(Some(key.to_string()));
     }
     nj_base::eventlog::log("stash: the account has no API key yet; making one");
-    let made = graphql::query_with_cookie(ctx.client, &cookie, queries::GENERATE_KEY, json!({}))?;
+    let made = graphql::query_with_cookie(client, &cookie, queries::GENERATE_KEY, json!({}))?;
     Ok(made["generateAPIKey"].as_str().filter(|k| !k.is_empty()).map(str::to_string))
 }
 

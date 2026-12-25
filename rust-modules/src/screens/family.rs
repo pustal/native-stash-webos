@@ -138,6 +138,10 @@ pub(crate) enum SettingsPage {
     StashBox(u32),
     /// Adding a stash-box server (`screens::stash_boxes`).
     AddStashBox,
+    /// The server's username, password and API key (`screens::stash_security`).
+    StashSecurity,
+    /// Setting or changing the username and password (`screens::stash_security`).
+    StashCredentials,
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -232,6 +236,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::StashBoxes => 134,
             SettingsPage::StashBox(_) => 135,
             SettingsPage::AddStashBox => 136,
+            SettingsPage::StashSecurity => 137,
+            SettingsPage::StashCredentials => 138,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -278,7 +284,9 @@ impl LogicalState for SettingsPage {
             | SettingsPage::Plugin(_)
             | SettingsPage::StashBoxes
             | SettingsPage::StashBox(_)
-            | SettingsPage::AddStashBox => 0,
+            | SettingsPage::AddStashBox
+            | SettingsPage::StashSecurity
+            | SettingsPage::StashCredentials => 0,
             SettingsPage::Packages(kind) | SettingsPage::InstalledPackage(kind, _) | SettingsPage::PackageSource(kind, _) => *kind as u8,
             SettingsPage::ServerChoice(which) => *which as u8,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
@@ -345,6 +353,8 @@ impl LogicalState for SettingsPage {
             SettingsPage::StashBoxes => "stash-boxes",
             SettingsPage::StashBox(_) => "stash-box",
             SettingsPage::AddStashBox => "stash-box-add",
+            SettingsPage::StashSecurity => "stash-security",
+            SettingsPage::StashCredentials => "stash-credentials",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -542,6 +552,8 @@ mod tests {
             SettingsPage::StashBoxes,
             SettingsPage::StashBox(0),
             SettingsPage::AddStashBox,
+            SettingsPage::StashSecurity,
+            SettingsPage::StashCredentials,
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

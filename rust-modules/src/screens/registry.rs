@@ -730,6 +730,8 @@ pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
 pub(crate) use crate::screens::stash_edit::label_of as field_label;
 /// A stash-box draft field's label, for the text editor's title (`screens::stash_boxes`).
 pub(crate) use crate::screens::stash_boxes::field_label as stash_box_field_label;
+/// A username/password field's label, for the text editor's title (`screens::stash_security`).
+pub(crate) use crate::screens::stash_security::field_label as credential_label;
 /// The text editor's argument, named here so a scene's editor can ask for it.
 pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 

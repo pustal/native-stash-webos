@@ -2309,5 +2309,112 @@
   "settings.stash_boxes.bad_key": {
     "value": "The server refused that API key. Check it on your account page there.",
     "description": "Add page text when the server refused the API key"
+  },
+  "settings.stash_security.title": {
+    "value": "Security",
+    "description": "Settings row and page title"
+  },
+  "settings.stash_security.detail": {
+    "value": "Stash's username, password and API key.",
+    "description": "Settings row detail"
+  },
+  "settings.stash_security.sign_in": {
+    "value": "Sign-in",
+    "description": "Security page section"
+  },
+  "settings.stash_security.set": {
+    "value": "Set a username and password",
+    "description": "Security row when Stash has no password"
+  },
+  "settings.stash_security.set_detail": {
+    "value": "Stash then asks for them; this TV signs in again by itself.",
+    "description": "Row detail"
+  },
+  "settings.stash_security.change": {
+    "value": "Change username and password",
+    "description": "Security row when Stash has a password"
+  },
+  "settings.stash_security.change_detail": {
+    "value": "This TV signs in again by itself.",
+    "description": "Row detail"
+  },
+  "settings.stash_security.new_key": {
+    "value": "Make a new API key",
+    "description": "Security row"
+  },
+  "settings.stash_security.new_key_detail": {
+    "value": "The old key stops working; other apps need the new one.",
+    "description": "Row detail"
+  },
+  "settings.stash_security.remove": {
+    "value": "Remove the password",
+    "description": "Security row"
+  },
+  "settings.stash_security.remove_detail": {
+    "value": "Anyone on your network can then open Stash.",
+    "description": "Row detail"
+  },
+  "settings.stash_security.no_password": {
+    "value": "Stash has no password: anyone on your network can open it.",
+    "description": "Security page text when Stash has no password"
+  },
+  "settings.stash_security.confirm_remove": {
+    "value": "Press OK again to remove the password. Anyone on your network can then open Stash.",
+    "description": "Text asking to confirm removal"
+  },
+  "settings.stash_security.confirm_key": {
+    "value": "Press OK again for a new key. This TV switches to it; other apps need it typed in again.",
+    "description": "Text asking to confirm a new key"
+  },
+  "settings.stash_security.removed": {
+    "value": "The password was removed. This TV carries on without one.",
+    "description": "Text after the password was removed"
+  },
+  "settings.stash_security.key_made": {
+    "value": "A new API key was made, and this TV now uses it.",
+    "description": "Text after a new key was made"
+  },
+  "settings.stash_security.username": {
+    "value": "Username",
+    "description": "Credentials field"
+  },
+  "settings.stash_security.password": {
+    "value": "New password",
+    "description": "Credentials field"
+  },
+  "settings.stash_security.again": {
+    "value": "Password again",
+    "description": "Credentials field"
+  },
+  "settings.stash_security.save": {
+    "value": "Save",
+    "description": "Credentials button"
+  },
+  "settings.stash_security.save_detail": {
+    "value": "Stash asks for these from now on.",
+    "description": "Row detail"
+  },
+  "settings.stash_security.credentials_title": {
+    "value": "Username and password",
+    "description": "Credentials page title"
+  },
+  "settings.stash_security.credentials_copy": {
+    "value": "Type the username, then the new password twice.",
+    "description": "Credentials page text"
+  },
+  "settings.stash_security.mismatch": {
+    "value": "The two passwords are not the same.",
+    "description": "Credentials text when passwords differ"
+  },
+  "settings.stash_security.signed_out": {
+    "value": "Saved in Stash, but this TV could not sign in with them. Sign in again from the sign-in screen.",
+    "description": "Credentials text when saved but sign-in failed"
+  },
+  "settings.stash_security.has_password": {
+    "value": "Stash asks for a password (user “{name}”).",
+    "description": "Security page text when Stash has a password",
+    "args": {
+      "name": "str"
+    }
   }
 }

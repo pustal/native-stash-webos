@@ -478,6 +478,8 @@ fn mount_page(
         SettingsPage::StashBoxes => Box::new(super::stash_boxes::BoxesPage::new(entry)),
         SettingsPage::StashBox(i) => Box::new(super::stash_boxes::BoxPage::new(entry, i)),
         SettingsPage::AddStashBox => Box::new(super::stash_boxes::AddBoxPage::new(entry)),
+        SettingsPage::StashSecurity => Box::new(super::stash_security::SecurityPage::new(entry)),
+        SettingsPage::StashCredentials => Box::new(super::stash_security::CredentialsPage::new(entry)),
         SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
         SettingsPage::EditItem(id) => Box::new(super::stash_edit::EditItemPage::new(entry, id)),
         SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
@@ -1000,6 +1002,8 @@ enum RootId {
     StashScrapers,
     /// Stash-box servers (`screens::stash_boxes`).
     StashBoxes,
+    /// The server's username, password and API key (`screens::stash_security`).
+    StashSecurity,
     /// The PIN lock (`screens::pin_lock_page`).
     PinLock,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
@@ -1035,6 +1039,7 @@ impl FormId for RootId {
             RootId::StashPlugins => 18,
             RootId::StashScrapers => 19,
             RootId::StashBoxes => 20,
+            RootId::StashSecurity => 21,
             RootId::PinLock => 16,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
@@ -1337,6 +1342,14 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             Action::Door,
             Row::new(nj_platform::i18n::msg::settings_stash_boxes_title())
                 .detail(nj_platform::i18n::msg::settings_stash_boxes_detail())
+                .chevron(true),
+        )
+        .item(
+            RootId::StashSecurity,
+            RowKind::Nav(SettingsPage::StashSecurity),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_stash_security_title())
+                .detail(nj_platform::i18n::msg::settings_stash_security_detail())
                 .chevron(true),
         );
     let has_plaintext = signed_in && !inputs.plaintext.is_empty();

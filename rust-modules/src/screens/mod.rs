@@ -48,6 +48,7 @@ pub(crate) mod stash_edit;
 pub(crate) mod stash_boxes;
 pub(crate) mod stash_packages;
 pub(crate) mod stash_plugins;
+pub(crate) mod stash_security;
 pub(crate) mod stash_server;
 pub(crate) mod stash_tasks;
 pub(crate) mod text_edit;

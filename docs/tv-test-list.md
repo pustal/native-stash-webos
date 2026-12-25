@@ -254,3 +254,19 @@ TV: · webOS:
       shows as dots); a scene can then be scraped from StashDB.
 - [ ] A wrong key is refused with a message; nothing is added.
 - [ ] Removing a server asks for a second OK.
+
+## 0.15.0 — username, password and API key
+
+TV: · webOS:
+
+- [ ] Settings → Stash server has *Security*; it says whether Stash asks for a
+      password.
+- [ ] *Change username and password*: passwords show as dots; a different
+      repeat says so and *Save* stays dimmed.
+- [ ] ★ Saving keeps the app working; close and reopen it: it opens to Home.
+- [ ] ★ *Make a new API key* (second OK): the app keeps working, and after a
+      restart still opens to Home. Other apps using the old key stop working.
+- [ ] *Remove the password* (second OK): the app keeps working, and after a
+      restart still opens; Stash's web page opens without signing in.
+- [ ] *Set a username and password* from there brings the password back; the
+      app keeps working after a restart.
