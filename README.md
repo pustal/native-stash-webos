@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.10.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, runs Stash's library tasks and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.11.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
 
 | Stage | What | State |
 | --- | --- | --- |
@@ -24,8 +24,8 @@ Native Stash is **early**. Version 0.10.0 signs in, browses every part of a Stas
 | 8 | A scene's markers | **0.8.0** |
 | 9 | Editing galleries and groups | **0.9.0** |
 | 10 | Editing performers, studios and tags | **0.10.0** |
-| 11 | Scraping | next |
-| 12 | Stash server settings | after that |
+| 11 | Scraping scenes and galleries | **0.11.0** |
+| 12 | Stash server settings | next |
 
 Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
 
@@ -57,6 +57,7 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
 - **Editing scenes**: the pencil disc on a scene's page opens its editor. Change the **title, date, studio code, director and description** (typed on the TV's keyboard), the **rating** (half stars), the **O-count** and **Organized**; its **studio, performers and tags** (find one by typing part of its name, or create it when Stash has none of that name; OK on one removes it); its **markers** (add one at a typed time with a title and a tag, change any of them, or delete it); or **delete** the scene, with or without its file (a second OK confirms). Every change is saved to Stash at once, and the scene's page shows it when you close the editor.
 - **Editing galleries and groups**: the same pencil on a gallery's or group's page opens its editor. A gallery has a scene's fields with a **photographer** in place of the director, and no O-count or markers. A group has its **name, aliases**, date, director, **synopsis**, rating, studio and tags. Either can be deleted (a gallery with or without its file; a group's scenes stay).
 - **Editing performers, studios and tags**: the pencil on a performer's, studio's or tag's collection page opens its editor. A performer has a name, disambiguation, aliases (typed as one line, separated by commas), **gender**, birth and death dates, country, height, details, rating, **favourite** and tags; a studio a name, aliases, details, rating, favourite, **parent studio** and tags; a tag a name, aliases, description and favourite. Each can be deleted; its scenes stay.
+- **Scraping**: *Scrape* at the top of a scene's or gallery's editor lists every scraper your Stash has for it, every **stash-box** server (for scenes), and **From a page URL**. What is found opens a **review**: each field it would change is a switch, on at first, and a studio, performer or tag Stash does not have yet is marked *New in Stash*. **Apply** creates those and saves what is still switched on, in one change; nothing is saved before that.
 - **PIN lock** (Settings → PIN lock): a 4-digit PIN asked for when the app opens and when it comes back from the background, typed with the remote's number keys or the on-screen keypad. After five wrong PINs it waits 30 seconds. Playback under the lock stays paused until the PIN is typed. Only a salted hash of the PIN is kept, never the digits. It keeps children and guests out; it is not encryption. If you forget the PIN, reinstall the app.
 - **Magic Remote**: point and click works alongside the D-pad.
 

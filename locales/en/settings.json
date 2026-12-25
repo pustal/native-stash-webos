@@ -1807,5 +1807,93 @@
   "settings.stash_edit.delete_item_confirm": {
     "value": "Press OK again to delete it from Stash. Its scenes stay. This cannot be undone.",
     "description": "Performer/studio/tag editor text asking to confirm a delete"
+  },
+  "settings.stash_edit.scrape": {
+    "value": "Scrape",
+    "description": "Editor row and page title: fill in details from a scraper"
+  },
+  "settings.stash_edit.scrape_detail": {
+    "value": "Fill in details from a scraper or stash-box.",
+    "description": "Editor row detail for Scrape"
+  },
+  "settings.stash_edit.scrape_copy": {
+    "value": "Choose where to look. Nothing changes until you review and apply what is found.",
+    "description": "Scrape page text"
+  },
+  "settings.stash_edit.scrape_url": {
+    "value": "From a page URL",
+    "description": "Scrape page row: scrape from a typed page address"
+  },
+  "settings.stash_edit.scrape_url_detail": {
+    "value": "A scraper that reads that site must be set up in Stash.",
+    "description": "Scrape page row detail"
+  },
+  "settings.stash_edit.page_url": {
+    "value": "Page URL",
+    "description": "Text editor title: a page address to scrape"
+  },
+  "settings.stash_edit.url_hint": {
+    "value": "Type the page's full address, then OK.",
+    "description": "Text editor line for a page address"
+  },
+  "settings.stash_edit.scraping": {
+    "value": "Scraping…",
+    "description": "Scrape page text while scraping"
+  },
+  "settings.stash_edit.scrape_nothing": {
+    "value": "That found nothing. Try another scraper.",
+    "description": "Scrape page text when the scraper found nothing"
+  },
+  "settings.stash_edit.scrape_failed": {
+    "value": "The scrape did not work. Check that Stash is running and the scraper is set up.",
+    "description": "Scrape page text when the scrape failed"
+  },
+  "settings.stash_edit.no_scrapers": {
+    "value": "Stash has no scrapers for this. Add them in Stash's settings, or try a page URL.",
+    "description": "Scrape page text when Stash has no scrapers for this"
+  },
+  "settings.stash_edit.stash_box": {
+    "value": "stash-box",
+    "description": "Scrape page row detail: the source is a stash-box server"
+  },
+  "settings.stash_edit.review": {
+    "value": "Review",
+    "description": "Scrape review page title"
+  },
+  "settings.stash_edit.review_copy": {
+    "value": "Turn off what you don't want, then apply. Missing studios, performers and tags are created.",
+    "description": "Scrape review page text"
+  },
+  "settings.stash_edit.review_nothing": {
+    "value": "The scrape found nothing new.",
+    "description": "Scrape review page text when nothing would change"
+  },
+  "settings.stash_edit.apply": {
+    "value": "Apply",
+    "description": "Scrape review row: save the kept changes"
+  },
+  "settings.stash_edit.links": {
+    "value": "Links",
+    "description": "Scrape review row: page links"
+  },
+  "settings.stash_edit.cover": {
+    "value": "Cover",
+    "description": "Scrape review row: a scene's cover image"
+  },
+  "settings.stash_edit.new_value": {
+    "value": "New",
+    "description": "Scrape review row value: there is a new one"
+  },
+  "settings.stash_edit.performer": {
+    "value": "Performer",
+    "description": "Scrape review row: a performer to add"
+  },
+  "settings.stash_edit.will_create": {
+    "value": "New in Stash",
+    "description": "Scrape review row value: this will be created in Stash"
+  },
+  "settings.stash_edit.scrape_url_failed": {
+    "value": "That page could not be scraped. Stash may have no scraper for that site.",
+    "description": "Scrape page text when scraping a typed page URL failed"
   }
 }

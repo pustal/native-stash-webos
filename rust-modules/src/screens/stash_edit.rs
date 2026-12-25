@@ -58,7 +58,7 @@ fn rating_text(rating100: Option<u32>) -> String {
 
 /// The editor's rows.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum RowId { Text(TextField), Rating, AddO, RemoveO, Organized, Favourite, Gender, Links(Link), Markers, Delete { with_file: bool } }
+enum RowId { Text(TextField), Rating, AddO, RemoveO, Organized, Favourite, Gender, Links(Link), Markers, Scrape, Delete { with_file: bool } }
 
 impl FormId for RowId {
     fn key(&self) -> RowKey {
@@ -86,6 +86,7 @@ impl FormId for RowId {
             RowId::Text(TextField::Height) => 20,
             RowId::Favourite => 21,
             RowId::Gender => 22,
+            RowId::Scrape => 23,
         })
     }
 }
@@ -193,7 +194,11 @@ fn edit_form(item: Item, fields: Option<&ItemFields>, busy: bool) -> Form<RowId,
             Row::new(files_label).detail(msg::settings_stash_edit_delete_files_detail()).destructive(true).dim(dim));
     let rating = rating.visible(kind.rated() || kind.favourable() || kind.organizable());
     let links = links.visible(kind.has_studio() || kind.has_tags());
-    Form::new().section(details).section(rating).section(links).section(delete)
+    // Scraping first: it fills in many of the rows below at once.
+    let scrape = FormSection::new("").visible(crate::stash::scrape::scrapable(kind))
+        .item(RowId::Scrape, RowKind::Nav(SettingsPage::Scrape(item)), RowId::Scrape,
+            Row::new(msg::settings_stash_edit_scrape()).detail(msg::settings_stash_edit_scrape_detail()).chevron(true).dim(dim));
+    Form::new().section(scrape).section(details).section(rating).section(links).section(delete)
 }
 
 /// Where the scene is.
@@ -356,7 +361,7 @@ impl EditItemPage {
                 return;
             }
             // `Nav` rows: the form pushed their page itself.
-            RowId::Rating | RowId::Links(_) | RowId::Markers => return,
+            RowId::Rating | RowId::Links(_) | RowId::Markers | RowId::Scrape => return,
             // Deleting asks first: the first OK explains, a second on the same row deletes.
             RowId::Delete { with_file } if self.state.notice != (Notice::ConfirmDelete { with_file }) => {
                 self.state.notice = Notice::ConfirmDelete { with_file };
@@ -688,7 +693,8 @@ mod tests {
         let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
         form.set(edit_form(Item::scene(7), Some(&item()), false), None);
         let keys: Vec<u32> = (0..20).filter_map(|i| form.key_at(i)).map(|k| k.0).collect();
-        assert_eq!(keys, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 12, 13]);
+        // Scrape (23) comes first: it fills in many rows at once.
+        assert_eq!(keys, [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 12, 13]);
         let rows = form.table.sections.iter().flat_map(|s| s.rows.iter()).map(|r| r.label.clone()).collect::<Vec<_>>();
         assert!(rows.contains(&msg::settings_stash_edit_rating().to_string()));
     }
@@ -701,8 +707,8 @@ mod tests {
             (0..30).filter_map(|i| form.key_at(i)).map(|k| k.0).collect()
         };
         // A gallery: a photographer, no O-count, no markers, and both deletes.
-        assert_eq!(keys(Item::gallery(1)), [0, 1, 2, 15, 4, 5, 8, 9, 10, 11, 12, 13]);
-        // A group: a name and aliases, no Organized, no performers, one delete (no files).
+        assert_eq!(keys(Item::gallery(1)), [23, 0, 1, 2, 15, 4, 5, 8, 9, 10, 11, 12, 13]);
+        // A group: no Scrape, a name and aliases, no Organized, no performers, one delete (no files).
         assert_eq!(keys(Item::group(1)), [0, 16, 1, 3, 4, 5, 9, 11, 12]);
         assert_eq!(label_of(TextField::Title, ItemKind::Group), msg::settings_stash_edit_name());
     }
@@ -1872,6 +1878,483 @@ mod people_tests {
             form.table.compact = false;
             form.set(gender_form(None, false), None);
             out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} gender", language.tag())));
+        }
+        crate::ui::table::assert_no_fit_failures(&out);
+    }
+}
+
+/// The sources page's heartbeat word.
+pub(crate) const SCRAPE_NAME: &str = "scrape";
+/// The review page's heartbeat word.
+pub(crate) const REVIEW_NAME: &str = "scrape-review";
+
+/// A row of the sources page.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum SourceRow {
+    /// One of [`crate::stash::scrape::sources`], by position.
+    Source(usize),
+    /// *From a page URL*.
+    Url,
+}
+
+impl FormId for SourceRow {
+    fn key(&self) -> RowKey {
+        RowKey(match self { SourceRow::Url => 0, SourceRow::Source(i) => *i as u32 + 1 })
+    }
+}
+
+/// The sources page's rows: each scraper and stash-box, then *From a page URL*.
+fn sources_form(sources: &[crate::stash::scrape::Source], busy: bool) -> Form<SourceRow, SourceRow, SettingsPage> {
+    use crate::stash::scrape::Source;
+    let mut section = FormSection::new("");
+    for (i, source) in sources.iter().enumerate() {
+        let mut row = Row::new(source.name()).dim(busy);
+        if matches!(source, Source::StashBox { .. }) {
+            row = row.detail(msg::settings_stash_edit_stash_box());
+        }
+        section = section.item(SourceRow::Source(i), RowKind::Button, SourceRow::Source(i), row);
+    }
+    section = section.item(SourceRow::Url, RowKind::Button, SourceRow::Url,
+        Row::new(msg::settings_stash_edit_scrape_url()).detail(msg::settings_stash_edit_scrape_url_detail()).dim(busy));
+    Form::new().section(section)
+}
+
+/// Where the sources page is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ScrapeNotice { Loading, Ready, NoScrapers, Scraping, Nothing, Failed, UrlFailed }
+
+struct ScrapeState {
+    sel: RowKey,
+    notice: ScrapeNotice,
+}
+
+impl LogicalState for ScrapeState {
+    fn write(&self, w: &mut Canon) {
+        w.u32(self.sel.0).u8(self.notice as u8);
+    }
+    fn probe(&self, out: &mut String) {
+        out.push_str(&format!("scrape sel={} notice={:?}", self.sel.0, self.notice));
+    }
+}
+
+/// **Scrape**: where to scrape an item from. Choosing a scraper or stash-box (or typing a page's
+/// URL) scrapes it on a worker, and what was found opens [`ScrapeReviewPage`]; nothing changes
+/// until the review applies it.
+pub(crate) struct ScrapePage {
+    entry: EntryId,
+    item: Item,
+    form: FormTable<SourceRow, SourceRow, SettingsPage>,
+    state: ScrapeState,
+    sources: Vec<crate::stash::scrape::Source>,
+    load: Option<Receiver<Result<Vec<crate::stash::scrape::Source>, ()>>>,
+    scrape: Option<Receiver<Result<Option<crate::stash::scrape::Scraped>, ()>>>,
+    /// Whether the scrape running is of a typed page URL (its failure usually means no scraper
+    /// in Stash reads that site, so it says so).
+    by_url: bool,
+}
+
+impl ScrapePage {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
+        let kind = item.kind;
+        let load = spawn("stash-scrapers", move |client| crate::stash::scrape::sources(client, kind).map_err(|e| {
+            nj_base::eventlog::log(&format!("stash: the scrapers could not be listed: {}", crate::stash::tasks::describe(&e)));
+        }));
+        let notice = if load.is_some() { ScrapeNotice::Loading } else { ScrapeNotice::Failed };
+        let mut page = Self {
+            entry, item, form: FormTable::new(BAND),
+            state: ScrapeState { sel: SourceRow::Url.key(), notice },
+            sources: Vec::new(), load, scrape: None, by_url: false,
+        };
+        page.rebuild();
+        page
+    }
+
+    fn rebuild(&mut self) {
+        let keep = self.form.selected_id().copied();
+        self.form.table.compact = false;
+        let busy = matches!(self.state.notice, ScrapeNotice::Loading | ScrapeNotice::Scraping);
+        self.form.set(sources_form(&self.sources, busy), keep.as_ref());
+        self.form.table.list_focused = true;
+        if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
+            self.state.sel = key;
+        }
+    }
+
+    fn view(&self) -> TableScreen<'_> {
+        let copy = match self.state.notice {
+            ScrapeNotice::Loading | ScrapeNotice::Ready => msg::settings_stash_edit_scrape_copy(),
+            ScrapeNotice::NoScrapers => msg::settings_stash_edit_no_scrapers(),
+            ScrapeNotice::Scraping => msg::settings_stash_edit_scraping(),
+            ScrapeNotice::Nothing => msg::settings_stash_edit_scrape_nothing(),
+            ScrapeNotice::Failed => msg::settings_stash_edit_scrape_failed(),
+            ScrapeNotice::UrlFailed => msg::settings_stash_edit_scrape_url_failed(),
+        };
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(editor_title(self.item.kind)),
+            msg::settings_stash_edit_scrape(), copy), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
+    }
+
+    /// Scrape on a worker: from a source, or from a typed page URL.
+    fn start(&mut self, source: Option<crate::stash::scrape::Source>, url: Option<String>) {
+        let item = self.item;
+        self.by_url = url.is_some();
+        self.scrape = spawn("stash-scrape", move |client| {
+            let found = match (&source, &url) {
+                (Some(source), _) => crate::stash::scrape::scrape(client, item, source),
+                (None, Some(url)) => crate::stash::scrape::scrape_url(client, item.kind, url),
+                (None, None) => Ok(None),
+            };
+            found.map_err(|e| nj_base::eventlog::log(&format!("stash: a scrape failed: {}", crate::stash::tasks::describe(&e))))
+        });
+        self.state.notice = if self.scrape.is_some() { ScrapeNotice::Scraping } else { ScrapeNotice::Failed };
+        self.rebuild();
+    }
+}
+
+impl Machine<InnerHost> for ScrapePage {
+    type Ev = ScreenEvent<InnerHost>;
+    fn step(&mut self, ev: &Self::Ev, _cx: &Cx<'_, InnerHost>, fx: &mut Effects<'_, InnerHost>) -> Handled {
+        match ev {
+            ScreenEvent::Tick(t) => {
+                let mut changed = false;
+                if let Some(answer) = poll(&self.load) {
+                    self.load = None;
+                    match answer {
+                        Ok(sources) => {
+                            self.state.notice = if sources.is_empty() { ScrapeNotice::NoScrapers } else { ScrapeNotice::Ready };
+                            self.sources = sources;
+                        }
+                        Err(()) => self.state.notice = ScrapeNotice::Failed,
+                    }
+                    changed = true;
+                    self.rebuild();
+                    // Seat the cursor on the first source now that they are listed.
+                    let first = self.form.key_at(0).map_or(0, |k| k.0);
+                    fx.push(Fx::Deliver(
+                        MachineId::Instance(InstanceId(0)),
+                        Delivery::Screen(ScreenEvent::Enter(Enter::Fresh {
+                            focus: FocusTarget::Elem(FocusKey { entry: self.entry, elem: first }),
+                        })),
+                    ));
+                }
+                if let Some(answer) = poll(&self.scrape) {
+                    self.scrape = None;
+                    match answer {
+                        Ok(Some(found)) => {
+                            crate::stash::scrape::set_result(self.item, found);
+                            self.state.notice = ScrapeNotice::Ready;
+                            fx.push(Fx::Nav(NavOp::Push(SettingsPage::ScrapeReview(self.item))));
+                        }
+                        Ok(None) => self.state.notice = ScrapeNotice::Nothing,
+                        Err(()) if self.by_url => self.state.notice = ScrapeNotice::UrlFailed,
+                        Err(()) => self.state.notice = ScrapeNotice::Failed,
+                    }
+                    changed = true;
+                    self.rebuild();
+                }
+                // A typed page URL: scrape it.
+                if let Some(url) = crate::stash::scrape::take_url(self.item) {
+                    self.start(None, Some(url));
+                    changed = true;
+                }
+                // The review applied the scrape: back to the editor.
+                if crate::stash::scrape::take_applied(self.item) {
+                    fx.push(Fx::Nav(NavOp::Pop));
+                }
+                if changed {
+                    fx.invalidate(nj_machine::present::Provenance::Input);
+                }
+                self.form.table.update(t.dt(), RouteLayout::screen().sectioned_table().h);
+                Handled::Yes
+            }
+            ScreenEvent::FocusMoved { to, .. } => {
+                form_focus(&mut self.form, to.elem);
+                if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
+                    self.state.sel = key;
+                }
+                Handled::Yes
+            }
+            ScreenEvent::Activate(key) => {
+                let Some(row) = form_activate(&self.form, *key, fx) else { return Handled::Yes };
+                if matches!(self.state.notice, ScrapeNotice::Loading | ScrapeNotice::Scraping) {
+                    return Handled::Yes;
+                }
+                match row {
+                    SourceRow::Source(i) => {
+                        let source = self.sources.get(i).cloned();
+                        self.start(source, None);
+                    }
+                    SourceRow::Url => fx.push(Fx::App(AppFx::Loop(LoopReq::EditText(TextEditArg { item: self.item, target: TextTarget::ScrapeUrl })))),
+                }
+                fx.invalidate(nj_machine::present::Provenance::Input);
+                Handled::Yes
+            }
+            _ => Handled::No,
+        }
+    }
+}
+
+crate::focusable_via_view!(ScrapePage, InnerHost, view);
+
+impl Screen<InnerHost> for ScrapePage {
+    fn name(&self) -> &'static str { SCRAPE_NAME }
+    fn state(&self) -> &dyn LogicalState { &self.state }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
+    fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
+    fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
+        crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
+    }
+    fn render(&self) -> RenderStrategy { RenderStrategy::Page }
+    fn focus_source(&self) -> FocusSource { FocusSource::Engine }
+    fn hit_source(&self) -> HitSource { HitSource::Engine }
+}
+
+/// A row of the review page.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ReviewRow {
+    /// A proposal, by position: on keeps it.
+    Keep(usize),
+    Apply,
+}
+
+impl FormId for ReviewRow {
+    fn key(&self) -> RowKey {
+        RowKey(match self { ReviewRow::Apply => 0, ReviewRow::Keep(i) => *i as u32 + 1 })
+    }
+}
+
+/// A proposal's row: what it changes and to what, switched on while it is kept. A studio,
+/// performer or tag Stash does not have yet says it will be made.
+fn proposal_row(kind: ItemKind, p: &crate::stash::scrape::Proposal, keep: bool, busy: bool) -> Row {
+    use crate::stash::scrape::Proposal;
+    let made = |n: &crate::stash::scrape::ScrapedName| n.stored.is_none();
+    let (label, value, new) = match p {
+        Proposal::Text(field, v) => (label_of(*field, kind), preview(v), false),
+        Proposal::Urls(urls) => (msg::settings_stash_edit_links(), format!("+{}", urls.len()), false),
+        Proposal::Cover => (msg::settings_stash_edit_cover(), msg::settings_stash_edit_new_value().to_string(), false),
+        Proposal::Studio(n) => (msg::settings_stash_edit_studio(), preview(&n.name), made(n)),
+        Proposal::Performer(n) => (msg::settings_stash_edit_performer(), preview(&n.name), made(n)),
+        Proposal::Tag(n) => (msg::settings_stash_edit_marker_tag(), preview(&n.name), made(n)),
+    };
+    // The switch keeps the value column, so a name to be made says so beside the name.
+    let value = if new { format!("{value} · {}", msg::settings_stash_edit_will_create()) } else { value };
+    Row::new(label).detail(value).toggle(keep).dim(busy)
+}
+
+/// The review page's rows: each proposal, then *Apply* (dimmed while nothing is kept).
+fn review_form(kind: ItemKind, proposals: &[crate::stash::scrape::Proposal], keep: &[bool], busy: bool) -> Form<ReviewRow, ReviewRow, SettingsPage> {
+    let mut section = FormSection::new("");
+    for (i, p) in proposals.iter().enumerate() {
+        section = section.item(ReviewRow::Keep(i), RowKind::Toggle, ReviewRow::Keep(i), proposal_row(kind, p, keep.get(i).copied().unwrap_or(true), busy));
+    }
+    let apply = FormSection::new("").visible(!proposals.is_empty())
+        .item(ReviewRow::Apply, RowKind::Button, ReviewRow::Apply, Row::new(msg::settings_stash_edit_apply()).dim(busy || !keep.contains(&true)));
+    Form::new().section(section).section(apply)
+}
+
+struct ReviewState {
+    sel: RowKey,
+    busy: bool,
+    failed: bool,
+}
+
+impl LogicalState for ReviewState {
+    fn write(&self, w: &mut Canon) {
+        w.u32(self.sel.0).bool(self.busy).bool(self.failed);
+    }
+    fn probe(&self, out: &mut String) {
+        out.push_str(&format!("scrape-review sel={} busy={} failed={}", self.sel.0, self.busy, self.failed));
+    }
+}
+
+/// **Review**: what a scrape would change, each a switch (all on at first), and *Apply*, which
+/// makes what Stash does not have yet and saves the kept changes, then returns to the editor.
+pub(crate) struct ScrapeReviewPage {
+    entry: EntryId,
+    item: Item,
+    form: FormTable<ReviewRow, ReviewRow, SettingsPage>,
+    state: ReviewState,
+    scraped: crate::stash::scrape::Scraped,
+    proposals: Vec<crate::stash::scrape::Proposal>,
+    keep: Vec<bool>,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
+}
+
+impl ScrapeReviewPage {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
+        let scraped = crate::stash::scrape::result(item).unwrap_or_default();
+        let proposals = edit::current(item).map(|f| crate::stash::scrape::changes(&f, &scraped)).unwrap_or_default();
+        let keep = vec![true; proposals.len()];
+        let first = if proposals.is_empty() { ReviewRow::Apply } else { ReviewRow::Keep(0) };
+        let mut page = Self {
+            entry, item, form: FormTable::new(BAND),
+            state: ReviewState { sel: first.key(), busy: false, failed: false },
+            scraped, proposals, keep, save: None,
+        };
+        page.rebuild();
+        page
+    }
+
+    fn rebuild(&mut self) {
+        let keep = self.form.selected_id().copied();
+        self.form.table.compact = false;
+        self.form.set(review_form(self.item.kind, &self.proposals, &self.keep, self.state.busy), keep.as_ref());
+        self.form.table.list_focused = true;
+        if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
+            self.state.sel = key;
+        }
+    }
+
+    fn view(&self) -> TableScreen<'_> {
+        let copy = if self.state.failed {
+            msg::settings_stash_edit_copy_save_failed()
+        } else if self.proposals.is_empty() {
+            msg::settings_stash_edit_review_nothing()
+        } else {
+            msg::settings_stash_edit_review_copy()
+        };
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(msg::settings_stash_edit_scrape()),
+            msg::settings_stash_edit_review(), copy), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
+    }
+}
+
+impl Machine<InnerHost> for ScrapeReviewPage {
+    type Ev = ScreenEvent<InnerHost>;
+    fn step(&mut self, ev: &Self::Ev, _cx: &Cx<'_, InnerHost>, fx: &mut Effects<'_, InnerHost>) -> Handled {
+        match ev {
+            ScreenEvent::Tick(t) => {
+                if let Some(answer) = poll(&self.save) {
+                    self.save = None;
+                    self.state.busy = false;
+                    match answer {
+                        // Applied: back to the editor (the sources page follows).
+                        Ok(fields) => {
+                            edit::set_current(fields);
+                            crate::stash::scrape::note_applied(self.item);
+                            fx.push(Fx::Nav(NavOp::Pop));
+                        }
+                        Err(()) => self.state.failed = true,
+                    }
+                    self.rebuild();
+                    fx.invalidate(nj_machine::present::Provenance::Input);
+                }
+                self.form.table.update(t.dt(), RouteLayout::screen().sectioned_table().h);
+                Handled::Yes
+            }
+            ScreenEvent::FocusMoved { to, .. } => {
+                form_focus(&mut self.form, to.elem);
+                if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
+                    self.state.sel = key;
+                }
+                Handled::Yes
+            }
+            ScreenEvent::Activate(key) => {
+                let Some(row) = form_activate(&self.form, *key, fx) else { return Handled::Yes };
+                if self.state.busy {
+                    return Handled::Yes;
+                }
+                match row {
+                    ReviewRow::Keep(i) => {
+                        if let Some(k) = self.keep.get_mut(i) {
+                            *k = !*k;
+                        }
+                    }
+                    ReviewRow::Apply if self.keep.contains(&true) => {
+                        let kept: Vec<_> = self.proposals.iter().zip(&self.keep).filter(|(_, k)| **k).map(|(p, _)| p.clone()).collect();
+                        let (item, scraped) = (self.item, self.scraped.clone());
+                        self.save = spawn("stash-scrape", move |client| crate::stash::scrape::apply(client, item, &kept, &scraped).map_err(|e| {
+                            nj_base::eventlog::log(&format!("stash: a scrape was not applied: {}", edit::describe(&e)));
+                        }));
+                        self.state.busy = self.save.is_some();
+                        self.state.failed = self.save.is_none();
+                    }
+                    ReviewRow::Apply => {}
+                }
+                self.rebuild();
+                fx.invalidate(nj_machine::present::Provenance::Input);
+                Handled::Yes
+            }
+            _ => Handled::No,
+        }
+    }
+}
+
+crate::focusable_via_view!(ScrapeReviewPage, InnerHost, view);
+
+impl Screen<InnerHost> for ScrapeReviewPage {
+    fn name(&self) -> &'static str { REVIEW_NAME }
+    fn state(&self) -> &dyn LogicalState { &self.state }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(msg::settings_stash_edit_scrape())) }
+    fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
+    fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
+        crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
+    }
+    fn render(&self) -> RenderStrategy { RenderStrategy::Page }
+    fn focus_source(&self) -> FocusSource { FocusSource::Engine }
+    fn hit_source(&self) -> HitSource { HitSource::Engine }
+}
+
+#[cfg(test)]
+mod scrape_tests {
+    use super::*;
+    use crate::stash::scrape::{Proposal, ScrapedName, Source};
+
+    fn proposals() -> Vec<Proposal> {
+        vec![
+            Proposal::Text(TextField::Title, "A title".into()),
+            Proposal::Studio(ScrapedName { stored: None, name: "New Co".into() }),
+            Proposal::Tag(ScrapedName { stored: Some(3), name: "Night".into() }),
+        ]
+    }
+
+    #[test]
+    fn the_review_lists_each_change_and_apply_needs_one_kept() {
+        let rows = |keep: &[bool]| {
+            let mut form = FormTable::<ReviewRow, ReviewRow, SettingsPage>::new(BAND);
+            form.set(review_form(ItemKind::Scene, &proposals(), keep, false), None);
+            form
+        };
+        let form = rows(&[true, true, true]);
+        let keys: Vec<u32> = (0..6).filter_map(|i| form.key_at(i)).map(|k| k.0).collect();
+        assert_eq!(keys, [1, 2, 3, 0]);
+        let all: Vec<&Row> = form.table.sections.iter().flat_map(|s| s.rows.iter()).collect();
+        assert!(all[1].detail.ends_with(msg::settings_stash_edit_will_create()), "a studio Stash lacks will be made");
+        assert_eq!(all[2].detail, "Night", "a tag it has will not");
+        let none_kept = rows(&[false, false, false]);
+        let apply = none_kept.table.sections.iter().flat_map(|s| s.rows.iter()).last().unwrap();
+        assert!(apply.dim, "nothing kept, nothing to apply");
+    }
+
+    #[test]
+    fn the_sources_page_marks_stash_boxes_and_ends_with_a_page_url() {
+        let sources = vec![Source::Scraper { id: "a".into(), name: "A".into() }, Source::StashBox { endpoint: "e".into(), name: "StashDB".into() }];
+        let mut form = FormTable::<SourceRow, SourceRow, SettingsPage>::new(BAND);
+        form.set(sources_form(&sources, false), None);
+        let keys: Vec<u32> = (0..5).filter_map(|i| form.key_at(i)).map(|k| k.0).collect();
+        assert_eq!(keys, [1, 2, 0]);
+        let rows: Vec<&Row> = form.table.sections.iter().flat_map(|s| s.rows.iter()).collect();
+        assert_eq!(rows[1].detail, msg::settings_stash_edit_stash_box());
+    }
+
+    /// The scrape pages' rows fit their column in every language.
+    #[test]
+    fn every_scrape_row_fits_its_column_in_every_language() {
+        use nj_platform::i18n::{language_on_this_thread_for_test, SHIPPED};
+        let mut out = Vec::new();
+        let sources = vec![Source::Scraper { id: "a".into(), name: "A scraper with a long name".into() }, Source::StashBox { endpoint: "e".into(), name: "StashDB".into() }];
+        let mut all = proposals();
+        all.push(Proposal::Urls(vec!["u".into()]));
+        all.push(Proposal::Cover);
+        all.push(Proposal::Performer(ScrapedName { stored: None, name: "Someone".into() }));
+        for language in SHIPPED {
+            let _guard = language_on_this_thread_for_test(language);
+            let mut form = FormTable::<SourceRow, SourceRow, SettingsPage>::new(BAND);
+            form.table.compact = false;
+            form.set(sources_form(&sources, false), None);
+            out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} sources", language.tag())));
+            let mut form = FormTable::<ReviewRow, ReviewRow, SettingsPage>::new(BAND);
+            form.table.compact = false;
+            form.set(review_form(ItemKind::Scene, &all, &vec![true; all.len()], false), None);
+            out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} review", language.tag())));
         }
         crate::ui::table::assert_no_fit_failures(&out);
     }

@@ -1,16 +1,16 @@
 {
   "id": "io.github.pustal.nativestash",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "native",
   "title": "Native Stash",
   "appDescription": "Unofficial native Stash client - not affiliated with Stash",
   "iconUri": "https://raw.githubusercontent.com/pustal/native-stash-webos/main/pkg/icon160.png",
   "sourceUrl": "https://github.com/pustal/native-stash-webos",
   "rootRequired": false,
-  "ipkUrl": "https://github.com/pustal/native-stash-webos/releases/download/v0.10.0/io.github.pustal.nativestash_0.10.0_arm.ipk",
+  "ipkUrl": "https://github.com/pustal/native-stash-webos/releases/download/v0.11.0/io.github.pustal.nativestash_0.11.0_arm.ipk",
   "ipkHash": {
-    "sha256": "d560393d94139044571f5451e099d72b5eac90e8411286a4c1faaee1311cf714"
+    "sha256": "61140a3b2a2013738810328e4f3798e3859f295d60c542ba2e5d81b7c01b4fb1"
   },
-  "ipkSize": 22953736,
-  "installedSize": 44477
+  "ipkSize": 23003346,
+  "installedSize": 44582
 }

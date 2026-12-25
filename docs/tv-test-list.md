@@ -189,3 +189,20 @@ TV: · webOS:
 - [ ] *Edit studio*: *Parent studio* sets and clears.
 - [ ] *Edit tag*: description saves; there is no rating row.
 - [ ] Deleting a performer, studio or tag asks for a second OK; its scenes stay.
+
+## 0.11.0 — scraping
+
+TV: · webOS:
+
+- [ ] *Edit scene* and *Edit gallery* start with *Scrape*; a group's, performer's,
+      studio's and tag's editors don't have it.
+- [ ] *Scrape* lists your Stash's scrapers (and stash-box servers, for a scene),
+      then *From a page URL*.
+- [ ] ★ Choosing a scraper shows *Scraping…*, then the review with each change
+      switched on; a missing studio, performer or tag says *New in Stash*.
+- [ ] Turning a switch off, then *Apply*: back in the editor, that field is
+      unchanged and the rest are saved; the scene's page shows them after closing.
+- [ ] Back from the review saves nothing.
+- [ ] *From a page URL*: the TV keyboard opens; a page your scrapers read is
+      scraped; one they don't says so.
+- [ ] A stash-box server (if you have one) finds a scene by its fingerprint.

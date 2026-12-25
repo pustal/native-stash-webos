@@ -30,7 +30,7 @@ body:
     attributes:
       label: Native Stash version
       description: In the app, Settings > About. Say if it is a nightly.
-      placeholder: "0.10.0"
+      placeholder: "0.11.0"
     validations:
       required: true
   - type: dropdown

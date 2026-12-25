@@ -37,6 +37,8 @@ pub(crate) enum TextTarget {
     Find(Find),
     /// A marker's title or time (`0` is the marker being made).
     Marker(MarkerField, u64),
+    /// A page's URL to scrape the item from.
+    ScrapeUrl,
 }
 
 impl TextTarget {
@@ -47,6 +49,7 @@ impl TextTarget {
             TextTarget::Find(Find::Link(link)) => 16 + link as u8,
             TextTarget::Find(Find::MarkerTag(_)) => 20,
             TextTarget::Marker(field, _) => 24 + field as u8,
+            TextTarget::ScrapeUrl => 30,
         }
     }
 }
@@ -116,7 +119,7 @@ impl TextEditScreen {
         let fields = edit::current(arg.item).unwrap_or_default();
         let text = match arg.target {
             TextTarget::Field(field) => fields.text(field).to_string(),
-            TextTarget::Find(_) => String::new(),
+            TextTarget::Find(_) | TextTarget::ScrapeUrl => String::new(),
             TextTarget::Marker(field, marker) => marker_text(&fields, arg.item, field, marker),
         };
         let mut s = Self {
@@ -141,6 +144,7 @@ impl TextEditScreen {
         let line = match self.notice {
             Notice::Hint if matches!(self.arg.target, TextTarget::Field(TextField::Date | TextField::DeathDate)) => msg::settings_stash_edit_date_detail(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Find(_)) => msg::settings_stash_edit_find_hint(),
+            Notice::Hint if self.arg.target == TextTarget::ScrapeUrl => msg::settings_stash_edit_url_hint(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Marker(MarkerField::Time, _)) => msg::settings_stash_edit_time_hint(),
             Notice::BadTime => msg::settings_stash_edit_bad_time(),
             Notice::BadNumber => msg::settings_stash_edit_bad_height(),
@@ -172,6 +176,14 @@ impl TextEditScreen {
             TextTarget::Find(find) => {
                 if !text.trim().is_empty() {
                     edit::set_query(item, find, text.trim().to_string());
+                    self.done = true;
+                }
+                return;
+            }
+            // A page to scrape: hand it to the sources page, which scrapes it.
+            TextTarget::ScrapeUrl => {
+                if !text.trim().is_empty() {
+                    crate::stash::scrape::set_url(item, text.trim().to_string());
                     self.done = true;
                 }
                 return;
@@ -302,6 +314,7 @@ fn label_of(target: TextTarget, kind: crate::stash::edit::ItemKind) -> &'static 
         TextTarget::Find(Find::Link(Link::Tags) | Find::MarkerTag(_)) => msg::settings_stash_edit_find_tag(),
         TextTarget::Marker(MarkerField::Title, _) => msg::settings_stash_edit_marker_title(),
         TextTarget::Marker(MarkerField::Time, _) => msg::settings_stash_edit_marker_time(),
+        TextTarget::ScrapeUrl => msg::settings_stash_edit_page_url(),
     }
 }
 

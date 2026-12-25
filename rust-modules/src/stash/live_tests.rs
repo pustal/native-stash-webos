@@ -558,3 +558,61 @@ fn live_performer_studio_and_tag_edits_save_and_read_back() {
     let back = edit::save(c, tag, &Change::Text(TextField::Details, before.details.clone())).unwrap();
     assert_eq!(back, before, "the tag is as it was");
 }
+
+/// Scraping: the test server's `nstest` scraper is listed for scenes, a scrape of a new scene
+/// proposes every field, and applying all but one proposal saves them, making the studio,
+/// performer and tag Stash lacked. The scene and everything made are destroyed afterwards. Skips
+/// when the server has no `nstest` scraper.
+#[test]
+#[ignore]
+fn live_scrape_review_and_apply() {
+    use super::edit::{self, Item, ItemKind, TextField};
+    use super::scrape::{self, Proposal, Source};
+    let l = need_live!();
+    let c = &l.client;
+    let gql = |doc: &str, vars: serde_json::Value| super::graphql::query(c, &c.current_token(), doc, vars).expect("graphql");
+    let sources = scrape::sources(c, ItemKind::Scene).expect("the scrapers list");
+    let Some(source) = sources.iter().find(|s| matches!(s, Source::Scraper { id, .. } if id == "nstest")).cloned() else {
+        eprintln!("no nstest scraper — skipping");
+        return;
+    };
+    let made = gql("mutation { sceneCreate(input: { title: \"Native Stash scrape test\" }) { id } }", serde_json::json!({}));
+    let scene = Item::scene(made["sceneCreate"]["id"].as_str().unwrap().parse().unwrap());
+    let found = scrape::scrape(c, scene, &source).expect("the scrape runs").expect("it finds something");
+    assert!(found.studio.as_ref().is_some_and(|s| s.stored.is_none()), "the scraped studio is new");
+    let before = edit::read(c, scene).unwrap();
+    let proposals = scrape::changes(&before, &found);
+    assert!(proposals.contains(&Proposal::Text(TextField::Title, "Scraped title".into())));
+    assert!(proposals.contains(&Proposal::Text(TextField::Director, "Scraped Director".into())));
+    // Skip the code; keep the rest.
+    let kept: Vec<Proposal> = proposals.iter().filter(|p| **p != Proposal::Text(TextField::Code, "NS-1".into())).cloned().collect();
+    assert_eq!(kept.len() + 1, proposals.len());
+    let after = scrape::apply(c, scene, &kept, &found).expect("the scrape applies");
+    assert_eq!(after.title, "Scraped title");
+    assert_eq!(after.date, "2020-05-06");
+    assert_eq!(after.code, "", "a skipped field is left alone");
+    assert_eq!(after.urls, ["https://example.invalid/scene"]);
+    assert_eq!(after.studio.as_ref().map(|s| s.name.as_str()), Some("Scraped Studio"));
+    assert_eq!(after.performers.len(), 2);
+    assert_eq!(after.tags.len(), 2);
+    assert!(scrape::changes(&after, &found).iter().all(|p| matches!(p, Proposal::Text(TextField::Code, _))), "only the skipped field is still new");
+    // A gallery scrapes too (read only): its person is the photographer.
+    let galleries = gql("{ findGalleries(filter: { per_page: 1 }) { galleries { id } } }", serde_json::json!({}));
+    if let Some(g) = galleries["findGalleries"]["galleries"][0]["id"].as_str() {
+        let gallery_sources = scrape::sources(c, ItemKind::Gallery).expect("the gallery scrapers list");
+        assert!(gallery_sources.contains(&source), "nstest scrapes galleries too");
+        let found = scrape::scrape(c, Item::gallery(g.parse().unwrap()), &source).expect("the gallery scrape runs").expect("it finds something");
+        assert_eq!(found.person, "Scraped Photographer");
+        assert!(found.image.is_none());
+    }
+    // Clean up: the scene, then what the scrape made.
+    gql("mutation D($id: ID!) { sceneDestroy(input: { id: $id }) }", serde_json::json!({ "id": scene.id.to_string() }));
+    let studio = after.studio.unwrap().id;
+    gql("mutation D($id: ID!) { studioDestroy(input: { id: $id }) }", serde_json::json!({ "id": studio.to_string() }));
+    for p in after.performers.iter().filter(|p| p.name == "Scraped Performer") {
+        gql("mutation D($id: ID!) { performerDestroy(input: { id: $id }) }", serde_json::json!({ "id": p.id.to_string() }));
+    }
+    for t in after.tags.iter().filter(|t| t.name == "Scraped Tag") {
+        gql("mutation D($id: ID!) { tagDestroy(input: { id: $id }) }", serde_json::json!({ "id": t.id.to_string() }));
+    }
+}

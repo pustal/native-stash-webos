@@ -474,6 +474,8 @@ fn mount_page(
         SettingsPage::EditMarkers(id) => Box::new(super::stash_edit::EditMarkersPage::new(entry, id)),
         SettingsPage::EditMarker(id, marker) => Box::new(super::stash_edit::EditMarkerPage::new(entry, id, marker)),
         SettingsPage::EditGender(id) => Box::new(super::stash_edit::EditGenderPage::new(entry, id)),
+        SettingsPage::Scrape(id) => Box::new(super::stash_edit::ScrapePage::new(entry, id)),
+        SettingsPage::ScrapeReview(id) => Box::new(super::stash_edit::ScrapeReviewPage::new(entry, id)),
     }
 }
 

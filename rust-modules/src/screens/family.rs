@@ -110,6 +110,10 @@ pub(crate) enum SettingsPage {
     EditMarker(crate::stash::edit::Item, u64),
     /// A performer's gender choices (`screens::stash_edit`), pushed from its editor.
     EditGender(crate::stash::edit::Item),
+    /// Where to scrape a scene or gallery from (`screens::stash_edit`), pushed from its editor.
+    Scrape(crate::stash::edit::Item),
+    /// What a scrape found, to keep or skip and apply (`screens::stash_edit`).
+    ScrapeReview(crate::stash::edit::Item),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -190,6 +194,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::EditMarkers(_) => 120,
             SettingsPage::EditMarker(..) => 121,
             SettingsPage::EditGender(_) => 122,
+            SettingsPage::Scrape(_) => 123,
+            SettingsPage::ScrapeReview(_) => 124,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -235,10 +241,12 @@ impl LogicalState for SettingsPage {
             SettingsPage::EditLinks(_, link) => *link as u8,
             SettingsPage::PickLink(_, crate::stash::edit::Find::Link(link)) => *link as u8,
             SettingsPage::PickLink(_, crate::stash::edit::Find::MarkerTag(_)) => 8,
-            SettingsPage::EditMarkers(_) | SettingsPage::EditMarker(..) | SettingsPage::EditGender(_) => 0,
+            SettingsPage::EditMarkers(_) | SettingsPage::EditMarker(..) | SettingsPage::EditGender(_)
+            | SettingsPage::Scrape(_) | SettingsPage::ScrapeReview(_) => 0,
         });
         // The scene is the page's identity: two scenes' editors are two documents.
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) | SettingsPage::EditMarkers(id) | SettingsPage::EditGender(id)
+            | SettingsPage::Scrape(id) | SettingsPage::ScrapeReview(id)
             | SettingsPage::EditLinks(id, _) | SettingsPage::PickLink(id, _) | SettingsPage::EditMarker(id, _) = self {
             w.u8(id.kind as u8).u64(id.id);
         }
@@ -272,6 +280,8 @@ impl LogicalState for SettingsPage {
             SettingsPage::EditMarkers(_) => "edit-markers",
             SettingsPage::EditMarker(..) => "edit-marker",
             SettingsPage::EditGender(_) => "edit-gender",
+            SettingsPage::Scrape(_) => "scrape",
+            SettingsPage::ScrapeReview(_) => "scrape-review",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -455,6 +465,8 @@ mod tests {
             SettingsPage::EditMarkers(crate::stash::edit::Item::scene(1)),
             SettingsPage::EditMarker(crate::stash::edit::Item::scene(1), 0),
             SettingsPage::EditGender(crate::stash::edit::Item::performer(1)),
+            SettingsPage::Scrape(crate::stash::edit::Item::scene(1)),
+            SettingsPage::ScrapeReview(crate::stash::edit::Item::scene(1)),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

@@ -64,6 +64,7 @@ pub(crate) mod markers;
 pub(crate) mod pin_lock;
 pub(crate) mod queries;
 pub(crate) mod saved;
+pub(crate) mod scrape;
 pub(crate) mod series;
 pub(crate) mod tasks;
 pub(crate) mod sessions;

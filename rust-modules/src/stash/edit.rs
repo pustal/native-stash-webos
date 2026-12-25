@@ -121,6 +121,8 @@ pub(crate) struct ItemFields {
     pub(crate) gender: Option<String>,
     /// A performer, studio or tag is a favourite.
     pub(crate) favorite: bool,
+    /// A scene's or gallery's links (page URLs).
+    pub(crate) urls: Vec<String>,
     /// A scene's or gallery's details; a group's synopsis.
     pub(crate) details: String,
     /// 0–100 (stars × 20), `None` when unrated.
@@ -389,10 +391,10 @@ fn query(client: &Client, document: &str, variables: Value) -> Result<Value, Gql
     graphql::query(client, &client.current_token(), document, variables)
 }
 
-const SCENE_FIELDS: &str = "id title date code director details rating100 o_counter organized files { basename duration } \
+const SCENE_FIELDS: &str = "id title date code director details urls rating100 o_counter organized files { basename duration } \
     studio { id name } performers { id name } tags { id name } \
     scene_markers { id title seconds primary_tag { id name } }";
-const GALLERY_FIELDS: &str = "id title date code photographer details rating100 organized files { basename } folder { path } \
+const GALLERY_FIELDS: &str = "id title date code photographer details urls rating100 organized files { basename } folder { path } \
     studio { id name } performers { id name } tags { id name }";
 const GROUP_FIELDS: &str = "id name aliases date director synopsis rating100 studio { id name } tags { id name }";
 const PERFORMER_FIELDS: &str = "id name disambiguation alias_list gender birthdate death_date country height_cm details rating100 favorite tags { id name }";
@@ -483,6 +485,7 @@ fn fields_of(kind: ItemKind, scene: &Value) -> Option<ItemFields> {
         height: scene["height_cm"].as_u64().map(|h| h.to_string()).unwrap_or_default(),
         gender: scene["gender"].as_str().map(str::to_string),
         favorite: scene["favorite"].as_bool().unwrap_or(false),
+        urls: scene["urls"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect(),
         details: text(match kind { ItemKind::Group => "synopsis", ItemKind::Tag => "description", _ => "details" }),
         rating100: scene["rating100"].as_u64().map(|r| r.min(100) as u32),
         o_counter: scene["o_counter"].as_u64().unwrap_or(0) as u32,
@@ -599,6 +602,22 @@ pub(crate) fn save(client: &Client, item: Item, change: &Change) -> Result<ItemF
     };
     let fields = fields_of(item.kind, &scene).ok_or(EditError::Gql(GqlError::Malformed))?;
     saved(id);
+    Ok(fields)
+}
+
+/// Stash's name for `field` in `kind`'s update input (`stash::scrape` builds an update of several).
+pub(crate) fn input_name(field: TextField, kind: ItemKind) -> &'static str {
+    field.input_name(kind)
+}
+
+/// Send one update `input` (with its `id`) for `item` and answer the item as it now is: several
+/// fields at once, as a scrape applies them. **Blocking.**
+pub(crate) fn update_raw(client: &Client, item: Item, input: Value) -> Result<ItemFields, EditError> {
+    let (_, mutation, input_type, fields, _, _) = item.names();
+    let data = query(client, &format!("mutation Update($input: {input_type}!) {{ {mutation}(input: $input) {{ {fields} }} }}"),
+        json!({ "input": input }))?;
+    let fields = fields_of(item.kind, &data[mutation]).ok_or(EditError::Gql(GqlError::Malformed))?;
+    saved(item);
     Ok(fields)
 }
 
