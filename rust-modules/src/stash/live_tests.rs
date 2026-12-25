@@ -698,3 +698,70 @@ fn live_plugins_settings_switch_and_task() {
     assert_eq!(back.values, before.values, "the settings are as they were");
     assert_eq!(back.enabled, before.enabled);
 }
+
+/// Packages: the scraper sources listed, the first source's index fetched, its first package not
+/// yet installed installed (the job followed until it is over), seen installed, removed, and gone
+/// again. Skips when the server has no scraper source or cannot fetch it.
+#[test]
+#[ignore]
+fn live_packages_install_and_remove_a_scraper() {
+    use super::packages::{self, Action, JobState, Kind};
+    let l = need_live!();
+    let c = &l.client;
+    let wait = |id: &str| -> JobState {
+        for _ in 0..120 {
+            match packages::job(c, id).expect("the job reads") {
+                JobState::Busy => std::thread::sleep(std::time::Duration::from_millis(500)),
+                over => return over,
+            }
+        }
+        panic!("the job did not finish in a minute");
+    };
+    let Some(source) = packages::sources(c, Kind::Scraper).expect("the sources list").into_iter().next() else {
+        eprintln!("no scraper source — skipping");
+        return;
+    };
+    let Ok(offered) = packages::available(c, Kind::Scraper, &source.url) else {
+        eprintln!("the source could not be fetched — skipping");
+        return;
+    };
+    let before = packages::installed(c, Kind::Scraper).expect("the installed list");
+    let Some(pick) = offered.into_iter().find(|p| !before.iter().any(|i| i.id == p.id)) else {
+        eprintln!("everything is installed — skipping");
+        return;
+    };
+    let id = packages::start(c, Kind::Scraper, Action::Install, std::slice::from_ref(&pick)).expect("the install starts");
+    assert_eq!(wait(&id), JobState::Done);
+    let after = packages::installed(c, Kind::Scraper).unwrap();
+    let installed = after.iter().find(|p| p.id == pick.id).expect("it is installed").clone();
+    assert_eq!(installed.update, None, "a fresh install is the latest");
+    let id = packages::start(c, Kind::Scraper, Action::Remove, &[installed]).expect("the removal starts");
+    assert_eq!(wait(&id), JobState::Done);
+    let back = packages::installed(c, Kind::Scraper).unwrap();
+    assert_eq!(back.iter().map(|p| &p.id).collect::<Vec<_>>(), before.iter().map(|p| &p.id).collect::<Vec<_>>(), "the installed list is as it was");
+}
+
+/// Stash-box servers: an address that is not a stash-box refused before anything is saved; a
+/// server written straight into Stash's settings listed with its key, refused as a duplicate, and
+/// removed, leaving the list as it was.
+#[test]
+#[ignore]
+fn live_stash_box_refuse_list_and_remove() {
+    use super::stash_box::{self, AddError, StashBox};
+    let l = need_live!();
+    let c = &l.client;
+    let before = stash_box::list(c).expect("the servers list");
+    let bogus = StashBox { name: "Nowhere".into(), endpoint: "http://127.0.0.1:9/graphql".into(), api_key: "x".into(), max_requests_per_minute: None };
+    assert!(matches!(stash_box::add(c, &bogus), Err(AddError::Refused(_) | AddError::BadKey)), "nothing answers there");
+    assert_eq!(stash_box::list(c).unwrap(), before, "a refused server is not saved");
+    // A server added the way the web interface would, to test the list, duplicate and removal paths.
+    let test = StashBox { name: "Native Stash test".into(), endpoint: "https://stash-box.invalid/graphql".into(), api_key: "test-key".into(), max_requests_per_minute: Some(60) };
+    let mut list: Vec<serde_json::Value> = before.iter().map(|b| serde_json::json!({ "name": b.name, "endpoint": b.endpoint, "api_key": b.api_key })).collect();
+    list.push(serde_json::json!({ "name": test.name, "endpoint": test.endpoint, "api_key": test.api_key, "max_requests_per_minute": 60 }));
+    super::graphql::query(c, &c.current_token(), "mutation S($i: ConfigGeneralInput!) { configureGeneral(input: $i) { parallelTasks } }",
+        serde_json::json!({ "i": { "stashBoxes": list } })).expect("a server is written");
+    let listed = stash_box::list(c).unwrap();
+    assert_eq!(listed.last(), Some(&test), "listed with its key and limit");
+    let back = stash_box::remove(c, &test.endpoint).expect("it removes");
+    assert_eq!(back, before, "the list is as it was, every other key kept");
+}

@@ -44,6 +44,9 @@ pub(crate) enum TextTarget {
     /// not used; OK hands the text to the plugin's page (`stash::plugins::set_typed`), which
     /// checks and saves it.
     PluginSetting(u32, u32),
+    /// A field of the stash-box server being added (`stash::stash_box`'s draft). The argument's
+    /// item is not used; OK puts the text in the draft. An API key is drawn as dots.
+    StashBox(crate::stash::stash_box::Field),
 }
 
 impl TextTarget {
@@ -56,6 +59,7 @@ impl TextTarget {
             TextTarget::Marker(field, _) => 24 + field as u8,
             TextTarget::ScrapeUrl => 30,
             TextTarget::PluginSetting(..) => 31,
+            TextTarget::StashBox(field) => 32 + field as u8,
         }
     }
 }
@@ -72,6 +76,12 @@ impl TextEditArg {
     pub(crate) fn plugin_setting(plugin: u32, setting: u32) -> Self {
         // No Stash item is edited: the item is a placeholder the plugin target never reads.
         TextEditArg { item: Item::scene(0), target: TextTarget::PluginSetting(plugin, setting) }
+    }
+
+    /// Field `field` of the stash-box server being added.
+    pub(crate) fn stash_box(field: crate::stash::stash_box::Field) -> Self {
+        // As with a plugin setting, the item is a placeholder this target never reads.
+        TextEditArg { item: Item::scene(0), target: TextTarget::StashBox(field) }
     }
 }
 
@@ -146,10 +156,12 @@ impl TextEditScreen {
             TextTarget::Find(_) | TextTarget::ScrapeUrl => String::new(),
             TextTarget::Marker(field, marker) => marker_text(&fields, arg.item, field, marker),
             TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map(|(p, s)| p.text(&s)).unwrap_or_default(),
+            TextTarget::StashBox(field) => crate::stash::stash_box::draft().get(field).to_string(),
         };
         // A plugin setting is titled with its own label, under its plugin's name.
         let (title, above) = match arg.target {
             TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map_or_else(Default::default, |(p, s)| (s.label, p.name)),
+            TextTarget::StashBox(field) => (crate::screens::registry::stash_box_field_label(field).to_string(), msg::settings_stash_boxes_add().to_string()),
             _ => (label_of(arg.target, arg.item.kind).to_string(), fields.name().to_string()),
         };
         let mut s = Self {
@@ -232,6 +244,12 @@ impl TextEditScreen {
                     }
                     crate::stash::plugins::set_typed(&p.id, &s.name, text);
                 }
+                self.done = true;
+                return;
+            }
+            // A stash-box field: into the draft the add page shows.
+            TextTarget::StashBox(field) => {
+                crate::stash::stash_box::set_draft(field, text);
                 self.done = true;
                 return;
             }
@@ -342,7 +360,13 @@ impl TextEditScreen {
         // The text with the caret, wrapped in the tall box and kept to its end in the short one.
         let text = self.buffer.text();
         let caret = self.buffer.caret();
-        let shown = format!("{}\u{2502}{}", &text[..caret], &text[caret..]);
+        // An API key is drawn as one dot per character, like a password field.
+        let shown = if self.arg.target == TextTarget::StashBox(crate::stash::stash_box::Field::ApiKey) {
+            let dots = |s: &str| "\u{2022}".repeat(s.chars().count());
+            format!("{}\u{2502}{}", dots(&text[..caret]), dots(&text[caret..]))
+        } else {
+            format!("{}\u{2502}{}", &text[..caret], &text[caret..])
+        };
         let inner = Rect::new(field.x + PAD, field.y + PAD, field.w - 2.0 * PAD, field.h - 2.0 * PAD);
         if tall {
             let view = crate::ui::text_view::TextView::new(&shown, theme::size::BODY, theme::TEXT_PRIMARY);
@@ -372,6 +396,7 @@ fn label_of(target: TextTarget, kind: crate::stash::edit::ItemKind) -> &'static 
         TextTarget::ScrapeUrl => msg::settings_stash_edit_page_url(),
         // Titled with the setting's own label (see `TextEditScreen::new`).
         TextTarget::PluginSetting(..) => "",
+        TextTarget::StashBox(field) => crate::screens::registry::stash_box_field_label(field),
     }
 }
 

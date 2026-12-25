@@ -472,6 +472,12 @@ fn mount_page(
         SettingsPage::ServerChoice(which) => Box::new(super::stash_server::ChoicePage::new(entry, which)),
         SettingsPage::StashPlugins => Box::new(super::stash_plugins::PluginsPage::new(entry)),
         SettingsPage::Plugin(i) => Box::new(super::stash_plugins::PluginPage::new(entry, i)),
+        SettingsPage::Packages(kind) => Box::new(super::stash_packages::PackagesPage::new(entry, kind)),
+        SettingsPage::InstalledPackage(kind, i) => Box::new(super::stash_packages::InstalledPage::new(entry, kind, i)),
+        SettingsPage::PackageSource(kind, i) => Box::new(super::stash_packages::SourcePage::new(entry, kind, i)),
+        SettingsPage::StashBoxes => Box::new(super::stash_boxes::BoxesPage::new(entry)),
+        SettingsPage::StashBox(i) => Box::new(super::stash_boxes::BoxPage::new(entry, i)),
+        SettingsPage::AddStashBox => Box::new(super::stash_boxes::AddBoxPage::new(entry)),
         SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
         SettingsPage::EditItem(id) => Box::new(super::stash_edit::EditItemPage::new(entry, id)),
         SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
@@ -990,6 +996,10 @@ enum RootId {
     StashServer,
     /// The Stash server's plugins (`screens::stash_plugins`).
     StashPlugins,
+    /// Scraper packages (`screens::stash_packages`).
+    StashScrapers,
+    /// Stash-box servers (`screens::stash_boxes`).
+    StashBoxes,
     /// The PIN lock (`screens::pin_lock_page`).
     PinLock,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
@@ -1023,6 +1033,8 @@ impl FormId for RootId {
             RootId::StashTasks => 15,
             RootId::StashServer => 17,
             RootId::StashPlugins => 18,
+            RootId::StashScrapers => 19,
+            RootId::StashBoxes => 20,
             RootId::PinLock => 16,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
@@ -1309,6 +1321,22 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             Action::Door,
             Row::new(nj_platform::i18n::msg::settings_stash_plugins_title())
                 .detail(nj_platform::i18n::msg::settings_stash_plugins_detail())
+                .chevron(true),
+        )
+        .item(
+            RootId::StashScrapers,
+            RowKind::Nav(SettingsPage::Packages(crate::stash::packages::Kind::Scraper)),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_stash_packages_scrapers())
+                .detail(nj_platform::i18n::msg::settings_stash_packages_scrapers_detail())
+                .chevron(true),
+        )
+        .item(
+            RootId::StashBoxes,
+            RowKind::Nav(SettingsPage::StashBoxes),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_stash_boxes_title())
+                .detail(nj_platform::i18n::msg::settings_stash_boxes_detail())
                 .chevron(true),
         );
     let has_plaintext = signed_in && !inputs.plaintext.is_empty();

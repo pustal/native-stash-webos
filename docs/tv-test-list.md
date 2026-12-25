@@ -237,3 +237,20 @@ TV: · webOS:
 - [ ] A number setting refuses letters in the keyboard; a number saves; empty
       clears it.
 - [ ] *Reload plugins* still lists them afterwards.
+
+## 0.14.0 — scraper and plugin packages, stash-box servers
+
+TV: · webOS:
+
+- [ ] Settings → Stash server has *Scrapers* and *Stash-box servers*; *Plugins*
+      ends with *Install or update plugins*.
+- [ ] *Scrapers* shows what is installed and your package sources.
+- [ ] ★ Opening the community source lists its scrapers; installing one says
+      *Working…*, then *Done.*, and it appears under Installed.
+- [ ] It now works when scraping a scene from a site it covers.
+- [ ] A package with a newer release says *Update to …*; *Update all* updates.
+- [ ] *Remove* asks for a second OK, then removes it.
+- [ ] ★ *Add a stash-box server* with your real StashDB API key adds it (the key
+      shows as dots); a scene can then be scraped from StashDB.
+- [ ] A wrong key is refused with a message; nothing is added.
+- [ ] Removing a server asks for a second OK.

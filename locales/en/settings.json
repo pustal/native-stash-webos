@@ -2109,5 +2109,205 @@
   "settings.stash_plugins.number_hint": {
     "value": "Type a number, or leave it empty to clear it.",
     "description": "Text editor line for a plugin's number setting"
+  },
+  "settings.stash_packages.scrapers": {
+    "value": "Scrapers",
+    "description": "Settings row and page title: scraper packages"
+  },
+  "settings.stash_packages.scrapers_detail": {
+    "value": "Install, update or remove scrapers.",
+    "description": "Settings row detail"
+  },
+  "settings.stash_packages.plugins": {
+    "value": "Install or update plugins",
+    "description": "Plugins page row and page title: plugin packages"
+  },
+  "settings.stash_packages.plugins_detail": {
+    "value": "From Stash's plugin sources.",
+    "description": "Row detail"
+  },
+  "settings.stash_packages.copy": {
+    "value": "Stash downloads these from its package sources.",
+    "description": "Packages page text"
+  },
+  "settings.stash_packages.none": {
+    "value": "Nothing is installed, and Stash has no package sources.",
+    "description": "Packages page text when nothing is installed and there are no sources"
+  },
+  "settings.stash_packages.working": {
+    "value": "Working… Stash is downloading and setting them up.",
+    "description": "Packages page text while a job runs"
+  },
+  "settings.stash_packages.done": {
+    "value": "Done.",
+    "description": "Packages page text after a job finished"
+  },
+  "settings.stash_packages.failed": {
+    "value": "That did not work. Check that Stash can reach the internet.",
+    "description": "Packages page text when a job failed"
+  },
+  "settings.stash_packages.installed": {
+    "value": "Installed",
+    "description": "Packages page section"
+  },
+  "settings.stash_packages.install_from": {
+    "value": "Install from",
+    "description": "Packages page section: sources to install from"
+  },
+  "settings.stash_packages.update_all": {
+    "value": "Update all",
+    "description": "Packages page row"
+  },
+  "settings.stash_packages.remove": {
+    "value": "Remove",
+    "description": "Installed package row"
+  },
+  "settings.stash_packages.remove_detail": {
+    "value": "Removes it from Stash.",
+    "description": "Row detail"
+  },
+  "settings.stash_packages.confirm_remove": {
+    "value": "Press OK again to remove it.",
+    "description": "Installed package text asking to confirm"
+  },
+  "settings.stash_packages.installed_copy": {
+    "value": "Installed in Stash.",
+    "description": "Installed package page text"
+  },
+  "settings.stash_packages.is_installed": {
+    "value": "Installed",
+    "description": "Source page row value: already installed"
+  },
+  "settings.stash_packages.fetching": {
+    "value": "Fetching the list… this can take a few seconds.",
+    "description": "Source page text while the index is fetched"
+  },
+  "settings.stash_packages.source_copy": {
+    "value": "Choose one to install it.",
+    "description": "Source page text"
+  },
+  "settings.stash_packages.source_empty": {
+    "value": "This source offers nothing.",
+    "description": "Source page text when it offers nothing"
+  },
+  "settings.stash_packages.source_failed": {
+    "value": "The list could not be fetched. Check that Stash can reach the internet.",
+    "description": "Source page text when the index could not be read"
+  },
+  "settings.stash_packages.update_to": {
+    "value": "Update to {version}",
+    "description": "Installed package row value and button: update to a version",
+    "args": {
+      "version": "str"
+    }
+  },
+  "settings.stash_packages.update_all_detail": {
+    "value": "{count} with an update",
+    "description": "Update all row detail",
+    "args": {
+      "count": "i64"
+    }
+  },
+  "settings.stash_packages.failed_because": {
+    "value": "That did not work: {reason}",
+    "description": "Packages page text when a job failed, with Stash's reason",
+    "args": {
+      "reason": "str"
+    }
+  },
+  "settings.stash_boxes.title": {
+    "value": "Stash-box servers",
+    "description": "Settings row and page title"
+  },
+  "settings.stash_boxes.detail": {
+    "value": "StashDB and other servers scenes are matched against.",
+    "description": "Settings row detail"
+  },
+  "settings.stash_boxes.copy": {
+    "value": "Scenes are matched against these when you scrape or identify them.",
+    "description": "Stash-box list page text"
+  },
+  "settings.stash_boxes.none": {
+    "value": "No stash-box servers yet. StashDB is the one most people add.",
+    "description": "Stash-box list page text when there are none"
+  },
+  "settings.stash_boxes.servers": {
+    "value": "Servers",
+    "description": "Stash-box list section"
+  },
+  "settings.stash_boxes.add": {
+    "value": "Add a stash-box server",
+    "description": "Stash-box list row and add page title"
+  },
+  "settings.stash_boxes.add_detail": {
+    "value": "You need its address and your API key.",
+    "description": "Row detail"
+  },
+  "settings.stash_boxes.remove": {
+    "value": "Remove server",
+    "description": "Stash-box page row"
+  },
+  "settings.stash_boxes.remove_detail": {
+    "value": "Stash stops matching scenes against it.",
+    "description": "Row detail"
+  },
+  "settings.stash_boxes.confirm_remove": {
+    "value": "Press OK again to remove it.",
+    "description": "Stash-box page text asking to confirm"
+  },
+  "settings.stash_boxes.name": {
+    "value": "Name",
+    "description": "Add page field"
+  },
+  "settings.stash_boxes.endpoint": {
+    "value": "Address",
+    "description": "Add page field: the server's GraphQL address"
+  },
+  "settings.stash_boxes.api_key": {
+    "value": "API key",
+    "description": "Add page field"
+  },
+  "settings.stash_boxes.api_key_detail": {
+    "value": "From your account page on the server.",
+    "description": "Row detail"
+  },
+  "settings.stash_boxes.key_typed": {
+    "value": "Typed",
+    "description": "Add page value: a key has been typed (never shown)"
+  },
+  "settings.stash_boxes.add_server": {
+    "value": "Add server",
+    "description": "Add page button"
+  },
+  "settings.stash_boxes.add_server_detail": {
+    "value": "The server checks the key first.",
+    "description": "Row detail"
+  },
+  "settings.stash_boxes.add_copy": {
+    "value": "StashDB's name and address are filled in; type your API key.",
+    "description": "Add page text"
+  },
+  "settings.stash_boxes.checking": {
+    "value": "Checking with the server…",
+    "description": "Add page text while checking"
+  },
+  "settings.stash_boxes.refused": {
+    "value": "The server refused that address or key.",
+    "description": "Add page text when the server refused"
+  },
+  "settings.stash_boxes.duplicate": {
+    "value": "That server is already in the list.",
+    "description": "Add page text when the server is already in the list"
+  },
+  "settings.stash_boxes.refused_because": {
+    "value": "The server refused it: {reason}",
+    "description": "Add page text when the server refused, with its reason",
+    "args": {
+      "reason": "str"
+    }
+  },
+  "settings.stash_boxes.bad_key": {
+    "value": "The server refused that API key. Check it on your account page there.",
+    "description": "Add page text when the server refused the API key"
   }
 }

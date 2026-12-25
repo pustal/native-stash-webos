@@ -126,6 +126,18 @@ pub(crate) enum SettingsPage {
     StashPlugins,
     /// One plugin, by position in the list (`screens::stash_plugins`).
     Plugin(u32),
+    /// One kind's packages: installed, updates, sources (`screens::stash_packages`).
+    Packages(crate::stash::packages::Kind),
+    /// One installed package, by position (`screens::stash_packages`).
+    InstalledPackage(crate::stash::packages::Kind, u32),
+    /// What one package source offers, by position (`screens::stash_packages`).
+    PackageSource(crate::stash::packages::Kind, u32),
+    /// The stash-box servers (`screens::stash_boxes`).
+    StashBoxes,
+    /// One stash-box server, by position (`screens::stash_boxes`).
+    StashBox(u32),
+    /// Adding a stash-box server (`screens::stash_boxes`).
+    AddStashBox,
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -214,6 +226,12 @@ impl ScreenArg for SettingsPage {
             SettingsPage::ServerChoice(_) => 128,
             SettingsPage::StashPlugins => 129,
             SettingsPage::Plugin(_) => 130,
+            SettingsPage::Packages(_) => 131,
+            SettingsPage::InstalledPackage(..) => 132,
+            SettingsPage::PackageSource(..) => 133,
+            SettingsPage::StashBoxes => 134,
+            SettingsPage::StashBox(_) => 135,
+            SettingsPage::AddStashBox => 136,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -257,7 +275,11 @@ impl LogicalState for SettingsPage {
             | SettingsPage::BrowseFolder
             | SettingsPage::ServerFolder(_)
             | SettingsPage::StashPlugins
-            | SettingsPage::Plugin(_) => 0,
+            | SettingsPage::Plugin(_)
+            | SettingsPage::StashBoxes
+            | SettingsPage::StashBox(_)
+            | SettingsPage::AddStashBox => 0,
+            SettingsPage::Packages(kind) | SettingsPage::InstalledPackage(kind, _) | SettingsPage::PackageSource(kind, _) => *kind as u8,
             SettingsPage::ServerChoice(which) => *which as u8,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
@@ -275,7 +297,8 @@ impl LogicalState for SettingsPage {
             w.u8(id.kind as u8).u64(id.id);
         }
         // A folder page is its folder's.
-        if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) = self {
+        if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) | SettingsPage::StashBox(i)
+            | SettingsPage::InstalledPackage(_, i) | SettingsPage::PackageSource(_, i) = self {
             w.u32(*i);
         }
         // …and the marker its own page's (and a marker tag search's).
@@ -316,6 +339,12 @@ impl LogicalState for SettingsPage {
             SettingsPage::ServerChoice(_) => "stash-choice",
             SettingsPage::StashPlugins => "stash-plugins",
             SettingsPage::Plugin(_) => "stash-plugin",
+            SettingsPage::Packages(_) => "stash-packages",
+            SettingsPage::InstalledPackage(..) => "stash-package",
+            SettingsPage::PackageSource(..) => "stash-package-source",
+            SettingsPage::StashBoxes => "stash-boxes",
+            SettingsPage::StashBox(_) => "stash-box",
+            SettingsPage::AddStashBox => "stash-box-add",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -507,6 +536,12 @@ mod tests {
             SettingsPage::ServerChoice(super::super::stash_server::ServerChoice::ParallelTasks),
             SettingsPage::StashPlugins,
             SettingsPage::Plugin(0),
+            SettingsPage::Packages(crate::stash::packages::Kind::Scraper),
+            SettingsPage::InstalledPackage(crate::stash::packages::Kind::Scraper, 0),
+            SettingsPage::PackageSource(crate::stash::packages::Kind::Scraper, 0),
+            SettingsPage::StashBoxes,
+            SettingsPage::StashBox(0),
+            SettingsPage::AddStashBox,
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

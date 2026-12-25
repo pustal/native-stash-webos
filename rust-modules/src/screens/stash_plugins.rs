@@ -62,11 +62,13 @@ enum ListRow {
     /// A plugin, by position in the list.
     Plugin(usize),
     Reload,
+    /// Install, update or remove plugin packages (`screens::stash_packages`).
+    Packages,
 }
 
 impl FormId for ListRow {
     fn key(&self) -> RowKey {
-        RowKey(match self { ListRow::Reload => 0, ListRow::Plugin(i) => *i as u32 + 1 })
+        RowKey(match self { ListRow::Reload => 0, ListRow::Packages => 1_000, ListRow::Plugin(i) => *i as u32 + 1 })
     }
 }
 
@@ -79,7 +81,9 @@ fn list_form(plugins: Option<&[Plugin]>, busy: bool) -> Form<ListRow, ListRow, S
             Row::new(p.name.as_str()).detail(preview(&p.description)).value(on_off(p.enabled)).chevron(true).dim(busy));
     }
     let reload = FormSection::new("").item(ListRow::Reload, RowKind::Button, ListRow::Reload,
-        Row::new(msg::settings_stash_plugins_reload()).detail(msg::settings_stash_plugins_reload_detail()).dim(busy));
+        Row::new(msg::settings_stash_plugins_reload()).detail(msg::settings_stash_plugins_reload_detail()).dim(busy))
+        .item(ListRow::Packages, RowKind::Nav(SettingsPage::Packages(crate::stash::packages::Kind::Plugin)), ListRow::Packages,
+            Row::new(msg::settings_stash_packages_plugins()).detail(msg::settings_stash_packages_plugins_detail()).chevron(true).dim(busy));
     Form::new().section(installed).section(reload)
 }
 
@@ -524,12 +528,12 @@ mod tests {
     fn the_list_shows_each_plugin_then_reload() {
         let mut form = FormTable::<ListRow, ListRow, SettingsPage>::new(BAND);
         form.set(list_form(Some(&[plugin(true), plugin(false)]), false), None);
-        assert_eq!(keys(&form), [1, 2, 0]);
+        assert_eq!(keys(&form), [1, 2, 0, 1_000]);
         let rows: Vec<&Row> = form.table.sections.iter().flat_map(|s| s.rows.iter()).collect();
         assert_eq!(rows[0].value.as_deref(), Some(msg::settings_stash_plugins_on()));
         assert_eq!(rows[1].value.as_deref(), Some(msg::settings_stash_plugins_off()));
         form.set(list_form(Some(&[]), false), None);
-        assert_eq!(keys(&form), [0], "no plugins: only Reload");
+        assert_eq!(keys(&form), [0, 1_000], "no plugins: only Reload and packages");
     }
 
     #[test]

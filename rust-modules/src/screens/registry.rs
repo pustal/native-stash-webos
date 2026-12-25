@@ -728,6 +728,8 @@ pub(crate) use crate::screens::pin_pad::{PinPadArg, PinPurpose};
 /// A text field's label, from the editor's page, named here so the text editor titles itself the
 /// same way (a screen family names another only through this vocabulary).
 pub(crate) use crate::screens::stash_edit::label_of as field_label;
+/// A stash-box draft field's label, for the text editor's title (`screens::stash_boxes`).
+pub(crate) use crate::screens::stash_boxes::field_label as stash_box_field_label;
 /// The text editor's argument, named here so a scene's editor can ask for it.
 pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 
