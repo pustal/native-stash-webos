@@ -453,5 +453,6 @@
   "browse.collection.items": "Itens",
   "browse.collection.order.release": "Por data de lançamento",
   "browse.collection.order.title": "Em ordem alfabética",
-  "browse.collection.order.custom": "Ordem personalizada"
+  "browse.collection.order.custom": "Ordem personalizada",
+  "browse.kind.gallery": "Galeria"
 }

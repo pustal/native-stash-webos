@@ -1715,5 +1715,97 @@
   "settings.stash_edit.delete_group_confirm": {
     "value": "Press OK again to delete the group from Stash. Its scenes stay. This cannot be undone.",
     "description": "Group editor text asking to confirm a delete"
+  },
+  "settings.stash_edit.title_performer": {
+    "value": "Edit performer",
+    "description": "Performer editor page title"
+  },
+  "settings.stash_edit.title_studio": {
+    "value": "Edit studio",
+    "description": "Studio editor page title"
+  },
+  "settings.stash_edit.title_tag": {
+    "value": "Edit tag",
+    "description": "Tag editor page title"
+  },
+  "settings.stash_edit.birth_date": {
+    "value": "Birth date",
+    "description": "Performer editor row"
+  },
+  "settings.stash_edit.death_date": {
+    "value": "Death date",
+    "description": "Performer editor row"
+  },
+  "settings.stash_edit.disambiguation": {
+    "value": "Disambiguation",
+    "description": "Performer editor row: tells two performers of one name apart"
+  },
+  "settings.stash_edit.country": {
+    "value": "Country",
+    "description": "Performer editor row"
+  },
+  "settings.stash_edit.height": {
+    "value": "Height (cm)",
+    "description": "Performer editor row: height in centimetres"
+  },
+  "settings.stash_edit.height_hint": {
+    "value": "Type the height in centimetres, or leave it empty.",
+    "description": "Text editor line for a height"
+  },
+  "settings.stash_edit.bad_height": {
+    "value": "Type the height as a whole number of centimetres, or leave it empty.",
+    "description": "Text editor line: the typed height is not a whole number"
+  },
+  "settings.stash_edit.gender": {
+    "value": "Gender",
+    "description": "Performer editor row and page title"
+  },
+  "settings.stash_edit.gender_female": {
+    "value": "Female",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.gender_male": {
+    "value": "Male",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.gender_trans_female": {
+    "value": "Trans woman",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.gender_trans_male": {
+    "value": "Trans man",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.gender_intersex": {
+    "value": "Intersex",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.gender_non_binary": {
+    "value": "Non-binary",
+    "description": "Gender choice"
+  },
+  "settings.stash_edit.favourite": {
+    "value": "Favourite",
+    "description": "Editor row: the item is a favourite"
+  },
+  "settings.stash_edit.parent_studio": {
+    "value": "Parent studio",
+    "description": "Studio editor row: the studio this one belongs to"
+  },
+  "settings.stash_edit.delete_performer": {
+    "value": "Delete performer",
+    "description": "Performer editor row"
+  },
+  "settings.stash_edit.delete_studio": {
+    "value": "Delete studio",
+    "description": "Studio editor row"
+  },
+  "settings.stash_edit.delete_tag": {
+    "value": "Delete tag",
+    "description": "Tag editor row"
+  },
+  "settings.stash_edit.delete_item_confirm": {
+    "value": "Press OK again to delete it from Stash. Its scenes stay. This cannot be undone.",
+    "description": "Performer/studio/tag editor text asking to confirm a delete"
   }
 }

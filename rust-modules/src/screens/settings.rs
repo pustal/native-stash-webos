@@ -473,6 +473,7 @@ fn mount_page(
         SettingsPage::PickLink(id, find) => Box::new(super::stash_edit::PickLinkPage::new(entry, id, find)),
         SettingsPage::EditMarkers(id) => Box::new(super::stash_edit::EditMarkersPage::new(entry, id)),
         SettingsPage::EditMarker(id, marker) => Box::new(super::stash_edit::EditMarkerPage::new(entry, id, marker)),
+        SettingsPage::EditGender(id) => Box::new(super::stash_edit::EditGenderPage::new(entry, id)),
     }
 }
 

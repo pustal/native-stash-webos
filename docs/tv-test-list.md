@@ -175,3 +175,17 @@ TV: · webOS:
 - [ ] Changing a group's synopsis shows on its page.
 - [ ] A gallery's or group's studio and tags change as a scene's do.
 - [ ] *Delete gallery* / *Delete group* ask for a second OK and leave the page.
+
+## 0.10.0 — editing performers, studios and tags
+
+TV: · webOS:
+
+- [ ] A gallery's page says "Gallery" under its cover.
+- [ ] A performer's, studio's and tag's collection pages show the pencil.
+- [ ] *Edit performer*: gender page opens on the current one; a height of "tall"
+      is refused, "172" saves; aliases typed as "A, B" save as two.
+- [ ] Favourite turns on and off for a performer, studio and tag, and shows in
+      the app's Favourites.
+- [ ] *Edit studio*: *Parent studio* sets and clears.
+- [ ] *Edit tag*: description saves; there is no rating row.
+- [ ] Deleting a performer, studio or tag asks for a second OK; its scenes stay.

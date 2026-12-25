@@ -58,7 +58,7 @@ fn rating_text(rating100: Option<u32>) -> String {
 
 /// The editor's rows.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum RowId { Text(TextField), Rating, AddO, RemoveO, Organized, Links(Link), Markers, Delete { with_file: bool } }
+enum RowId { Text(TextField), Rating, AddO, RemoveO, Organized, Favourite, Gender, Links(Link), Markers, Delete { with_file: bool } }
 
 impl FormId for RowId {
     fn key(&self) -> RowKey {
@@ -80,6 +80,12 @@ impl FormId for RowId {
             RowId::Markers => 14,
             RowId::Text(TextField::Photographer) => 15,
             RowId::Text(TextField::Aliases) => 16,
+            RowId::Text(TextField::Disambiguation) => 17,
+            RowId::Text(TextField::DeathDate) => 18,
+            RowId::Text(TextField::Country) => 19,
+            RowId::Text(TextField::Height) => 20,
+            RowId::Favourite => 21,
+            RowId::Gender => 22,
         })
     }
 }
@@ -87,9 +93,14 @@ impl FormId for RowId {
 /// A text field's row label (a group's title is its name).
 pub(crate) fn label_of(field: TextField, kind: ItemKind) -> &'static str {
     match field {
-        TextField::Title if kind == ItemKind::Group => msg::settings_stash_edit_name(),
+        TextField::Title if !matches!(kind, ItemKind::Scene | ItemKind::Gallery) => msg::settings_stash_edit_name(),
         TextField::Title => msg::settings_stash_edit_title_field(),
+        TextField::Date if kind == ItemKind::Performer => msg::settings_stash_edit_birth_date(),
         TextField::Date => msg::settings_stash_edit_date(),
+        TextField::DeathDate => msg::settings_stash_edit_death_date(),
+        TextField::Disambiguation => msg::settings_stash_edit_disambiguation(),
+        TextField::Country => msg::settings_stash_edit_country(),
+        TextField::Height => msg::settings_stash_edit_height(),
         TextField::Code => msg::settings_stash_edit_code(),
         TextField::Director => msg::settings_stash_edit_director(),
         TextField::Photographer => msg::settings_stash_edit_photographer(),
@@ -104,6 +115,22 @@ fn editor_title(kind: ItemKind) -> &'static str {
         ItemKind::Scene => msg::settings_stash_edit_title(),
         ItemKind::Gallery => msg::settings_stash_edit_title_gallery(),
         ItemKind::Group => msg::settings_stash_edit_title_group(),
+        ItemKind::Performer => msg::settings_stash_edit_title_performer(),
+        ItemKind::Studio => msg::settings_stash_edit_title_studio(),
+        ItemKind::Tag => msg::settings_stash_edit_title_tag(),
+    }
+}
+
+/// A performer's gender as a row shows it.
+fn gender_text(gender: Option<&str>) -> &'static str {
+    match gender {
+        Some("FEMALE") => msg::settings_stash_edit_gender_female(),
+        Some("MALE") => msg::settings_stash_edit_gender_male(),
+        Some("TRANSGENDER_FEMALE") => msg::settings_stash_edit_gender_trans_female(),
+        Some("TRANSGENDER_MALE") => msg::settings_stash_edit_gender_trans_male(),
+        Some("INTERSEX") => msg::settings_stash_edit_gender_intersex(),
+        Some("NON_BINARY") => msg::settings_stash_edit_gender_non_binary(),
+        _ => msg::settings_stash_edit_empty(),
     }
 }
 
@@ -114,33 +141,40 @@ fn edit_form(item: Item, fields: Option<&ItemFields>, busy: bool) -> Form<RowId,
     let dim = busy || fields.is_none();
     let empty = ItemFields::default();
     let f = fields.unwrap_or(&empty);
-    let (scene, group) = (item.kind == ItemKind::Scene, item.kind == ItemKind::Group);
+    let (scene, kind) = (item.kind == ItemKind::Scene, item.kind);
     let mut details = FormSection::new(msg::settings_stash_edit_details_section());
     for &field in TextField::of(item.kind) {
         let mut row = Row::new(label_of(field, item.kind)).value(preview(f.text(field))).dim(dim);
-        if field == TextField::Date {
+        if matches!(field, TextField::Date | TextField::DeathDate) {
             row = row.detail(msg::settings_stash_edit_date_detail());
         }
         details = details.item(RowId::Text(field), RowKind::Button, RowId::Text(field), row);
     }
-    let rating = FormSection::new(msg::settings_stash_edit_rating_section())
-        .item(RowId::Rating, RowKind::Nav(SettingsPage::EditRating(item)), RowId::Rating,
+    // A performer's gender sits with the details.
+    details = details.item_if(kind == ItemKind::Performer, RowId::Gender, RowKind::Nav(SettingsPage::EditGender(item)), RowId::Gender,
+        Row::new(msg::settings_stash_edit_gender()).value(gender_text(f.gender.as_deref())).chevron(true).dim(dim));
+    // A tag has no rating: its Favourite row goes without the heading.
+    let rating = FormSection::new(if kind.rated() { msg::settings_stash_edit_rating_section() } else { "" })
+        .item_if(kind.rated(), RowId::Rating, RowKind::Nav(SettingsPage::EditRating(item)), RowId::Rating,
             Row::new(msg::settings_stash_edit_rating()).value(rating_text(f.rating100)).chevron(true).dim(dim))
         .item_if(scene, RowId::AddO, RowKind::Button, RowId::AddO,
             Row::new(msg::settings_stash_edit_o_count()).detail(msg::settings_stash_edit_o_count_detail())
                 .value(f.o_counter.to_string()).dim(dim))
         .item_if(scene, RowId::RemoveO, RowKind::Button, RowId::RemoveO,
             Row::new(msg::settings_stash_edit_o_remove()).dim(dim || f.o_counter == 0))
-        .item_if(!group, RowId::Organized, RowKind::Toggle, RowId::Organized,
+        .item_if(kind.favourable(), RowId::Favourite, RowKind::Toggle, RowId::Favourite,
+            Row::new(msg::settings_stash_edit_favourite()).toggle(f.favorite).dim(dim))
+        .item_if(kind.organizable(), RowId::Organized, RowKind::Toggle, RowId::Organized,
             Row::new(msg::settings_stash_edit_organized()).detail(msg::settings_stash_edit_organized_detail())
                 .toggle(f.organized).dim(dim));
     let studio = f.studio.as_ref().map(|s| preview(&s.name)).unwrap_or_else(|| msg::settings_stash_edit_empty().into());
+    let studio_label = if kind == ItemKind::Studio { msg::settings_stash_edit_parent_studio() } else { msg::settings_stash_edit_studio() };
     let links = FormSection::new(msg::settings_stash_edit_links_section())
-        .item(RowId::Links(Link::Studio), RowKind::Nav(SettingsPage::EditLinks(item, Link::Studio)), RowId::Links(Link::Studio),
-            Row::new(msg::settings_stash_edit_studio()).value(studio).chevron(true).dim(dim))
-        .item_if(!group, RowId::Links(Link::Performers), RowKind::Nav(SettingsPage::EditLinks(item, Link::Performers)), RowId::Links(Link::Performers),
+        .item_if(kind.has_studio(), RowId::Links(Link::Studio), RowKind::Nav(SettingsPage::EditLinks(item, Link::Studio)), RowId::Links(Link::Studio),
+            Row::new(studio_label).value(studio).chevron(true).dim(dim))
+        .item_if(kind.has_performers(), RowId::Links(Link::Performers), RowKind::Nav(SettingsPage::EditLinks(item, Link::Performers)), RowId::Links(Link::Performers),
             Row::new(msg::settings_stash_edit_performers()).value(f.performers.len().to_string()).chevron(true).dim(dim))
-        .item(RowId::Links(Link::Tags), RowKind::Nav(SettingsPage::EditLinks(item, Link::Tags)), RowId::Links(Link::Tags),
+        .item_if(kind.has_tags(), RowId::Links(Link::Tags), RowKind::Nav(SettingsPage::EditLinks(item, Link::Tags)), RowId::Links(Link::Tags),
             Row::new(msg::settings_stash_edit_tags()).value(f.tags.len().to_string()).chevron(true).dim(dim))
         .item_if(scene, RowId::Markers, RowKind::Nav(SettingsPage::EditMarkers(item)), RowId::Markers,
             Row::new(msg::settings_stash_edit_markers()).value(f.markers.len().to_string()).chevron(true).dim(dim));
@@ -148,12 +182,17 @@ fn edit_form(item: Item, fields: Option<&ItemFields>, busy: bool) -> Form<RowId,
         ItemKind::Scene => (msg::settings_stash_edit_delete(), msg::settings_stash_edit_delete_detail(), msg::settings_stash_edit_delete_files()),
         ItemKind::Gallery => (msg::settings_stash_edit_delete_gallery(), msg::settings_stash_edit_delete_detail(), msg::settings_stash_edit_delete_gallery_files()),
         ItemKind::Group => (msg::settings_stash_edit_delete_group(), msg::settings_stash_edit_delete_group_detail(), ""),
+        ItemKind::Performer => (msg::settings_stash_edit_delete_performer(), msg::settings_stash_edit_delete_group_detail(), ""),
+        ItemKind::Studio => (msg::settings_stash_edit_delete_studio(), msg::settings_stash_edit_delete_group_detail(), ""),
+        ItemKind::Tag => (msg::settings_stash_edit_delete_tag(), msg::settings_stash_edit_delete_group_detail(), ""),
     };
     let delete = FormSection::new(msg::settings_stash_edit_delete_section())
         .item(RowId::Delete { with_file: false }, RowKind::Button, RowId::Delete { with_file: false },
             Row::new(delete_label).detail(delete_detail).destructive(true).dim(dim))
-        .item_if(!group, RowId::Delete { with_file: true }, RowKind::Button, RowId::Delete { with_file: true },
+        .item_if(kind.has_files(), RowId::Delete { with_file: true }, RowKind::Button, RowId::Delete { with_file: true },
             Row::new(files_label).detail(msg::settings_stash_edit_delete_files_detail()).destructive(true).dim(dim));
+    let rating = rating.visible(kind.rated() || kind.favourable() || kind.organizable());
+    let links = links.visible(kind.has_studio() || kind.has_tags());
     Form::new().section(details).section(rating).section(links).section(delete)
 }
 
@@ -179,6 +218,7 @@ fn copy_of(notice: Notice, kind: ItemKind) -> &'static str {
         (Notice::ConfirmDelete { with_file: false }, ItemKind::Gallery) => return msg::settings_stash_edit_delete_gallery_confirm(),
         (Notice::ConfirmDelete { with_file: true }, ItemKind::Gallery) => return msg::settings_stash_edit_delete_gallery_files_confirm(),
         (Notice::ConfirmDelete { .. }, ItemKind::Group) => return msg::settings_stash_edit_delete_group_confirm(),
+        (Notice::ConfirmDelete { .. }, ItemKind::Performer | ItemKind::Studio | ItemKind::Tag) => return msg::settings_stash_edit_delete_item_confirm(),
         _ => {}
     }
     match notice {
@@ -339,6 +379,8 @@ impl EditItemPage {
             RowId::RemoveO if fields.o_counter == 0 => return,
             RowId::RemoveO => Change::RemoveO,
             RowId::Organized => Change::Organized(!fields.organized),
+            RowId::Favourite => Change::Favourite(!fields.favorite),
+            RowId::Gender => return,
         };
         self.save = send_change(self.item, change);
         if self.save.is_some() {
@@ -1650,6 +1692,186 @@ mod marker_tests {
                 form.set(marker_form(new, &view, false), None);
                 out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} marker", language.tag())));
             }
+        }
+        crate::ui::table::assert_no_fit_failures(&out);
+    }
+}
+
+/// The gender page's heartbeat word.
+pub(crate) const GENDER_NAME: &str = "edit-gender";
+
+/// The gender page's rows: none, then [`edit::GENDERS`], the current one checked.
+fn gender_form(current: Option<&str>, busy: bool) -> Form<Choice, Choice, SettingsPage> {
+    let mut section = FormSection::new("")
+        .item(Choice(0), RowKind::Choice, Choice(0), Row::new(msg::settings_stash_edit_empty()).checked(current.is_none()).dim(busy));
+    for (i, g) in edit::GENDERS.iter().enumerate() {
+        section = section.item(Choice(i + 1), RowKind::Choice, Choice(i + 1),
+            Row::new(gender_text(Some(g))).checked(current == Some(*g)).dim(busy));
+    }
+    Form::new().section(section)
+}
+
+/// **Gender**: a performer's gender, chosen from none and Stash's list. Choosing saves it and
+/// returns to the editor.
+pub(crate) struct EditGenderPage {
+    entry: EntryId,
+    item: Item,
+    form: FormTable<Choice, Choice, SettingsPage>,
+    state: RatingState,
+    save: Option<Receiver<Result<ItemFields, ()>>>,
+    /// The cursor was put on the current gender (on the first tick, as the rating page does).
+    seated: bool,
+}
+
+impl EditGenderPage {
+    pub(crate) fn new(entry: EntryId, item: Item) -> Self {
+        let current = edit::current(item).and_then(|f| f.gender);
+        let open_on = current.as_deref().and_then(|g| edit::GENDERS.iter().position(|x| *x == g)).map_or(0, |i| i + 1);
+        let mut page = Self {
+            entry, item, form: FormTable::new(BAND),
+            state: RatingState { sel: RowKey(open_on as u32), busy: false, failed: false },
+            save: None,
+            seated: false,
+        };
+        page.rebuild_keeping(Some(Choice(open_on)));
+        page
+    }
+
+    fn rebuild_keeping(&mut self, keep: Option<Choice>) {
+        self.form.table.compact = false;
+        let current = edit::current(self.item).and_then(|f| f.gender);
+        self.form.set(gender_form(current.as_deref(), self.state.busy), keep.as_ref());
+        self.form.table.list_focused = true;
+    }
+
+    fn view(&self) -> TableScreen<'_> {
+        let copy = if self.state.failed { msg::settings_stash_edit_copy_save_failed() } else { "" };
+        TableScreen::new(Header::new(RouteLayout::screen(), Some(editor_title(self.item.kind)),
+            msg::settings_stash_edit_gender(), copy), &self.form.table, GroupId(0), self.entry).keyed(&self.form)
+    }
+}
+
+impl Machine<InnerHost> for EditGenderPage {
+    type Ev = ScreenEvent<InnerHost>;
+    fn step(&mut self, ev: &Self::Ev, _cx: &Cx<'_, InnerHost>, fx: &mut Effects<'_, InnerHost>) -> Handled {
+        match ev {
+            ScreenEvent::Tick(t) => {
+                if !self.seated {
+                    self.seated = true;
+                    fx.push(Fx::Deliver(
+                        MachineId::Instance(InstanceId(0)),
+                        Delivery::Screen(ScreenEvent::Enter(Enter::Fresh {
+                            focus: FocusTarget::Elem(FocusKey { entry: self.entry, elem: self.state.sel.0 }),
+                        })),
+                    ));
+                }
+                if let Some(answer) = poll(&self.save) {
+                    self.save = None;
+                    self.state.busy = false;
+                    match answer {
+                        Ok(fields) => {
+                            edit::set_current(fields);
+                            fx.push(Fx::Nav(NavOp::Pop));
+                        }
+                        Err(()) => self.state.failed = true,
+                    }
+                    let keep = self.form.selected_id().copied();
+                    self.rebuild_keeping(keep);
+                    fx.invalidate(nj_machine::present::Provenance::Input);
+                }
+                self.form.table.update(t.dt(), RouteLayout::screen().sectioned_table().h);
+                Handled::Yes
+            }
+            ScreenEvent::FocusMoved { to, .. } => {
+                form_focus(&mut self.form, to.elem);
+                if let Some(key) = self.form.key_at(self.form.table.sel.max(0) as usize) {
+                    self.state.sel = key;
+                }
+                Handled::Yes
+            }
+            ScreenEvent::Activate(key) => {
+                let Some(Choice(i)) = form_activate(&self.form, *key, fx) else { return Handled::Yes };
+                if self.state.busy {
+                    return Handled::Yes;
+                }
+                let gender = i.checked_sub(1).and_then(|g| edit::GENDERS.get(g)).map(|g| g.to_string());
+                self.save = send_change(self.item, Change::Gender(gender));
+                self.state.busy = self.save.is_some();
+                self.state.failed = self.save.is_none();
+                let keep = self.form.selected_id().copied();
+                self.rebuild_keeping(keep);
+                fx.invalidate(nj_machine::present::Provenance::Input);
+                Handled::Yes
+            }
+            _ => Handled::No,
+        }
+    }
+}
+
+crate::focusable_via_view!(EditGenderPage, InnerHost, view);
+
+impl Screen<InnerHost> for EditGenderPage {
+    fn name(&self) -> &'static str { GENDER_NAME }
+    fn state(&self) -> &dyn LogicalState { &self.state }
+    fn crumb(&self, _cx: &Cx<'_, InnerHost>) -> Option<Cow<'_, str>> { Some(Cow::Borrowed(editor_title(self.item.kind))) }
+    fn prepare(&mut self, _b: &mut Budget, _cx: &Cx<'_, InnerHost>) {}
+    fn draw(&mut self, f: &mut DrawFrame<'_, '_, InnerHost>) {
+        crate::ui::screen::Part::<InnerHost>::draw(&mut self.view(), f, Rect::FULL);
+    }
+    fn render(&self) -> RenderStrategy { RenderStrategy::Page }
+    fn focus_source(&self) -> FocusSource { FocusSource::Engine }
+    fn hit_source(&self) -> HitSource { HitSource::Engine }
+}
+
+#[cfg(test)]
+mod people_tests {
+    use super::*;
+
+    #[test]
+    fn performers_studios_and_tags_get_their_own_rows() {
+        let keys = |item: Item| -> Vec<u32> {
+            let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
+            form.set(edit_form(item, Some(&ItemFields::default()), false), None);
+            (0..40).filter_map(|i| form.key_at(i)).map(|k| k.0).collect()
+        };
+        // A performer: name, disambiguation, aliases, birth, death, country, height, details,
+        // gender; rating, favourite; tags; delete.
+        assert_eq!(keys(Item::performer(1)), [0, 17, 16, 1, 18, 19, 20, 4, 22, 5, 21, 11, 12]);
+        // A studio: name, aliases, details; rating, favourite; parent studio, tags; delete.
+        assert_eq!(keys(Item::studio(1)), [0, 16, 4, 5, 21, 9, 11, 12]);
+        // A tag: name, aliases, description; favourite; delete.
+        assert_eq!(keys(Item::tag(1)), [0, 16, 4, 21, 12]);
+    }
+
+    #[test]
+    fn the_gender_page_checks_the_current_one() {
+        let checked = |g: Option<&str>| -> Vec<usize> {
+            let mut form = FormTable::<Choice, Choice, SettingsPage>::new(BAND);
+            form.set(gender_form(g, false), None);
+            form.table.sections.iter().flat_map(|s| s.rows.iter()).enumerate().filter(|(_, r)| r.checked).map(|(i, _)| i).collect()
+        };
+        assert_eq!(checked(None), [0]);
+        assert_eq!(checked(Some("NON_BINARY")), [6]);
+    }
+
+    /// The new kinds' rows and the gender page fit their column in every language.
+    #[test]
+    fn every_people_row_fits_its_column_in_every_language() {
+        use nj_platform::i18n::{language_on_this_thread_for_test, SHIPPED};
+        let mut out = Vec::new();
+        let f = ItemFields { title: "A name long enough to elide".into(), gender: Some("TRANSGENDER_FEMALE".into()), ..Default::default() };
+        for language in SHIPPED {
+            let _guard = language_on_this_thread_for_test(language);
+            for item in [Item::performer(1), Item::studio(1), Item::tag(1)] {
+                let mut form = FormTable::<RowId, RowId, SettingsPage>::new(BAND);
+                form.table.compact = false;
+                form.set(edit_form(item, Some(&f), false), None);
+                out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} {:?}", language.tag(), item.kind)));
+            }
+            let mut form = FormTable::<Choice, Choice, SettingsPage>::new(BAND);
+            form.table.compact = false;
+            form.set(gender_form(None, false), None);
+            out.extend(form.table.app_fit_failures(RouteLayout::screen().sectioned_table().w, &format!("{} gender", language.tag())));
         }
         crate::ui::table::assert_no_fit_failures(&out);
     }

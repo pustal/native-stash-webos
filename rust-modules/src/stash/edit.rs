@@ -3,8 +3,11 @@
 //! with no separate Save step.
 //!
 //! A gallery has a scene's fields less the O-count and markers, and a photographer in place of a
-//! director; a group has a name, aliases, date, director, synopsis, rating, studio and tags
-//! ([`TextField::of`] and `screens::stash_edit` list which). What a scene's editor covers
+//! director; a group has a name, aliases, date, director, synopsis, rating, studio and tags; a
+//! performer a name, disambiguation, aliases, gender, birth and death dates, country, height,
+//! details, rating, favourite and tags; a studio a name, aliases, details, rating, favourite,
+//! parent studio and tags; a tag a name, aliases, description and favourite ([`TextField::of`] and
+//! `screens::stash_edit` list which). What a scene's editor covers
 //! (`screens::stash_edit`):
 //!
 //! * its details: title, date, studio code, director and description, each typed on the TV's
@@ -37,6 +40,28 @@ pub(crate) enum ItemKind {
     Scene,
     Gallery,
     Group,
+    Performer,
+    Studio,
+    Tag,
+}
+
+impl ItemKind {
+    /// It has a rating (a tag has none).
+    pub(crate) fn rated(self) -> bool { self != ItemKind::Tag }
+    /// It has Organized (scenes and galleries).
+    pub(crate) fn organizable(self) -> bool { matches!(self, ItemKind::Scene | ItemKind::Gallery) }
+    /// It can be a favourite (performers, studios, tags).
+    pub(crate) fn favourable(self) -> bool { matches!(self, ItemKind::Performer | ItemKind::Studio | ItemKind::Tag) }
+    /// It has files on disk that can go with it.
+    pub(crate) fn has_files(self) -> bool { matches!(self, ItemKind::Scene | ItemKind::Gallery) }
+    /// It links to performers.
+    pub(crate) fn has_performers(self) -> bool { matches!(self, ItemKind::Scene | ItemKind::Gallery) }
+    /// It links to a studio (a studio: its parent studio).
+    pub(crate) fn has_studio(self) -> bool { !matches!(self, ItemKind::Performer | ItemKind::Tag) }
+    /// It links to tags.
+    pub(crate) fn has_tags(self) -> bool { self != ItemKind::Tag }
+    /// Its aliases are a list in Stash (a group's are one line of text).
+    fn aliases_are_a_list(self) -> bool { matches!(self, ItemKind::Performer | ItemKind::Studio | ItemKind::Tag) }
 }
 
 /// An item the editor opens: its kind and Stash id.
@@ -50,6 +75,9 @@ impl Item {
     pub(crate) const fn scene(id: u64) -> Self { Item { kind: ItemKind::Scene, id } }
     pub(crate) const fn gallery(id: u64) -> Self { Item { kind: ItemKind::Gallery, id } }
     pub(crate) const fn group(id: u64) -> Self { Item { kind: ItemKind::Group, id } }
+    pub(crate) const fn performer(id: u64) -> Self { Item { kind: ItemKind::Performer, id } }
+    pub(crate) const fn studio(id: u64) -> Self { Item { kind: ItemKind::Studio, id } }
+    pub(crate) const fn tag(id: u64) -> Self { Item { kind: ItemKind::Tag, id } }
 
     /// Stash's names for this kind: the find query, the update mutation and its input type, the
     /// fields read back, and the destroy mutation and its input type.
@@ -58,6 +86,9 @@ impl Item {
             ItemKind::Scene => ("findScene", "sceneUpdate", "SceneUpdateInput", SCENE_FIELDS, "sceneDestroy", "SceneDestroyInput"),
             ItemKind::Gallery => ("findGallery", "galleryUpdate", "GalleryUpdateInput", GALLERY_FIELDS, "galleryDestroy", "GalleryDestroyInput"),
             ItemKind::Group => ("findGroup", "groupUpdate", "GroupUpdateInput", GROUP_FIELDS, "groupDestroy", "GroupDestroyInput"),
+            ItemKind::Performer => ("findPerformer", "performerUpdate", "PerformerUpdateInput", PERFORMER_FIELDS, "performerDestroy", "PerformerDestroyInput"),
+            ItemKind::Studio => ("findStudio", "studioUpdate", "StudioUpdateInput", STUDIO_FIELDS, "studioDestroy", "StudioDestroyInput"),
+            ItemKind::Tag => ("findTag", "tagUpdate", "TagUpdateInput", TAG_FIELDS, "tagDestroy", "TagDestroyInput"),
         }
     }
 }
@@ -76,8 +107,20 @@ pub(crate) struct ItemFields {
     pub(crate) director: String,
     /// A gallery's photographer.
     pub(crate) photographer: String,
-    /// A group's other names.
+    /// Other names: a group's line of text, or a performer's, studio's or tag's list joined with
+    /// commas.
     pub(crate) aliases: String,
+    /// A performer's disambiguation (to tell two of one name apart).
+    pub(crate) disambiguation: String,
+    /// A performer's death date, `YYYY-MM-DD` or empty.
+    pub(crate) death_date: String,
+    pub(crate) country: String,
+    /// A performer's height in centimetres, as text (empty when unknown).
+    pub(crate) height: String,
+    /// A performer's gender, in Stash's words (`FEMALE`…), or `None`.
+    pub(crate) gender: Option<String>,
+    /// A performer, studio or tag is a favourite.
+    pub(crate) favorite: bool,
     /// A scene's or gallery's details; a group's synopsis.
     pub(crate) details: String,
     /// 0–100 (stars × 20), `None` when unrated.
@@ -194,6 +237,10 @@ impl ItemFields {
             TextField::Director => &self.director,
             TextField::Photographer => &self.photographer,
             TextField::Aliases => &self.aliases,
+            TextField::Disambiguation => &self.disambiguation,
+            TextField::DeathDate => &self.death_date,
+            TextField::Country => &self.country,
+            TextField::Height => &self.height,
             TextField::Details => &self.details,
         }
     }
@@ -209,7 +256,13 @@ pub(crate) enum TextField {
     Director,
     Photographer,
     Aliases,
-    /// A scene's or gallery's details; a group's synopsis.
+    Disambiguation,
+    DeathDate,
+    Country,
+    /// A performer's height in centimetres.
+    Height,
+    /// A scene's, gallery's, performer's or studio's details; a group's synopsis; a tag's
+    /// description.
     Details,
 }
 
@@ -221,15 +274,24 @@ impl TextField {
             ItemKind::Scene => &[Title, Date, Code, Director, Details],
             ItemKind::Gallery => &[Title, Date, Code, Photographer, Details],
             ItemKind::Group => &[Title, Aliases, Date, Director, Details],
+            ItemKind::Performer => &[Title, Disambiguation, Aliases, Date, DeathDate, Country, Height, Details],
+            ItemKind::Studio | ItemKind::Tag => &[Title, Aliases, Details],
         }
     }
 
     /// Stash's name for the field in the kind's update input.
     fn input_name(self, kind: ItemKind) -> &'static str {
         match (self, kind) {
-            (TextField::Title, ItemKind::Group) => "name",
+            (TextField::Title, ItemKind::Scene | ItemKind::Gallery) => "title",
+            (TextField::Title, _) => "name",
             (TextField::Details, ItemKind::Group) => "synopsis",
-            (TextField::Title, _) => "title",
+            (TextField::Details, ItemKind::Tag) => "description",
+            (TextField::Date, ItemKind::Performer) => "birthdate",
+            (TextField::Aliases, ItemKind::Performer) => "alias_list",
+            (TextField::Disambiguation, _) => "disambiguation",
+            (TextField::DeathDate, _) => "death_date",
+            (TextField::Country, _) => "country",
+            (TextField::Height, _) => "height_cm",
             (TextField::Date, _) => "date",
             (TextField::Code, _) => "code",
             (TextField::Director, _) => "director",
@@ -251,6 +313,10 @@ pub(crate) enum Change {
     AddO,
     /// One fewer O (nothing below zero).
     RemoveO,
+    /// A performer, studio or tag is (or is not) a favourite.
+    Favourite(bool),
+    /// A performer's gender, one of [`GENDERS`], or `None`.
+    Gender(Option<String>),
     /// The scene's studio (`None`: no studio).
     SetStudio(Option<u64>),
     /// Link one more performer or tag (a studio is set with [`Change::SetStudio`]).
@@ -274,6 +340,8 @@ pub(crate) enum EditError {
     BadTime,
     /// The change is not one this kind of item has (an O-count or a marker on a gallery).
     NotForThisKind,
+    /// A height that is not a whole number of centimetres.
+    BadNumber,
     Gql(GqlError),
 }
 
@@ -327,6 +395,12 @@ const SCENE_FIELDS: &str = "id title date code director details rating100 o_coun
 const GALLERY_FIELDS: &str = "id title date code photographer details rating100 organized files { basename } folder { path } \
     studio { id name } performers { id name } tags { id name }";
 const GROUP_FIELDS: &str = "id name aliases date director synopsis rating100 studio { id name } tags { id name }";
+const PERFORMER_FIELDS: &str = "id name disambiguation alias_list gender birthdate death_date country height_cm details rating100 favorite tags { id name }";
+const STUDIO_FIELDS: &str = "id name aliases details rating100 favorite parent_studio { id name } tags { id name }";
+const TAG_FIELDS: &str = "id name aliases description favorite";
+
+/// The genders Stash knows, in its words, in the order the gender page lists them.
+pub(crate) const GENDERS: [&str; 6] = ["FEMALE", "MALE", "TRANSGENDER_FEMALE", "TRANSGENDER_MALE", "INTERSEX", "NON_BINARY"];
 
 /// A scene's markers from Stash's answer, earliest first.
 fn markers_of(v: &Value) -> Vec<Marker> {
@@ -390,24 +464,31 @@ fn named_list(v: &Value) -> Vec<Named> {
 fn fields_of(kind: ItemKind, scene: &Value) -> Option<ItemFields> {
     let id = scene["id"].as_str()?.parse().ok()?;
     let text = |k: &str| scene[k].as_str().unwrap_or_default().to_string();
-    let group = kind == ItemKind::Group;
+    let named_kind = !matches!(kind, ItemKind::Scene | ItemKind::Gallery);
+    let list = |k: &str| scene[k].as_array().map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", "));
     // A folder gallery goes by its folder's name.
     let folder = scene["folder"]["path"].as_str().map(|p| p.rsplit(['/', '\\']).next().unwrap_or(p).to_string());
     Some(ItemFields {
         kind,
         id,
-        title: text(if group { "name" } else { "title" }),
-        date: text("date"),
+        title: text(if named_kind { "name" } else { "title" }),
+        date: text(if kind == ItemKind::Performer { "birthdate" } else { "date" }),
         code: text("code"),
         director: text("director"),
         photographer: text("photographer"),
-        aliases: text("aliases"),
-        details: text(if group { "synopsis" } else { "details" }),
+        aliases: list("alias_list").or_else(|| list("aliases")).unwrap_or_else(|| text("aliases")),
+        disambiguation: text("disambiguation"),
+        death_date: text("death_date"),
+        country: text("country"),
+        height: scene["height_cm"].as_u64().map(|h| h.to_string()).unwrap_or_default(),
+        gender: scene["gender"].as_str().map(str::to_string),
+        favorite: scene["favorite"].as_bool().unwrap_or(false),
+        details: text(match kind { ItemKind::Group => "synopsis", ItemKind::Tag => "description", _ => "details" }),
         rating100: scene["rating100"].as_u64().map(|r| r.min(100) as u32),
         o_counter: scene["o_counter"].as_u64().unwrap_or(0) as u32,
         organized: scene["organized"].as_bool().unwrap_or(false),
         file_name: scene["files"][0]["basename"].as_str().map(str::to_string).or(folder).unwrap_or_default(),
-        studio: named(&scene["studio"]),
+        studio: named(&scene["studio"]).or_else(|| named(&scene["parent_studio"])),
         performers: named_list(&scene["performers"]),
         tags: named_list(&scene["tags"]),
         markers: markers_of(&scene["scene_markers"]),
@@ -439,18 +520,34 @@ pub(crate) fn save(client: &Client, item: Item, change: &Change) -> Result<ItemF
         return Err(EditError::NotForThisKind);
     }
     let scene = match change {
-        Change::Text(TextField::Date, date) if !is_date(date.trim()) => return Err(EditError::BadDate),
+        Change::Text(TextField::Date | TextField::DeathDate, date) if !is_date(date.trim()) => return Err(EditError::BadDate),
+        Change::Text(TextField::Height, h) if !h.trim().is_empty() && h.trim().parse::<u32>().is_err() => return Err(EditError::BadNumber),
         Change::Text(field, text) => {
             let text = text.trim();
-            // An empty date is no date: Stash wants null, not an empty string.
-            let value = if *field == TextField::Date && text.is_empty() { Value::Null } else { Value::from(text) };
+            let value = match field {
+                // An empty date or height is none: Stash wants null, not an empty string.
+                TextField::Date | TextField::DeathDate | TextField::Height if text.is_empty() => Value::Null,
+                TextField::Height => Value::from(text.parse::<u32>().unwrap_or_default()),
+                // A list of aliases is typed as one line, separated by commas.
+                TextField::Aliases if item.kind.aliases_are_a_list() => Value::from(
+                    text.split(',').map(str::trim).filter(|a| !a.is_empty()).map(str::to_string).collect::<Vec<_>>()),
+                _ => Value::from(text),
+            };
             update(json!({ "id": sid, field.input_name(item.kind): value }))?
         }
+        Change::Rating(_) if !item.kind.rated() => return Err(EditError::NotForThisKind),
         Change::Rating(r) => update(json!({ "id": sid, "rating100": r }))?,
-        Change::Organized(_) if item.kind == ItemKind::Group => return Err(EditError::NotForThisKind),
+        Change::Organized(_) if !item.kind.organizable() => return Err(EditError::NotForThisKind),
+        Change::Favourite(_) if !item.kind.favourable() => return Err(EditError::NotForThisKind),
+        Change::Favourite(on) => update(json!({ "id": sid, "favorite": on }))?,
+        Change::Gender(_) if item.kind != ItemKind::Performer => return Err(EditError::NotForThisKind),
+        Change::Gender(g) => update(json!({ "id": sid, "gender": g }))?,
         Change::Organized(on) => update(json!({ "id": sid, "organized": on }))?,
+        Change::SetStudio(_) if !item.kind.has_studio() => return Err(EditError::NotForThisKind),
+        // A studio's studio is its parent.
         Change::SetStudio(studio) => {
-            update(json!({ "id": sid, "studio_id": studio.map(|n| n.to_string()) }))?
+            let field = if item.kind == ItemKind::Studio { "parent_id" } else { "studio_id" };
+            update(json!({ "id": sid, field: studio.map(|n| n.to_string()) }))?
         }
         Change::AddLink(link, n) | Change::RemoveLink(link, n) => {
             // Stash takes the whole list: read it now, so a change made elsewhere is kept.
@@ -464,7 +561,7 @@ pub(crate) fn save(client: &Client, item: Item, change: &Change) -> Result<ItemF
             if matches!(change, Change::AddLink(..)) {
                 ids.push(*n);
             }
-            if item.kind == ItemKind::Group && *link == Link::Performers {
+            if (*link == Link::Performers && !item.kind.has_performers()) || (*link == Link::Tags && !item.kind.has_tags()) {
                 return Err(EditError::NotForThisKind);
             }
             let list: Vec<String> = ids.iter().map(u64::to_string).collect();
@@ -543,7 +640,7 @@ pub(crate) fn delete(client: &Client, item: Item, with_file: bool) -> Result<(),
     let input = match item.kind {
         ItemKind::Scene => json!({ "id": sid, "delete_file": with_file, "delete_generated": true }),
         ItemKind::Gallery => json!({ "ids": [sid], "delete_file": with_file, "delete_generated": true }),
-        ItemKind::Group => json!({ "id": sid }),
+        ItemKind::Group | ItemKind::Performer | ItemKind::Studio | ItemKind::Tag => json!({ "id": sid }),
     };
     let data = query_gql(client, &format!("mutation Delete($input: {input_type}!) {{ {mutation}(input: $input) }}"), json!({ "input": input }))?;
     if data[mutation].as_bool() == Some(true) { Ok(()) } else { Err(GqlError::Malformed) }
@@ -613,6 +710,7 @@ pub(crate) fn describe(e: &EditError) -> String {
         EditError::BadDate => "the date is not YYYY-MM-DD".into(),
         EditError::BadTime => "the marker's time is not inside the scene".into(),
         EditError::NotForThisKind => "that change is not one this kind of item has".into(),
+        EditError::BadNumber => "the height is not a whole number of centimetres".into(),
         EditError::Gql(e) => super::tasks::describe(e),
     }
 }
@@ -654,9 +752,15 @@ pub(crate) fn editable_of_key(rk: &str) -> Option<Item> {
         super::ids::Kind::Episode => super::ids::episode_of(&guid).map(|(_, scene)| Item::scene(scene)),
         super::ids::Kind::Gallery => Some(Item::gallery(n)),
         super::ids::Kind::Group => Some(Item::group(n)),
+        super::ids::Kind::Performer => Some(Item::performer(n)),
+        super::ids::Kind::Studio => Some(Item::studio(n)),
+        super::ids::Kind::Tag => Some(Item::tag(n)),
         super::ids::Kind::Series => match super::ids::series_of(&guid)? {
             super::ids::Source::Group(g) => Some(Item::group(g)),
-            _ => None,
+            super::ids::Source::Performer(p) => Some(Item::performer(p)),
+            super::ids::Source::Studio(st) => Some(Item::studio(st)),
+            super::ids::Source::Tag(t) => Some(Item::tag(t)),
+            super::ids::Source::SavedFilter(_) => None,
         },
         _ => None,
     }
@@ -741,6 +845,22 @@ mod tests {
     }
 
     #[test]
+    fn performers_studios_and_tags_read_their_own_fields() {
+        let p = fields_of(ItemKind::Performer, &json!({ "id": "3", "name": "Alex", "alias_list": ["Al", "Lex"], "birthdate": "1990-02-01",
+            "height_cm": 172, "gender": "FEMALE", "favorite": true, "details": "Bio" })).unwrap();
+        assert_eq!((p.title.as_str(), p.aliases.as_str(), p.date.as_str(), p.height.as_str()), ("Alex", "Al, Lex", "1990-02-01", "172"));
+        assert_eq!((p.gender.as_deref(), p.favorite, p.details.as_str()), (Some("FEMALE"), true, "Bio"));
+        let st = fields_of(ItemKind::Studio, &json!({ "id": "4", "name": "Acme", "aliases": [], "parent_studio": { "id": "1", "name": "Big" } })).unwrap();
+        assert_eq!(st.studio.map(|s| s.name).as_deref(), Some("Big"), "a studio's studio is its parent");
+        let t = fields_of(ItemKind::Tag, &json!({ "id": "5", "name": "Night", "aliases": ["Dark"], "description": "After sunset" })).unwrap();
+        assert_eq!((t.aliases.as_str(), t.details.as_str()), ("Dark", "After sunset"));
+        assert_eq!(TextField::Date.input_name(ItemKind::Performer), "birthdate");
+        assert_eq!(TextField::Details.input_name(ItemKind::Tag), "description");
+        assert_eq!(TextField::Title.input_name(ItemKind::Tag), "name");
+        assert!(!ItemKind::Tag.rated() && ItemKind::Tag.favourable() && !ItemKind::Performer.has_studio());
+    }
+
+    #[test]
     fn times_read_and_print_as_a_player_shows_them() {
         assert_eq!(parse_time("90"), Some(90.0));
         assert_eq!(parse_time("1:30"), Some(90.0));
@@ -785,7 +905,7 @@ mod tests {
         assert_eq!(editable_of_key(&key(Kind::Scene, 9)), Some(Item::scene(9)));
         assert_eq!(editable_of_key(&key(Kind::Gallery, 9)), Some(Item::gallery(9)));
         assert_eq!(editable_of_key(&key(Kind::Marker, (9 << 24) | 1)), None);
-        assert_eq!(editable_of_key(&key(Kind::Performer, 9)), None, "not yet");
+        assert_eq!(editable_of_key(&key(Kind::Performer, 9)), Some(Item::performer(9)));
         let group = crate::jf::ids::rating_key(&super::super::ids::series_guid(super::super::ids::Source::Group(4)).unwrap());
         assert_eq!(editable_of_key(&group), Some(Item::group(4)), "a group's page");
         assert_eq!(editable_of_key("not-a-key"), None);

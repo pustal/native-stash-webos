@@ -1979,5 +1979,9 @@
   "browse.collection.order.custom": {
     "value": "Custom order",
     "description": "Annotation after the collection page's Items heading: members are in the order the collection's owner set"
+  },
+  "browse.kind.gallery": {
+    "value": "Gallery",
+    "description": "A Stash gallery's kind, under its cover on its page"
   }
 }

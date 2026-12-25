@@ -466,5 +466,6 @@
   "browse.collection.items": "Элементы",
   "browse.collection.order.release": "По дате выхода",
   "browse.collection.order.title": "По алфавиту",
-  "browse.collection.order.custom": "Произвольный порядок"
+  "browse.collection.order.custom": "Произвольный порядок",
+  "browse.kind.gallery": "Галерея"
 }

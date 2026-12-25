@@ -2590,7 +2590,14 @@ impl DetailScreen {
                 parts.push(&ordinal);
             }
         } else {
-            parts.push(if d.is_show { nj_platform::i18n::msg::browse_kind_tv_show() } else { nj_platform::i18n::msg::browse_kind_movie() });
+            parts.push(if d.is_show {
+                nj_platform::i18n::msg::browse_kind_tv_show()
+            } else if crate::stash::galleries::is_gallery_key(&d.rk) {
+                // A Stash gallery is answered as a movie item (`stash::galleries`), but is no scene.
+                nj_platform::i18n::msg::browse_kind_gallery()
+            } else {
+                nj_platform::i18n::msg::browse_kind_movie()
+            });
             parts.extend(d.genres.iter().take(2).map(String::as_str));
         }
         if !d.rating.is_empty() {

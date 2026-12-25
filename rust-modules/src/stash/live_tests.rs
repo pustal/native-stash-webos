@@ -509,3 +509,52 @@ fn live_gallery_and_group_edits_save_and_read_back() {
         else { edit::save(c, group, &Change::RemoveLink(Link::Tags, tags[0].id)).unwrap() };
     assert_eq!(back, before, "the group is as it was");
 }
+
+/// A performer's, studio's and tag's editors: their own fields saved and read back (a performer's
+/// aliases as a list, height, gender and favourite; a studio's parent; a tag's description),
+/// changes they do not have refused, and each put back.
+#[test]
+#[ignore]
+fn live_performer_studio_and_tag_edits_save_and_read_back() {
+    use super::edit::{self, Change, Item, Link, TextField};
+    let l = need_live!();
+    let c = &l.client;
+    let gql = |doc: &str| super::graphql::query(c, &c.current_token(), doc, serde_json::json!({})).expect("graphql");
+    let first = |doc: &str, list: &str, items: &str| -> u64 {
+        gql(doc)[list][items][0]["id"].as_str().expect("one exists").parse().unwrap()
+    };
+    let performer = Item::performer(first("{ findPerformers(filter: { per_page: 1 }) { performers { id } } }", "findPerformers", "performers"));
+    let before = edit::read(c, performer).expect("the performer reads");
+    let after = edit::save(c, performer, &Change::Text(TextField::Aliases, " Al , Lex,, ".into())).expect("aliases save");
+    assert_eq!(after.aliases, "Al, Lex", "split on commas, blanks dropped");
+    let after = edit::save(c, performer, &Change::Text(TextField::Height, "172".into())).expect("a height saves");
+    assert_eq!(after.height, "172");
+    assert!(matches!(edit::save(c, performer, &Change::Text(TextField::Height, "tall".into())), Err(edit::EditError::BadNumber)));
+    let after = edit::save(c, performer, &Change::Gender(Some("NON_BINARY".into()))).expect("a gender saves");
+    assert_eq!(after.gender.as_deref(), Some("NON_BINARY"));
+    let after = edit::save(c, performer, &Change::Favourite(!before.favorite)).expect("favourite saves");
+    assert_eq!(after.favorite, !before.favorite);
+    assert!(matches!(edit::save(c, performer, &Change::SetStudio(None)), Err(edit::EditError::NotForThisKind)));
+    edit::save(c, performer, &Change::Text(TextField::Aliases, before.aliases.clone())).unwrap();
+    edit::save(c, performer, &Change::Text(TextField::Height, before.height.clone())).unwrap();
+    edit::save(c, performer, &Change::Gender(before.gender.clone())).unwrap();
+    let back = edit::save(c, performer, &Change::Favourite(before.favorite)).unwrap();
+    assert_eq!(back, before, "the performer is as it was");
+
+    let studio = Item::studio(first("{ findStudios(filter: { per_page: 1 }) { studios { id } } }", "findStudios", "studios"));
+    let before = edit::read(c, studio).expect("the studio reads");
+    let parent = edit::create(c, Link::Studio, "Native Stash live parent").expect("a parent studio is made");
+    let after = edit::save(c, studio, &Change::SetStudio(Some(parent.id))).expect("a parent saves");
+    assert_eq!(after.studio.as_ref().map(|s| s.id), Some(parent.id));
+    edit::save(c, studio, &Change::SetStudio(before.studio.as_ref().map(|s| s.id))).unwrap();
+    gql(&format!("mutation {{ studioDestroy(input: {{ id: \"{}\" }}) }}", parent.id));
+    assert_eq!(edit::read(c, studio).unwrap(), before, "the studio is as it was");
+
+    let tag = Item::tag(first("{ findTags(filter: { per_page: 1 }) { tags { id } } }", "findTags", "tags"));
+    let before = edit::read(c, tag).expect("the tag reads");
+    let after = edit::save(c, tag, &Change::Text(TextField::Details, "A description".into())).expect("a description saves");
+    assert_eq!(after.details, "A description");
+    assert!(matches!(edit::save(c, tag, &Change::Rating(Some(50))), Err(edit::EditError::NotForThisKind)));
+    let back = edit::save(c, tag, &Change::Text(TextField::Details, before.details.clone())).unwrap();
+    assert_eq!(back, before, "the tag is as it was");
+}

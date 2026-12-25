@@ -427,5 +427,6 @@
   "browse.library.match_any": "任意一個",
   "browse.library.match_all": "全部符合",
   "browse.library.genre_tag": "{genre} · {tag}",
-  "browse.library.tag": "工作室"
+  "browse.library.tag": "工作室",
+  "browse.kind.gallery": "圖庫"
 }

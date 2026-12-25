@@ -466,5 +466,6 @@
   "browse.collection.items": "Položky",
   "browse.collection.order.release": "Podle data vydání",
   "browse.collection.order.title": "Podle abecedy",
-  "browse.collection.order.custom": "Vlastní pořadí"
+  "browse.collection.order.custom": "Vlastní pořadí",
+  "browse.kind.gallery": "Galerie"
 }

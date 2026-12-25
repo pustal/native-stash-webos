@@ -79,6 +79,8 @@ enum Notice {
     BadDate,
     /// A marker's time that is not a time, or not inside the scene.
     BadTime,
+    /// A height that is not a whole number.
+    BadNumber,
     Failed,
 }
 
@@ -137,10 +139,12 @@ impl TextEditScreen {
 
     fn retext(&mut self) {
         let line = match self.notice {
-            Notice::Hint if self.arg.target == TextTarget::Field(TextField::Date) => msg::settings_stash_edit_date_detail(),
+            Notice::Hint if matches!(self.arg.target, TextTarget::Field(TextField::Date | TextField::DeathDate)) => msg::settings_stash_edit_date_detail(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Find(_)) => msg::settings_stash_edit_find_hint(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Marker(MarkerField::Time, _)) => msg::settings_stash_edit_time_hint(),
             Notice::BadTime => msg::settings_stash_edit_bad_time(),
+            Notice::BadNumber => msg::settings_stash_edit_bad_height(),
+            Notice::Hint if self.arg.target == TextTarget::Field(TextField::Height) => msg::settings_stash_edit_height_hint(),
             Notice::Hint => msg::settings_stash_edit_text_hint(),
             Notice::Saving => msg::settings_stash_edit_saving(),
             Notice::BadDate => msg::settings_stash_edit_bad_date(),
@@ -172,7 +176,12 @@ impl TextEditScreen {
                 }
                 return;
             }
-            TextTarget::Field(TextField::Date) if !edit::is_date(text.trim()) => {
+            TextTarget::Field(TextField::Height) if !text.trim().is_empty() && text.trim().parse::<u32>().is_err() => {
+                self.notice = Notice::BadNumber;
+                self.retext();
+                return;
+            }
+            TextTarget::Field(TextField::Date | TextField::DeathDate) if !edit::is_date(text.trim()) => {
                 self.notice = Notice::BadDate;
                 self.retext();
                 return;
@@ -276,7 +285,7 @@ impl TextEditScreen {
             Label::new(line.as_ptr(), theme::size::HEADLINE, theme::TEXT_PRIMARY).draw(p.clipped(inner), inner);
         }
         let ink = match self.notice {
-            Notice::BadDate | Notice::BadTime | Notice::Failed => theme::DANGER,
+            Notice::BadDate | Notice::BadTime | Notice::BadNumber | Notice::Failed => theme::DANGER,
             _ => theme::TEXT_SECONDARY,
         };
         Label::new(self.line.as_ptr(), theme::size::BODY, ink).h(HAlign::Center)
