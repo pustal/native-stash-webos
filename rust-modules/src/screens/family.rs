@@ -142,6 +142,16 @@ pub(crate) enum SettingsPage {
     StashSecurity,
     /// Setting or changing the username and password (`screens::stash_security`).
     StashCredentials,
+    /// What Scan and Generate do, and Identify's sources (`screens::stash_task_options`).
+    TaskOptions,
+    /// One task's on/off options (`screens::stash_task_options`).
+    TaskSwitches(crate::stash::task_options::Switches),
+    /// The sources Identify tries (`screens::stash_task_options`).
+    IdentifySources,
+    /// One Identify source, by position (`screens::stash_task_options`).
+    IdentifySource(u32),
+    /// Adding an Identify source (`screens::stash_task_options`).
+    AddIdentifySource,
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -238,6 +248,11 @@ impl ScreenArg for SettingsPage {
             SettingsPage::AddStashBox => 136,
             SettingsPage::StashSecurity => 137,
             SettingsPage::StashCredentials => 138,
+            SettingsPage::TaskOptions => 139,
+            SettingsPage::TaskSwitches(_) => 140,
+            SettingsPage::IdentifySources => 141,
+            SettingsPage::IdentifySource(_) => 142,
+            SettingsPage::AddIdentifySource => 143,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -286,7 +301,12 @@ impl LogicalState for SettingsPage {
             | SettingsPage::StashBox(_)
             | SettingsPage::AddStashBox
             | SettingsPage::StashSecurity
-            | SettingsPage::StashCredentials => 0,
+            | SettingsPage::StashCredentials
+            | SettingsPage::TaskOptions
+            | SettingsPage::IdentifySources
+            | SettingsPage::IdentifySource(_)
+            | SettingsPage::AddIdentifySource => 0,
+            SettingsPage::TaskSwitches(which) => *which as u8,
             SettingsPage::Packages(kind) | SettingsPage::InstalledPackage(kind, _) | SettingsPage::PackageSource(kind, _) => *kind as u8,
             SettingsPage::ServerChoice(which) => *which as u8,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
@@ -305,7 +325,7 @@ impl LogicalState for SettingsPage {
             w.u8(id.kind as u8).u64(id.id);
         }
         // A folder page is its folder's.
-        if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) | SettingsPage::StashBox(i)
+        if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) | SettingsPage::StashBox(i) | SettingsPage::IdentifySource(i)
             | SettingsPage::InstalledPackage(_, i) | SettingsPage::PackageSource(_, i) = self {
             w.u32(*i);
         }
@@ -355,6 +375,11 @@ impl LogicalState for SettingsPage {
             SettingsPage::AddStashBox => "stash-box-add",
             SettingsPage::StashSecurity => "stash-security",
             SettingsPage::StashCredentials => "stash-credentials",
+            SettingsPage::TaskOptions => "stash-task-options",
+            SettingsPage::TaskSwitches(_) => "stash-task-switches",
+            SettingsPage::IdentifySources => "stash-identify-sources",
+            SettingsPage::IdentifySource(_) => "stash-identify-source",
+            SettingsPage::AddIdentifySource => "stash-identify-add",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -554,6 +579,11 @@ mod tests {
             SettingsPage::AddStashBox,
             SettingsPage::StashSecurity,
             SettingsPage::StashCredentials,
+            SettingsPage::TaskOptions,
+            SettingsPage::TaskSwitches(crate::stash::task_options::Switches::Scan),
+            SettingsPage::IdentifySources,
+            SettingsPage::IdentifySource(0),
+            SettingsPage::AddIdentifySource,
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

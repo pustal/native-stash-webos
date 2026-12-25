@@ -22,6 +22,8 @@ pub(crate) enum Task {
     Generate,
     /// Match performers, studios and tags by name in file paths, for every scene.
     AutoTag,
+    /// Look every scene up in Identify's saved sources (`task_options::run_identify`).
+    Identify,
     /// Remove what no longer has a file on disk from the database.
     Clean,
 }
@@ -104,6 +106,13 @@ pub(crate) fn start(client: &Client, task: Task) -> Result<(), GqlError> {
             // `*` is "every one", as Stash's own Auto Tag button sends it.
             let input = json!({ "performers": ["*"], "studios": ["*"], "tags": ["*"] });
             query(client, "mutation AutoTag($input: AutoTagMetadataInput!) { metadataAutoTag(input: $input) }", json!({ "input": input }))?;
+        }
+        Task::Identify => {
+            return super::task_options::run_identify(client).map_err(|e| match e {
+                super::task_options::IdentifyError::Gql(g) => g,
+                // Callers that want to say so check the sources first (`screens::stash_tasks`).
+                super::task_options::IdentifyError::NoSources => GqlError::Server("no Identify sources are set up".into()),
+            });
         }
         Task::Clean => {
             query(client, "mutation Clean($input: CleanMetadataInput!) { metadataClean(input: $input) }", json!({ "input": { "dryRun": false } }))?;

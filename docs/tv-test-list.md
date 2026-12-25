@@ -270,3 +270,17 @@ TV: · webOS:
       restart still opens; Stash's web page opens without signing in.
 - [ ] *Set a username and password* from there brings the password back; the
       app keeps working after a restart.
+
+## 0.16.0 — Identify and task options
+
+TV: · webOS:
+
+- [ ] Library tasks has *Identify* and, at the bottom, *Task options*.
+- [ ] Identify with no sources says where to add them.
+- [ ] *Scan options* and *Generate options* list Stash's switches in words;
+      switching one shows the same in Stash's web interface (Tasks page).
+- [ ] *Identify sources*: *Add a source* lists StashDB (if added under
+      Stash-box servers) and scrapers; adding puts it at the end, numbered.
+- [ ] Opening a source: *Move up* reorders, *Remove* takes it out.
+- [ ] ★ With StashDB as a source, *Identify* starts; scenes it knows get their
+      details.

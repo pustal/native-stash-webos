@@ -32,23 +32,27 @@ pub(crate) const NAME: &str = "stash-tasks";
 const POLL_EVERY_MS: u32 = 2_000;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum RowId { Scan, Generate, AutoTag, Clean, Stop }
+enum RowId { Scan, Generate, AutoTag, Identify, Clean, Stop, Options }
 
 impl FormId for RowId {
     fn key(&self) -> RowKey {
-        RowKey(match self { RowId::Scan => 0, RowId::Generate => 1, RowId::AutoTag => 2, RowId::Clean => 3, RowId::Stop => 4 })
+        RowKey(match self {
+            RowId::Scan => 0, RowId::Generate => 1, RowId::AutoTag => 2, RowId::Clean => 3, RowId::Stop => 4,
+            RowId::Identify => 5, RowId::Options => 6,
+        })
     }
 }
 
 impl RowId {
-    /// The task a row starts (`None` for Stop).
+    /// The task a row starts (`None` for Stop and Task options).
     fn task(self) -> Option<Task> {
         Some(match self {
             RowId::Scan => Task::Scan,
             RowId::Generate => Task::Generate,
             RowId::AutoTag => Task::AutoTag,
+            RowId::Identify => Task::Identify,
             RowId::Clean => Task::Clean,
-            RowId::Stop => return None,
+            RowId::Stop | RowId::Options => return None,
         })
     }
 }
@@ -64,7 +68,11 @@ enum Status {
 
 /// What the page has to say about the viewer's last press, above the queue's status.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Notice { None, Started, Failed, ConfirmClean }
+enum Notice { None, Started, Failed, ConfirmClean, NoIdentifySources }
+
+/// How a press went, from the worker.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Outcome { Ok, Failed, NoIdentifySources }
 
 /// The page's rows from plain inputs: every row is a button; Stop is dimmed while nothing runs,
 /// and every row while a press is on its way to the server.
@@ -74,9 +82,12 @@ fn tasks_form(running: bool, busy: bool) -> Form<RowId, RowId, SettingsPage> {
         .item(RowId::Scan, RowKind::Button, RowId::Scan, row(msg::settings_stash_tasks_scan(), msg::settings_stash_tasks_scan_detail()))
         .item(RowId::Generate, RowKind::Button, RowId::Generate, row(msg::settings_stash_tasks_generate(), msg::settings_stash_tasks_generate_detail()))
         .item(RowId::AutoTag, RowKind::Button, RowId::AutoTag, row(msg::settings_stash_tasks_auto_tag(), msg::settings_stash_tasks_auto_tag_detail()))
+        .item(RowId::Identify, RowKind::Button, RowId::Identify, row(msg::settings_stash_tasks_identify(), msg::settings_stash_tasks_identify_detail()))
         .item(RowId::Clean, RowKind::Button, RowId::Clean, row(msg::settings_stash_tasks_clean(), msg::settings_stash_tasks_clean_detail()))
         .item(RowId::Stop, RowKind::Button, RowId::Stop, row(msg::settings_stash_tasks_stop(), msg::settings_stash_tasks_stop_detail()).dim(busy || !running));
-    Form::new().section(section)
+    let options = FormSection::new("").item(RowId::Options, RowKind::Nav(SettingsPage::TaskOptions), RowId::Options,
+        Row::new(msg::settings_stash_options_title()).detail(msg::settings_stash_options_detail()).chevron(true));
+    Form::new().section(section).section(options)
 }
 
 /// The page's text: the notice when there is one, else the queue's status.
@@ -84,6 +95,7 @@ fn copy_of(status: &Status, notice: Notice) -> String {
     match notice {
         Notice::ConfirmClean => return msg::settings_stash_tasks_copy_clean_confirm().into(),
         Notice::Failed => return msg::settings_stash_tasks_copy_failed().into(),
+        Notice::NoIdentifySources => return msg::settings_stash_tasks_copy_no_identify_sources().into(),
         Notice::Started if !matches!(status, Status::Running(_)) => return msg::settings_stash_tasks_copy_started().into(),
         _ => {}
     }
@@ -125,8 +137,8 @@ pub(crate) struct StashTasksPage {
     state: State,
     /// The page's text, rebuilt with the rows.
     copy: String,
-    /// The answer to a start or a stop: whether the server took it.
-    press: Option<Receiver<bool>>,
+    /// The answer to a start or a stop: how it went.
+    press: Option<Receiver<Outcome>>,
     /// The answer to a queue read: the running job, or `Err` when it could not be read.
     poll: Option<Receiver<Result<Option<Job>, ()>>>,
     /// When the queue was last asked for, on the frame clock (`Tick::ms`); screens keep no
@@ -172,17 +184,27 @@ impl StashTasksPage {
     fn send(&mut self, task: Option<Task>) {
         let (reply, answer) = std::sync::mpsc::channel();
         let started = nj_base::task::spawn_small("stash-task", move || {
-            let ok = crate::catalog::client_opt().is_some_and(|client| {
-                let result = match task {
-                    Some(task) => crate::stash::tasks::start(client, task),
-                    None => crate::stash::tasks::stop_all(client),
-                };
-                if let Err(e) = &result {
-                    nj_base::eventlog::log(&format!("stash: a library task was refused: {}", crate::stash::tasks::describe(e)));
-                }
-                result.is_ok()
-            });
-            let _ = reply.send(ok);
+            let Some(client) = crate::catalog::client_opt() else {
+                let _ = reply.send(Outcome::Failed);
+                return;
+            };
+            let result = match task {
+                // Identify says so when it has nothing to look scenes up in.
+                Some(Task::Identify) => match crate::stash::task_options::run_identify(client) {
+                    Err(crate::stash::task_options::IdentifyError::NoSources) => {
+                        let _ = reply.send(Outcome::NoIdentifySources);
+                        return;
+                    }
+                    Err(crate::stash::task_options::IdentifyError::Gql(e)) => Err(e),
+                    Ok(()) => Ok(()),
+                },
+                Some(task) => crate::stash::tasks::start(client, task),
+                None => crate::stash::tasks::stop_all(client),
+            };
+            if let Err(e) = &result {
+                nj_base::eventlog::log(&format!("stash: a library task was refused: {}", crate::stash::tasks::describe(e)));
+            }
+            let _ = reply.send(if result.is_ok() { Outcome::Ok } else { Outcome::Failed });
         });
         if started {
             self.press = Some(answer);
@@ -197,6 +219,8 @@ impl StashTasksPage {
         if self.state.busy { return; }
         match id {
             RowId::Stop if !matches!(self.state.status, Status::Running(_)) => return,
+            // A door to the options page (pushed by `form_activate`); nothing to start.
+            RowId::Options => return,
             // Clean deletes database entries: the first OK explains, the second starts it.
             RowId::Clean if self.state.notice != Notice::ConfirmClean => {
                 self.state.notice = Notice::ConfirmClean;
@@ -212,14 +236,18 @@ impl StashTasksPage {
     /// Drain a start or stop's answer. `true` when something changed.
     fn poll_press(&mut self) -> bool {
         let Some(answer) = &self.press else { return false };
-        let ok = match answer.try_recv() {
-            Ok(ok) => ok,
-            Err(TryRecvError::Disconnected) => false,
+        let outcome = match answer.try_recv() {
+            Ok(outcome) => outcome,
+            Err(TryRecvError::Disconnected) => Outcome::Failed,
             Err(TryRecvError::Empty) => return false,
         };
         self.press = None;
         self.state.busy = false;
-        self.state.notice = if ok { Notice::Started } else { Notice::Failed };
+        self.state.notice = match outcome {
+            Outcome::Ok => Notice::Started,
+            Outcome::Failed => Notice::Failed,
+            Outcome::NoIdentifySources => Notice::NoIdentifySources,
+        };
         // Read the queue again at once, so the line follows the press.
         self.polled_at = None;
         true
@@ -362,7 +390,9 @@ mod tests {
         assert_eq!(RowId::Scan.task(), Some(Task::Scan));
         assert_eq!(RowId::Clean.task(), Some(Task::Clean));
         assert_eq!(RowId::Stop.task(), None);
-        let keys: Vec<u32> = [RowId::Scan, RowId::Generate, RowId::AutoTag, RowId::Clean, RowId::Stop].iter().map(|r| r.key().0).collect();
-        assert_eq!(keys, [0, 1, 2, 3, 4]);
+        assert_eq!(RowId::Identify.task(), Some(Task::Identify));
+        assert_eq!(RowId::Options.task(), None);
+        let keys: Vec<u32> = [RowId::Scan, RowId::Generate, RowId::AutoTag, RowId::Clean, RowId::Stop, RowId::Identify, RowId::Options].iter().map(|r| r.key().0).collect();
+        assert_eq!(keys, [0, 1, 2, 3, 4, 5, 6]);
     }
 }

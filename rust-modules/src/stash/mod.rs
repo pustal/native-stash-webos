@@ -70,6 +70,7 @@ pub(crate) mod packages;
 pub(crate) mod plugins;
 pub(crate) mod server;
 pub(crate) mod stash_box;
+pub(crate) mod task_options;
 pub(crate) mod series;
 pub(crate) mod tasks;
 pub(crate) mod sessions;

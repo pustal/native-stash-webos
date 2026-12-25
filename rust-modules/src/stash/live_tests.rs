@@ -812,3 +812,60 @@ fn live_security_credentials_new_key_and_no_password() {
     eprintln!("the server's API key changed during this test");
 }
 
+
+/// Task options: Generate's preview options kept through a switch change; a Scan and a Generate
+/// option switched and put back (the others kept); Identify's
+/// sources read, refused to run with none, Stash's built-in Auto Tag scraper added (named in the
+/// list), Identify started with it, and the sources put back as they were.
+#[test]
+#[ignore]
+fn live_task_options_and_identify() {
+    use super::task_options::{self, IdentifyError, Switches};
+    let l = need_live!();
+    let c = &l.client;
+    // Generate's nested preview options survive a switch change (Stash replaces the whole set).
+    let gql = |doc: &str| super::graphql::query(c, &c.current_token(), doc, serde_json::json!({})).expect("graphql");
+    let preview = |v: &serde_json::Value| v["configuration"]["defaults"]["generate"]["previewOptions"].clone();
+    let before_preview = preview(&gql("{ configuration { defaults { generate { previewOptions { previewSegments } } } } }"));
+    gql("mutation { configureDefaults(input: { generate: { previewOptions: { previewSegments: 9 } } }) { deleteFile } }");
+    let first = task_options::switches(c, Switches::Generate).unwrap()[0].clone();
+    task_options::set_switch(c, Switches::Generate, &first.name, first.on).unwrap();
+    assert_eq!(preview(&gql("{ configuration { defaults { generate { previewOptions { previewSegments } } } } }"))["previewSegments"], 9);
+    if before_preview.is_null() {
+        // Put Stash's "not set" back: a save without previewOptions clears them.
+        let all: serde_json::Map<String, serde_json::Value> = task_options::switches(c, Switches::Generate).unwrap().into_iter()
+            .map(|s| (s.name, serde_json::Value::from(s.on))).collect();
+        super::graphql::query(c, &c.current_token(), "mutation D($g: GenerateMetadataInput!) { configureDefaults(input: { generate: $g }) { deleteFile } }",
+            serde_json::json!({ "g": all })).unwrap();
+    }
+    for which in [Switches::Scan, Switches::Generate] {
+        let before = task_options::switches(c, which).expect("the options read");
+        let first = before.first().expect("Stash has options").clone();
+        let after = task_options::set_switch(c, which, &first.name, !first.on).expect("an option saves");
+        assert_eq!(after[0].on, !first.on);
+        assert_eq!(after[1..], before[1..], "the others are kept");
+        let back = task_options::set_switch(c, which, &first.name, first.on).unwrap();
+        assert_eq!(back, before);
+    }
+    let (before, choices) = task_options::identify(c).expect("Identify reads");
+    // Stash's built-in Auto Tag scraper only matches names already in the library, so running
+    // Identify with it cannot fill a library with a test scraper's made-up details.
+    let auto_tag = task_options::SourceRef::Scraper("builtin_autotag".into());
+    let Some(choice) = choices.iter().find(|ch| ch.source == auto_tag && !before.sources.iter().any(|s| s.source == ch.source)).cloned() else {
+        eprintln!("no built-in Auto Tag source to add — skipping the Identify half");
+        return;
+    };
+    if before.sources.is_empty() {
+        assert_eq!(task_options::run_identify(c), Err(IdentifyError::NoSources));
+    }
+    let mut changed = before.clone();
+    changed.sources.push(task_options::IdentifySource { source: choice.source.clone(), name: choice.name.clone(), options: serde_json::Value::Null });
+    task_options::save_identify(c, &changed).expect("the sources save");
+    let (read, _) = task_options::identify(c).unwrap();
+    assert_eq!(read.sources.last().map(|s| (&s.source, &s.name)), Some((&choice.source, &choice.name)));
+    task_options::run_identify(c).expect("Identify starts");
+    // Let the job finish (the test library is small) before putting the sources back.
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    task_options::save_identify(c, &before).expect("the sources are put back");
+    assert_eq!(task_options::identify(c).unwrap().0.sources, before.sources);
+}

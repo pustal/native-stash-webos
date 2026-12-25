@@ -1237,7 +1237,7 @@
     "description": "Settings row and page title: run Stash library tasks"
   },
   "settings.stash_tasks.detail": {
-    "value": "Scan, generate, auto tag or clean the library.",
+    "value": "Scan, generate, auto tag, identify or clean the library.",
     "description": "Settings row detail for Library tasks"
   },
   "settings.stash_tasks.copy_idle": {
@@ -2416,5 +2416,165 @@
     "args": {
       "name": "str"
     }
+  },
+  "settings.stash_tasks.identify": {
+    "value": "Identify",
+    "description": "Library tasks row"
+  },
+  "settings.stash_tasks.identify_detail": {
+    "value": "Looks every scene up in Identify's sources.",
+    "description": "Row detail"
+  },
+  "settings.stash_tasks.copy_no_identify_sources": {
+    "value": "Identify has no sources yet. Add some under Task options → Identify sources.",
+    "description": "Library tasks text when Identify has no sources"
+  },
+  "settings.stash_options.title": {
+    "value": "Task options",
+    "description": "Library tasks row and page title"
+  },
+  "settings.stash_options.detail": {
+    "value": "What Scan and Generate do, and Identify's sources.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.copy": {
+    "value": "Saved in Stash; its Tasks page uses them too.",
+    "description": "Task options page text"
+  },
+  "settings.stash_options.scan": {
+    "value": "Scan options",
+    "description": "Row and page title"
+  },
+  "settings.stash_options.scan_detail": {
+    "value": "What Scan makes as it finds files.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.generate": {
+    "value": "Generate options",
+    "description": "Row and page title"
+  },
+  "settings.stash_options.generate_detail": {
+    "value": "What Generate makes.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.identify": {
+    "value": "Identify sources",
+    "description": "Row and page title"
+  },
+  "settings.stash_options.identify_detail": {
+    "value": "Where Identify looks scenes up, in order.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.switches_copy": {
+    "value": "Each switch is saved in Stash as you change it.",
+    "description": "Switches page text"
+  },
+  "settings.stash_options.tried_in_order": {
+    "value": "Tried in this order",
+    "description": "Sources page section"
+  },
+  "settings.stash_options.sources_copy": {
+    "value": "For each scene, Identify uses the first source that knows it.",
+    "description": "Sources page text"
+  },
+  "settings.stash_options.no_sources": {
+    "value": "No sources yet. Add a stash-box server such as StashDB, or a scraper.",
+    "description": "Sources page text when empty"
+  },
+  "settings.stash_options.add_source": {
+    "value": "Add a source",
+    "description": "Sources page row and add page title"
+  },
+  "settings.stash_options.add_source_detail": {
+    "value": "A stash-box server or a scraper.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.add_copy": {
+    "value": "Choose one to add it at the end of the list.",
+    "description": "Add page text"
+  },
+  "settings.stash_options.nothing_to_add": {
+    "value": "Every scraper and stash-box server is already in the list.",
+    "description": "Add page text when nothing is left"
+  },
+  "settings.stash_options.move_up": {
+    "value": "Move up",
+    "description": "Source page row"
+  },
+  "settings.stash_options.move_up_detail": {
+    "value": "Tried before the one above it.",
+    "description": "Row detail"
+  },
+  "settings.stash_options.remove_source": {
+    "value": "Remove from the list",
+    "description": "Source page row"
+  },
+  "settings.stash_options.source_copy": {
+    "value": "Identify stops using it; the scraper or server itself stays.",
+    "description": "Source page text"
+  },
+  "settings.stash_options.rescan": {
+    "value": "Rescan unchanged files",
+    "description": "Task option"
+  },
+  "settings.stash_options.covers": {
+    "value": "Covers",
+    "description": "Task option"
+  },
+  "settings.stash_options.previews": {
+    "value": "Video previews",
+    "description": "Task option"
+  },
+  "settings.stash_options.image_previews": {
+    "value": "Animated previews",
+    "description": "Task option"
+  },
+  "settings.stash_options.sprites": {
+    "value": "Seek sprites",
+    "description": "Task option"
+  },
+  "settings.stash_options.phashes": {
+    "value": "Perceptual hashes",
+    "description": "Task option"
+  },
+  "settings.stash_options.image_phashes": {
+    "value": "Image perceptual hashes",
+    "description": "Task option"
+  },
+  "settings.stash_options.thumbnails": {
+    "value": "Image thumbnails",
+    "description": "Task option"
+  },
+  "settings.stash_options.clip_previews": {
+    "value": "Image clip previews",
+    "description": "Task option"
+  },
+  "settings.stash_options.markers": {
+    "value": "Marker previews",
+    "description": "Task option"
+  },
+  "settings.stash_options.marker_image_previews": {
+    "value": "Animated marker previews",
+    "description": "Task option"
+  },
+  "settings.stash_options.marker_screenshots": {
+    "value": "Marker screenshots",
+    "description": "Task option"
+  },
+  "settings.stash_options.transcodes": {
+    "value": "Transcodes",
+    "description": "Task option"
+  },
+  "settings.stash_options.force_transcodes": {
+    "value": "Force transcodes",
+    "description": "Task option"
+  },
+  "settings.stash_options.heatmaps": {
+    "value": "Interactive heatmaps",
+    "description": "Task option"
+  },
+  "settings.stash_options.overwrite": {
+    "value": "Overwrite existing files",
+    "description": "Task option"
   }
 }
