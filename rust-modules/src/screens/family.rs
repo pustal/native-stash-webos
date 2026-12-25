@@ -122,6 +122,10 @@ pub(crate) enum SettingsPage {
     BrowseFolder,
     /// A transcode size or the parallel-task count (`screens::stash_server`).
     ServerChoice(super::stash_server::ServerChoice),
+    /// The project on GitHub, as an address and a QR code (`screens::legal`).
+    Project,
+    /// The developer's Ko-fi page, as an address and a QR code (`screens::legal`).
+    Support,
     /// The Stash server's plugins (`screens::stash_plugins`).
     StashPlugins,
     /// One plugin, by position in the list (`screens::stash_plugins`).
@@ -152,6 +156,16 @@ pub(crate) enum SettingsPage {
     IdentifySource(u32),
     /// Adding an Identify source (`screens::stash_task_options`).
     AddIdentifySource,
+    /// The rest of the server's settings, its log and its database (`screens::stash_more`).
+    MoreServerSettings,
+    /// One group of server settings (`screens::stash_more`).
+    ConfigGroup(crate::stash::config::Group),
+    /// The server's recent log (`screens::stash_more`).
+    ServerLog,
+    /// Backing up and optimising the database (`screens::stash_more`).
+    Database,
+    /// A server setting's values, by group and position (`screens::stash_more`).
+    ConfigChoice(crate::stash::config::Group, u32),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -238,6 +252,8 @@ impl ScreenArg for SettingsPage {
             SettingsPage::ServerFolder(_) => 126,
             SettingsPage::BrowseFolder => 127,
             SettingsPage::ServerChoice(_) => 128,
+            SettingsPage::Project => 144,
+            SettingsPage::Support => 145,
             SettingsPage::StashPlugins => 129,
             SettingsPage::Plugin(_) => 130,
             SettingsPage::Packages(_) => 131,
@@ -253,6 +269,11 @@ impl ScreenArg for SettingsPage {
             SettingsPage::IdentifySources => 141,
             SettingsPage::IdentifySource(_) => 142,
             SettingsPage::AddIdentifySource => 143,
+            SettingsPage::MoreServerSettings => 146,
+            SettingsPage::ConfigGroup(_) => 147,
+            SettingsPage::ServerLog => 148,
+            SettingsPage::Database => 149,
+            SettingsPage::ConfigChoice(..) => 150,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -283,6 +304,8 @@ impl LogicalState for SettingsPage {
             SettingsPage::Root
             | SettingsPage::Language
             | SettingsPage::Contribute
+            | SettingsPage::Project
+            | SettingsPage::Support
             | SettingsPage::Playback
             | SettingsPage::AudioSubtitles
             | SettingsPage::Favourites
@@ -305,7 +328,11 @@ impl LogicalState for SettingsPage {
             | SettingsPage::TaskOptions
             | SettingsPage::IdentifySources
             | SettingsPage::IdentifySource(_)
-            | SettingsPage::AddIdentifySource => 0,
+            | SettingsPage::AddIdentifySource
+            | SettingsPage::MoreServerSettings
+            | SettingsPage::ServerLog
+            | SettingsPage::Database => 0,
+            SettingsPage::ConfigGroup(group) | SettingsPage::ConfigChoice(group, _) => *group as u8,
             SettingsPage::TaskSwitches(which) => *which as u8,
             SettingsPage::Packages(kind) | SettingsPage::InstalledPackage(kind, _) | SettingsPage::PackageSource(kind, _) => *kind as u8,
             SettingsPage::ServerChoice(which) => *which as u8,
@@ -326,7 +353,7 @@ impl LogicalState for SettingsPage {
         }
         // A folder page is its folder's.
         if let SettingsPage::ServerFolder(i) | SettingsPage::Plugin(i) | SettingsPage::StashBox(i) | SettingsPage::IdentifySource(i)
-            | SettingsPage::InstalledPackage(_, i) | SettingsPage::PackageSource(_, i) = self {
+            | SettingsPage::InstalledPackage(_, i) | SettingsPage::PackageSource(_, i) | SettingsPage::ConfigChoice(_, i) = self {
             w.u32(*i);
         }
         // …and the marker its own page's (and a marker tag search's).
@@ -339,6 +366,8 @@ impl LogicalState for SettingsPage {
             SettingsPage::Root => "root",
             SettingsPage::Language => "language",
             SettingsPage::Contribute => "contribute",
+            SettingsPage::Project => "project",
+            SettingsPage::Support => "support",
             SettingsPage::Playback => "playback",
             SettingsPage::AudioSubtitles => "audio-subtitles",
             SettingsPage::Favourites => "favourites",
@@ -380,6 +409,11 @@ impl LogicalState for SettingsPage {
             SettingsPage::IdentifySources => "stash-identify-sources",
             SettingsPage::IdentifySource(_) => "stash-identify-source",
             SettingsPage::AddIdentifySource => "stash-identify-add",
+            SettingsPage::MoreServerSettings => "stash-more",
+            SettingsPage::ConfigGroup(_) => "stash-config",
+            SettingsPage::ServerLog => "stash-log",
+            SettingsPage::Database => "stash-database",
+            SettingsPage::ConfigChoice(..) => "stash-config-choice",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -543,6 +577,8 @@ mod tests {
             SettingsPage::Root,
             SettingsPage::Language,
             SettingsPage::Contribute,
+            SettingsPage::Project,
+            SettingsPage::Support,
             SettingsPage::Playback,
             SettingsPage::AudioSubtitles,
             SettingsPage::Favourites,
@@ -584,6 +620,11 @@ mod tests {
             SettingsPage::IdentifySources,
             SettingsPage::IdentifySource(0),
             SettingsPage::AddIdentifySource,
+            SettingsPage::MoreServerSettings,
+            SettingsPage::ConfigGroup(crate::stash::config::Group::Paths),
+            SettingsPage::ServerLog,
+            SettingsPage::Database,
+            SettingsPage::ConfigChoice(crate::stash::config::Group::Files, 0),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

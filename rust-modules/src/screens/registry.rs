@@ -732,6 +732,8 @@ pub(crate) use crate::screens::stash_edit::label_of as field_label;
 pub(crate) use crate::screens::stash_boxes::field_label as stash_box_field_label;
 /// A username/password field's label, for the text editor's title (`screens::stash_security`).
 pub(crate) use crate::screens::stash_security::field_label as credential_label;
+/// A server setting's label and its group's name, for the text editor's title (`screens::stash_more`).
+pub(crate) use crate::screens::stash_more::{field_label as config_field_label, group_title as config_group_title};
 /// The text editor's argument, named here so a scene's editor can ask for it.
 pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 

@@ -284,3 +284,26 @@ TV: · webOS:
 - [ ] Opening a source: *Move up* reorders, *Remove* takes it out.
 - [ ] ★ With StashDB as a source, *Identify* starts; scenes it knows get their
       details.
+
+## 0.17.0 — the rest of the server settings, GitHub and Ko-fi
+
+TV: · webOS:
+
+- [ ] Settings → About has *GitHub* and *Support on Ko-fi*; each page shows its
+      address, and its QR code opens it on a phone.
+- [ ] Settings → Stash server has *More server settings*, with eight groups and
+      a *Server* section.
+- [ ] *Files*: a switch (e.g. *Create galleries from folders*) flips and shows
+      the same in Stash's web interface; *File naming hash* opens a list.
+- [ ] *Files* → *Gallery extensions*: typed as one line (`zip, cbz, rar`),
+      saved in Stash; put it back afterwards.
+- [ ] *Previews and sprites*: a number (e.g. *Preview segments*) refuses
+      letters and saves a number.
+- [ ] *Log settings* → *Log level*: the choice saves; put it back to *Info*.
+- [ ] *Show the log*: newest line first; OK shows the whole line.
+- [ ] *Database* → *Back up* says where the backup went; *Optimise* asks for a
+      second OK.
+- [ ] *Check for a newer Stash* names the running version and whether a newer
+      one exists.
+- [ ] ★ *DLNA* → *Running now* starts DLNA; the TV's own media player (or
+      another DLNA player) sees the Stash server. Stop it again.

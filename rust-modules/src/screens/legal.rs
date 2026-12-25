@@ -4,6 +4,7 @@
 //! that scrolls inside and leaves at its ends, LEFT = BACK. About is a document pushed straight
 //! from the root, so its crumb names Settings rather than the index.
 
+use nj_platform::i18n::msg;
 use std::borrow::Cow;
 
 use crate::ui::document_reader::DocumentReader;
@@ -360,6 +361,27 @@ impl DocumentPage {
         }
     }
 
+    /// **GitHub** (`project`) or **Support on Ko-fi** (`support`): the address as text, and a QR
+    /// code a phone can open it from — a television has no link to click.
+    pub(crate) fn link(entry: EntryId, which: Link) -> Self {
+        let (title, subtitle, caption, url, state) = match which {
+            Link::Project => (msg::settings_links_project_title(), msg::settings_links_project_subtitle(), msg::settings_links_project_caption(), PROJECT_URL, 0xfd),
+            Link::Support => (msg::settings_links_support_title(), msg::settings_links_support_subtitle(), msg::settings_links_support_caption(), SUPPORT_URL, 0xfc),
+        };
+        Self {
+            entry,
+            reader: DocumentReader::new(),
+            crumb: msg::settings_title(),
+            title,
+            subtitle,
+            body: Cow::Owned(url.trim_start_matches("https://").to_string()),
+            qr: crate::ui::qr::QrCode::new(url).ok(),
+            guide_caption: Some(caption),
+            word: "link",
+            state: DocState { which: state, pos: 0 },
+        }
+    }
+
     pub(crate) fn contribute(entry: EntryId) -> Self {
         Self {
             entry,
@@ -483,6 +505,20 @@ impl Screen<InnerHost> for DocumentPage {
     fn hit_source(&self) -> HitSource {
         HitSource::Engine
     }
+}
+
+/// The project's home: source code, issues and releases.
+pub(crate) const PROJECT_URL: &str = "https://github.com/pustal/native-stash-webos";
+/// Where people who enjoy the app can support its developer.
+pub(crate) const SUPPORT_URL: &str = "https://ko-fi.com/pustal";
+
+/// Which of the About section's link pages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Link {
+    /// The project on GitHub.
+    Project,
+    /// The developer's Ko-fi page.
+    Support,
 }
 
 /// A visual line break, not a different address. The path keeps its leading slash and all
@@ -687,6 +723,16 @@ mod tests {
         assert!(ABOUT.contains("Based on Native Jelly by sostk"));
         assert!(ABOUT.contains("Based on PlxNative by Gleb Linnik"));
         assert!(ABOUT.contains("github.com/pustal/native-stash-webos"));
+    }
+
+    /// The GitHub and Ko-fi pages show their address and a QR code that opens it.
+    #[test]
+    fn the_link_pages_carry_their_address_and_a_qr_code() {
+        for (which, url) in [(Link::Project, PROJECT_URL), (Link::Support, SUPPORT_URL)] {
+            let page = DocumentPage::link(EntryId(0), which);
+            assert_eq!(page.body, url.trim_start_matches("https://"));
+            assert!(page.qr.is_some(), "{url} fits a QR code");
+        }
         assert!(!ABOUT.contains("github.com/GLinnik21"));
     }
 

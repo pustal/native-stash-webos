@@ -50,6 +50,10 @@ pub(crate) enum TextTarget {
     /// A field of the username and password being set (`stash::security`'s draft). The item is
     /// not used; OK puts the text in the draft. Passwords are drawn as dots, and open empty.
     Credential(crate::stash::security::Field),
+    /// A number, text or list setting of a group of Stash's server settings: the group, and the
+    /// field's position in it (`stash::config::kept_field`). The item is not used; OK hands the
+    /// text to the group's page (`stash::config::set_typed`), which saves it.
+    Config(crate::stash::config::Group, u32),
 }
 
 impl TextTarget {
@@ -64,6 +68,7 @@ impl TextTarget {
             TextTarget::PluginSetting(..) => 31,
             TextTarget::StashBox(field) => 32 + field as u8,
             TextTarget::Credential(field) => 40 + field as u8,
+            TextTarget::Config(group, _) => 50 + group as u8,
         }
     }
 }
@@ -80,6 +85,11 @@ impl TextEditArg {
     pub(crate) fn plugin_setting(plugin: u32, setting: u32) -> Self {
         // No Stash item is edited: the item is a placeholder the plugin target never reads.
         TextEditArg { item: Item::scene(0), target: TextTarget::PluginSetting(plugin, setting) }
+    }
+
+    /// Field `field` of server-settings group `group`.
+    pub(crate) fn config(group: crate::stash::config::Group, field: u32) -> Self {
+        TextEditArg { item: Item::scene(0), target: TextTarget::Config(group, field) }
     }
 
     /// Field `field` of the username and password being set.
@@ -109,6 +119,9 @@ impl LogicalState for TextEditArg {
         }
         if let TextTarget::PluginSetting(plugin, setting) = self.target {
             c.u32(plugin).u32(setting);
+        }
+        if let TextTarget::Config(_, field) = self.target {
+            c.u32(field);
         }
     }
     fn probe(&self, out: &mut String) {
@@ -169,12 +182,17 @@ impl TextEditScreen {
             // A password is typed afresh each time; the username opens on itself.
             TextTarget::Credential(field) if field.secret() => String::new(),
             TextTarget::Credential(field) => crate::stash::security::draft().get(field).to_string(),
+            TextTarget::Config(group, field) => crate::stash::config::kept_field(group, field as usize)
+                .map(|(f, v)| crate::stash::config::text_of(&f.kind, &v)).unwrap_or_default(),
         };
         // A plugin setting is titled with its own label, under its plugin's name.
         let (title, above) = match arg.target {
             TextTarget::PluginSetting(plugin, setting) => plugin_setting(plugin, setting).map_or_else(Default::default, |(p, s)| (s.label, p.name)),
             TextTarget::StashBox(field) => (crate::screens::registry::stash_box_field_label(field).to_string(), msg::settings_stash_boxes_add().to_string()),
             TextTarget::Credential(field) => (crate::screens::registry::credential_label(field).to_string(), msg::settings_stash_security_title().to_string()),
+            TextTarget::Config(group, field) => crate::stash::config::kept_field(group, field as usize).map_or_else(Default::default, |(f, _)| {
+                (crate::screens::registry::config_field_label(&f.name).into_owned(), crate::screens::registry::config_group_title(group).to_string())
+            }),
             _ => (label_of(arg.target, arg.item.kind).to_string(), fields.name().to_string()),
         };
         let mut s = Self {
@@ -203,7 +221,7 @@ impl TextEditScreen {
             Notice::Hint if self.is_number_setting() => msg::settings_stash_plugins_number_hint(),
             Notice::Hint if matches!(self.arg.target, TextTarget::Marker(MarkerField::Time, _)) => msg::settings_stash_edit_time_hint(),
             Notice::BadTime => msg::settings_stash_edit_bad_time(),
-            Notice::BadNumber if matches!(self.arg.target, TextTarget::PluginSetting(..)) => msg::settings_stash_plugins_not_a_number(),
+            Notice::BadNumber if matches!(self.arg.target, TextTarget::PluginSetting(..) | TextTarget::Config(..)) => msg::settings_stash_plugins_not_a_number(),
             Notice::BadNumber => msg::settings_stash_edit_bad_height(),
             Notice::Hint if self.arg.target == TextTarget::Field(TextField::Height) => msg::settings_stash_edit_height_hint(),
             Notice::Hint => msg::settings_stash_edit_text_hint(),
@@ -256,6 +274,20 @@ impl TextEditScreen {
                         return;
                     }
                     crate::stash::plugins::set_typed(&p.id, &s.name, text);
+                }
+                self.done = true;
+                return;
+            }
+            // A server setting: a number setting refuses anything else here, so it can be fixed;
+            // the rest goes to the group's page, which saves it.
+            TextTarget::Config(group, field) => {
+                if let Some((f, _)) = crate::stash::config::kept_field(group, field as usize) {
+                    if crate::stash::config::value_of(&f.kind, &text).is_err() {
+                        self.notice = Notice::BadNumber;
+                        self.retext();
+                        return;
+                    }
+                    crate::stash::config::set_typed(group, &f.name, text);
                 }
                 self.done = true;
                 return;
@@ -422,6 +454,8 @@ fn label_of(target: TextTarget, kind: crate::stash::edit::ItemKind) -> &'static 
         TextTarget::PluginSetting(..) => "",
         TextTarget::StashBox(field) => crate::screens::registry::stash_box_field_label(field),
         TextTarget::Credential(field) => crate::screens::registry::credential_label(field),
+        // Titled with the field's own label (see `TextEditScreen::new`).
+        TextTarget::Config(..) => "",
     }
 }
 

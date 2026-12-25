@@ -869,3 +869,48 @@ fn live_task_options_and_identify() {
     task_options::save_identify(c, &before).expect("the sources are put back");
     assert_eq!(task_options::identify(c).unwrap().0.sources, before.sources);
 }
+
+/// More server settings: every group's fields read from the schema with their values; a number
+/// (preview segments), a choice (log level), a text (DLNA server name) and a list (video
+/// extensions, through the one-line form a viewer types) each saved and put back; the log read;
+/// the DLNA server started and stopped; and the server's version read.
+#[test]
+#[ignore]
+fn live_more_server_settings() {
+    use super::config::{self, Group, Kind};
+    let l = need_live!();
+    let c = &l.client;
+    for g in Group::ALL {
+        let fields = config::fields(c, g).expect("a group's fields read");
+        assert!(!fields.is_empty(), "{g:?} has fields on this server");
+        config::read(c, g, &fields).expect("its values read");
+    }
+    // Change one field of a group, check it, and put it back.
+    let round_trip = |g: Group, name: &str, typed: &str| {
+        let fields = config::fields(c, g).unwrap();
+        let field = fields.iter().find(|f| f.name == name).expect("the field exists").clone();
+        let before = config::read(c, g, &fields).unwrap().get(name).cloned().unwrap_or(serde_json::Value::Null);
+        let value = match &field.kind {
+            Kind::Choice(_) => serde_json::Value::from(typed),
+            kind => config::value_of(kind, typed).expect("typed text parses"),
+        };
+        let after = config::save(c, g, &fields, name, value.clone()).expect("a setting saves");
+        assert_eq!(after.get(name), Some(&value), "{name} saved");
+        let back = config::save(c, g, &fields, name, before.clone()).expect("it is put back");
+        assert_eq!(back.get(name).cloned().unwrap_or(serde_json::Value::Null), before, "{name} back as it was");
+    };
+    round_trip(Group::Previews, "previewSegments", "9");
+    round_trip(Group::Logs, "logLevel", "Debug");
+    round_trip(Group::Dlna, "serverName", "Native Stash test");
+    let files = config::fields(c, Group::Files).unwrap();
+    let exts = config::read(c, Group::Files, &files).unwrap().get("videoExtensions").cloned().unwrap();
+    let typed = config::text_of(&Kind::List(config::ListSep::Comma), &exts);
+    assert_eq!(config::value_of(&Kind::List(config::ListSep::Comma), &typed).unwrap(), exts, "a list survives being typed back");
+    assert!(!config::log(c).expect("the log reads").is_empty(), "the test server has logged something");
+    if let Some(running) = config::dlna_running(c).expect("DLNA's state reads") {
+        config::set_dlna_running(c, !running).expect("DLNA changes");
+        assert_eq!(config::dlna_running(c).unwrap(), Some(!running));
+        config::set_dlna_running(c, running).expect("DLNA goes back");
+    }
+    assert!(!config::versions(c).expect("the version reads").running.is_empty());
+}

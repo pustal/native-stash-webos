@@ -2576,5 +2576,485 @@
   "settings.stash_options.overwrite": {
     "value": "Overwrite existing files",
     "description": "Task option"
+  },
+  "settings.links.project_title": {
+    "value": "GitHub",
+    "description": "About row and page title: the project on GitHub"
+  },
+  "settings.links.project_detail": {
+    "value": "Source code, issues and new releases.",
+    "description": "Row detail"
+  },
+  "settings.links.project_subtitle": {
+    "value": "Native Stash is free and open source.",
+    "description": "Page subtitle"
+  },
+  "settings.links.project_caption": {
+    "value": "Scan with your phone to open the project page.",
+    "description": "QR caption"
+  },
+  "settings.links.support_title": {
+    "value": "Support on Ko-fi",
+    "description": "About row and page title: the developer's Ko-fi"
+  },
+  "settings.links.support_detail": {
+    "value": "If you enjoy Native Stash, buy pustal a coffee.",
+    "description": "Row detail"
+  },
+  "settings.links.support_subtitle": {
+    "value": "Native Stash is free. Thank you for your support!",
+    "description": "Page subtitle"
+  },
+  "settings.links.support_caption": {
+    "value": "Scan with your phone to open Ko-fi.",
+    "description": "QR caption"
+  },
+  "settings.stash_more.f_generated_path": {
+    "value": "Generated files",
+    "description": "Server setting label (generatedPath)"
+  },
+  "settings.stash_more.f_metadata_path": {
+    "value": "Metadata folder",
+    "description": "Server setting label (metadataPath)"
+  },
+  "settings.stash_more.f_cache_path": {
+    "value": "Cache folder",
+    "description": "Server setting label (cachePath)"
+  },
+  "settings.stash_more.f_blobs_path": {
+    "value": "Images folder (blobs)",
+    "description": "Server setting label (blobsPath)"
+  },
+  "settings.stash_more.f_blobs_storage": {
+    "value": "Image storage",
+    "description": "Server setting label (blobsStorage)"
+  },
+  "settings.stash_more.f_database_path": {
+    "value": "Database file",
+    "description": "Server setting label (databasePath)"
+  },
+  "settings.stash_more.f_backup_directory_path": {
+    "value": "Backup folder",
+    "description": "Server setting label (backupDirectoryPath)"
+  },
+  "settings.stash_more.f_delete_trash_path": {
+    "value": "Trash folder",
+    "description": "Server setting label (deleteTrashPath)"
+  },
+  "settings.stash_more.f_scrapers_path": {
+    "value": "Scrapers folder",
+    "description": "Server setting label (scrapersPath)"
+  },
+  "settings.stash_more.f_plugins_path": {
+    "value": "Plugins folder",
+    "description": "Server setting label (pluginsPath)"
+  },
+  "settings.stash_more.f_ffmpeg_path": {
+    "value": "ffmpeg program",
+    "description": "Server setting label (ffmpegPath)"
+  },
+  "settings.stash_more.f_ffprobe_path": {
+    "value": "ffprobe program",
+    "description": "Server setting label (ffprobePath)"
+  },
+  "settings.stash_more.f_python_path": {
+    "value": "Python program",
+    "description": "Server setting label (pythonPath)"
+  },
+  "settings.stash_more.f_custom_performer_image_location": {
+    "value": "Custom performer images",
+    "description": "Server setting label (customPerformerImageLocation)"
+  },
+  "settings.stash_more.f_video_extensions": {
+    "value": "Video extensions",
+    "description": "Server setting label (videoExtensions)"
+  },
+  "settings.stash_more.f_image_extensions": {
+    "value": "Image extensions",
+    "description": "Server setting label (imageExtensions)"
+  },
+  "settings.stash_more.f_gallery_extensions": {
+    "value": "Gallery archive extensions",
+    "description": "Server setting label (galleryExtensions)"
+  },
+  "settings.stash_more.f_excludes": {
+    "value": "Excluded video paths",
+    "description": "Server setting label (excludes)"
+  },
+  "settings.stash_more.f_image_excludes": {
+    "value": "Excluded image paths",
+    "description": "Server setting label (imageExcludes)"
+  },
+  "settings.stash_more.f_calculate_md5": {
+    "value": "Calculate MD5 checksums",
+    "description": "Server setting label (calculateMD5)"
+  },
+  "settings.stash_more.f_video_file_naming_algorithm": {
+    "value": "File naming hash",
+    "description": "Server setting label (videoFileNamingAlgorithm)"
+  },
+  "settings.stash_more.f_create_galleries_from_folders": {
+    "value": "Galleries from folders",
+    "description": "Server setting label (createGalleriesFromFolders)"
+  },
+  "settings.stash_more.f_gallery_cover_regex": {
+    "value": "Gallery cover pattern",
+    "description": "Server setting label (galleryCoverRegex)"
+  },
+  "settings.stash_more.f_write_image_thumbnails": {
+    "value": "Save image thumbnails",
+    "description": "Server setting label (writeImageThumbnails)"
+  },
+  "settings.stash_more.f_create_image_clips_from_videos": {
+    "value": "Image clips from videos",
+    "description": "Server setting label (createImageClipsFromVideos)"
+  },
+  "settings.stash_more.f_preview_audio": {
+    "value": "Previews with sound",
+    "description": "Server setting label (previewAudio)"
+  },
+  "settings.stash_more.f_preview_segments": {
+    "value": "Preview segments",
+    "description": "Server setting label (previewSegments)"
+  },
+  "settings.stash_more.f_preview_segment_duration": {
+    "value": "Segment length (seconds)",
+    "description": "Server setting label (previewSegmentDuration)"
+  },
+  "settings.stash_more.f_preview_exclude_start": {
+    "value": "Skip at the start",
+    "description": "Server setting label (previewExcludeStart)"
+  },
+  "settings.stash_more.f_preview_exclude_end": {
+    "value": "Skip at the end",
+    "description": "Server setting label (previewExcludeEnd)"
+  },
+  "settings.stash_more.f_preview_preset": {
+    "value": "Preview encoding speed",
+    "description": "Server setting label (previewPreset)"
+  },
+  "settings.stash_more.f_max_marker_preview_duration": {
+    "value": "Longest marker preview",
+    "description": "Server setting label (maxMarkerPreviewDuration)"
+  },
+  "settings.stash_more.f_default_marker_preview_duration": {
+    "value": "Marker preview length",
+    "description": "Server setting label (defaultMarkerPreviewDuration)"
+  },
+  "settings.stash_more.f_use_custom_sprite_interval": {
+    "value": "Custom sprite interval",
+    "description": "Server setting label (useCustomSpriteInterval)"
+  },
+  "settings.stash_more.f_sprite_interval": {
+    "value": "Sprite interval (seconds)",
+    "description": "Server setting label (spriteInterval)"
+  },
+  "settings.stash_more.f_minimum_sprites": {
+    "value": "Fewest sprites",
+    "description": "Server setting label (minimumSprites)"
+  },
+  "settings.stash_more.f_maximum_sprites": {
+    "value": "Most sprites",
+    "description": "Server setting label (maximumSprites)"
+  },
+  "settings.stash_more.f_sprite_screenshot_size": {
+    "value": "Sprite size",
+    "description": "Server setting label (spriteScreenshotSize)"
+  },
+  "settings.stash_more.f_draw_funscript_heatmap_range": {
+    "value": "Heatmap range",
+    "description": "Server setting label (drawFunscriptHeatmapRange)"
+  },
+  "settings.stash_more.f_transcode_input_args": {
+    "value": "Transcode input arguments",
+    "description": "Server setting label (transcodeInputArgs)"
+  },
+  "settings.stash_more.f_transcode_output_args": {
+    "value": "Transcode output arguments",
+    "description": "Server setting label (transcodeOutputArgs)"
+  },
+  "settings.stash_more.f_live_transcode_input_args": {
+    "value": "Live input arguments",
+    "description": "Server setting label (liveTranscodeInputArgs)"
+  },
+  "settings.stash_more.f_live_transcode_output_args": {
+    "value": "Live output arguments",
+    "description": "Server setting label (liveTranscodeOutputArgs)"
+  },
+  "settings.stash_more.f_log_level": {
+    "value": "Log level",
+    "description": "Server setting label (logLevel)"
+  },
+  "settings.stash_more.f_log_file": {
+    "value": "Log file",
+    "description": "Server setting label (logFile)"
+  },
+  "settings.stash_more.f_log_out": {
+    "value": "Log to the terminal",
+    "description": "Server setting label (logOut)"
+  },
+  "settings.stash_more.f_log_access": {
+    "value": "Log every request",
+    "description": "Server setting label (logAccess)"
+  },
+  "settings.stash_more.f_log_file_max_size": {
+    "value": "Largest log file (MB)",
+    "description": "Server setting label (logFileMaxSize)"
+  },
+  "settings.stash_more.f_max_session_age": {
+    "value": "Sign-in lasts (seconds)",
+    "description": "Server setting label (maxSessionAge)"
+  },
+  "settings.stash_more.f_server_name": {
+    "value": "Server name",
+    "description": "Server setting label (serverName)"
+  },
+  "settings.stash_more.f_enabled": {
+    "value": "Start with Stash",
+    "description": "Server setting label (enabled)"
+  },
+  "settings.stash_more.f_port": {
+    "value": "Port",
+    "description": "Server setting label (port)"
+  },
+  "settings.stash_more.f_whitelisted_i_ps": {
+    "value": "Allowed IP addresses",
+    "description": "Server setting label (whitelistedIPs)"
+  },
+  "settings.stash_more.f_interfaces": {
+    "value": "Network interfaces",
+    "description": "Server setting label (interfaces)"
+  },
+  "settings.stash_more.f_video_sort_order": {
+    "value": "Video sort order",
+    "description": "Server setting label (videoSortOrder)"
+  },
+  "settings.stash_more.f_scraper_user_agent": {
+    "value": "Scraper user agent",
+    "description": "Server setting label (scraperUserAgent)"
+  },
+  "settings.stash_more.f_scraper_cdp_path": {
+    "value": "Chrome for scrapers (CDP)",
+    "description": "Server setting label (scraperCDPPath)"
+  },
+  "settings.stash_more.f_scraper_cert_check": {
+    "value": "Check site certificates",
+    "description": "Server setting label (scraperCertCheck)"
+  },
+  "settings.stash_more.f_exclude_tag_patterns": {
+    "value": "Tags to leave out",
+    "description": "Server setting label (excludeTagPatterns)"
+  },
+  "settings.stash_more.settings": {
+    "value": "Settings",
+    "description": "More page section"
+  },
+  "settings.stash_more.server": {
+    "value": "Server",
+    "description": "More page section"
+  },
+  "settings.stash_more.title": {
+    "value": "More server settings",
+    "description": "Settings row and page title"
+  },
+  "settings.stash_more.detail": {
+    "value": "Paths, previews, logs, DLNA, the database and more.",
+    "description": "Settings row detail"
+  },
+  "settings.stash_more.copy": {
+    "value": "The rest of your Stash server's own settings.",
+    "description": "More page text"
+  },
+  "settings.stash_more.paths": {
+    "value": "Paths",
+    "description": "Group"
+  },
+  "settings.stash_more.paths_detail": {
+    "value": "Where Stash keeps its files and programs.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.paths_copy": {
+    "value": "Stash uses changed paths after it restarts.",
+    "description": "Paths page text"
+  },
+  "settings.stash_more.files": {
+    "value": "Files",
+    "description": "Group"
+  },
+  "settings.stash_more.files_detail": {
+    "value": "Which files are scanned, and how they're named.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.previews": {
+    "value": "Previews and sprites",
+    "description": "Group"
+  },
+  "settings.stash_more.previews_detail": {
+    "value": "How Generate makes previews and seek sprites.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.transcoding": {
+    "value": "Transcoding arguments",
+    "description": "Group"
+  },
+  "settings.stash_more.transcoding_detail": {
+    "value": "Extra ffmpeg arguments for transcodes.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.logs": {
+    "value": "Log settings",
+    "description": "Group"
+  },
+  "settings.stash_more.logs_detail": {
+    "value": "How much Stash writes to its log, and where.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.session": {
+    "value": "Session length",
+    "description": "Group"
+  },
+  "settings.stash_more.session_detail": {
+    "value": "How long a web sign-in lasts.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.dlna": {
+    "value": "DLNA",
+    "description": "Group"
+  },
+  "settings.stash_more.dlna_detail": {
+    "value": "Share the library with other TVs and players.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.dlna_now": {
+    "value": "DLNA server running now",
+    "description": "DLNA page row"
+  },
+  "settings.stash_more.dlna_now_detail": {
+    "value": "Until Stash restarts.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.scraping": {
+    "value": "Scraping",
+    "description": "Group"
+  },
+  "settings.stash_more.scraping_detail": {
+    "value": "How scrapers reach sites.",
+    "description": "Group detail"
+  },
+  "settings.stash_more.group_copy": {
+    "value": "Each change is saved in Stash at once.",
+    "description": "Group page text"
+  },
+  "settings.stash_more.web_only": {
+    "value": "Edit this one in Stash's web interface.",
+    "description": "Row detail for a list that can't be typed here"
+  },
+  "settings.stash_more.log": {
+    "value": "Show the log",
+    "description": "More page row and log page title"
+  },
+  "settings.stash_more.log_detail": {
+    "value": "The server's recent messages.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.log_copy": {
+    "value": "Newest first. Choose a line to read it in full.",
+    "description": "Log page text"
+  },
+  "settings.stash_more.log_empty": {
+    "value": "The log is empty.",
+    "description": "Log page text when empty"
+  },
+  "settings.stash_more.database": {
+    "value": "Database",
+    "description": "More page row and database page title"
+  },
+  "settings.stash_more.database_detail": {
+    "value": "Back it up, or optimise it.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.database_copy": {
+    "value": "Backups go to the backup folder set in Paths.",
+    "description": "Database page text"
+  },
+  "settings.stash_more.backup": {
+    "value": "Back up the database",
+    "description": "Database row"
+  },
+  "settings.stash_more.backup_detail": {
+    "value": "Saves a copy on the server.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.backing_up": {
+    "value": "Backing up…",
+    "description": "Database text while backing up"
+  },
+  "settings.stash_more.backed_up": {
+    "value": "The database was backed up.",
+    "description": "Database text after a backup"
+  },
+  "settings.stash_more.optimise": {
+    "value": "Optimise the database",
+    "description": "Database row"
+  },
+  "settings.stash_more.optimise_detail": {
+    "value": "Makes it smaller and faster; runs as a task.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.confirm_optimise": {
+    "value": "Press OK again to optimise. Stash may be slow while it runs.",
+    "description": "Database text asking to confirm"
+  },
+  "settings.stash_more.optimising": {
+    "value": "Optimising. Library tasks shows how it is going.",
+    "description": "Database text after optimising started"
+  },
+  "settings.stash_more.update": {
+    "value": "Check for a newer Stash",
+    "description": "More page row"
+  },
+  "settings.stash_more.update_detail": {
+    "value": "Stash asks GitHub for its latest release.",
+    "description": "Row detail"
+  },
+  "settings.stash_more.checking": {
+    "value": "Checking…",
+    "description": "More page text while checking"
+  },
+  "settings.stash_more.entries": {
+    "value": "{count} entries",
+    "description": "Row value: how many entries a list has",
+    "args": {
+      "count": "i64"
+    }
+  },
+  "settings.stash_more.backed_up_to": {
+    "value": "Backed up to {path}",
+    "description": "Database text after a backup, with where it went",
+    "args": {
+      "path": "str"
+    }
+  },
+  "settings.stash_more.newer": {
+    "value": "Stash {latest} is out; this server runs {running}.",
+    "description": "More page text when a newer Stash is out",
+    "args": {
+      "latest": "str",
+      "running": "str"
+    }
+  },
+  "settings.stash_more.current": {
+    "value": "This server runs the latest Stash ({running}).",
+    "description": "More page text when the server is up to date",
+    "args": {
+      "running": "str"
+    }
+  },
+  "settings.stash_more.unknown": {
+    "value": "This server runs Stash {running}; it could not reach GitHub to compare.",
+    "description": "More page text when the latest release can't be found",
+    "args": {
+      "running": "str"
+    }
   }
 }

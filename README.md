@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.16.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, and can lock itself with a PIN; the rest of Stash for webOS's features are being ported in stages:
+Native Stash is **early**. Version 0.17.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, changes the rest of Stash's own settings (paths, previews, logs, DLNA, the database), and can lock itself with a PIN. Every stage planned so far is done:
 
 | Stage | What | State |
 | --- | --- | --- |
@@ -30,11 +30,24 @@ Native Stash is **early**. Version 0.16.0 signs in, browses every part of a Stas
 | 14 | Packages (install, update and remove scrapers and plugins) and stash-box servers | **0.14.0** |
 | 15 | Stash server settings: security (username, password, API key) | **0.15.0** |
 | 16 | Identify and task options | **0.16.0** |
-| 17 | The rest of the server settings (paths, previews, DLNA, logs, database) | next |
+| 17 | The rest of the server settings (paths, previews, DLNA, logs, database) | **0.17.0** |
 
 Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
 
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
+
+## Screenshots
+
+Taken in the desktop simulator against a test Stash server; the scene covers are generated artwork.
+
+| | |
+| --- | --- |
+| ![Home, with a scene in the hero](docs/readme/home.jpg) | ![The Scenes library](docs/readme/scenes.jpg) |
+| **Home** | **Scenes** |
+| ![A scene's page](docs/readme/detail.jpg) | ![Settings, Stash server section](docs/readme/settings.jpg) |
+| **A scene's page** | **Settings: your Stash server** |
+| ![More server settings](docs/readme/more.jpg) | ![Settings, About section](docs/readme/about.jpg) |
+| **More server settings** | **About, GitHub and Ko-fi** |
 
 ## Features
 
@@ -65,6 +78,8 @@ It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version th
 - **Scrapers and plugin packages** (Settings → Stash server → Scrapers, and Plugins → Install or update plugins): what is installed, with **Update all** when anything has a newer release; open one to **update** or **remove** it. Under *Install from*, each of Stash's package sources (the community indexes by default) lists what it offers; OK installs one. Stash downloads and sets them up itself, and the page follows the job until it is done.
 - **Stash-box servers** (Settings → Stash server → Stash-box servers): the servers, such as StashDB, that scenes are matched against. **Add a stash-box server** has StashDB's name and address filled in; type your API key (drawn as dots, never shown afterwards) and **Add server**, and the server checks the key before it is saved. Open one to **remove** it.
 - **Security** (Settings → Stash server → Security): whether Stash asks for a password. **Set a username and password** (or **Change…**): the username, then the new password twice (drawn as dots). **Make a new API key** (the old one stops working) and **Remove the password** (anyone on your network can then open Stash) each ask for a second OK. After each change this TV goes on with what the change left it — it signs in again with the new password, switches to the new key, or carries on without one — and still signs in after a restart. The password is never kept on the TV.
+- **More server settings** (Settings → Stash server → More server settings): the rest of your Stash server's own settings, in groups — **Paths**, **Files** (extensions, excluded patterns, file naming hash…), **Previews and sprites**, **Transcoding arguments**, **Log settings**, **Session length**, **DLNA** and **Scraping**. A switch flips, a choice opens a list, and a number, text or simple list (one line, separated by commas) is typed on the TV's keyboard; lists the TV cannot edit safely are dimmed and left to the web interface. Under *Server*: **Show the log** (newest first; OK shows a whole line), **Database** (**Back up**, and **Optimise**, which asks for a second OK) and **Check for a newer Stash**. DLNA can also be started or stopped for now without changing the saved setting.
+- **GitHub and Ko-fi** (Settings → About): each opens a page with its address and a QR code to scan with your phone.
 - **Editing scenes**: the pencil disc on a scene's page opens its editor. Change the **title, date, studio code, director and description** (typed on the TV's keyboard), the **rating** (half stars), the **O-count** and **Organized**; its **studio, performers and tags** (find one by typing part of its name, or create it when Stash has none of that name; OK on one removes it); its **markers** (add one at a typed time with a title and a tag, change any of them, or delete it); or **delete** the scene, with or without its file (a second OK confirms). Every change is saved to Stash at once, and the scene's page shows it when you close the editor.
 - **Editing galleries and groups**: the same pencil on a gallery's or group's page opens its editor. A gallery has a scene's fields with a **photographer** in place of the director, and no O-count or markers. A group has its **name, aliases**, date, director, **synopsis**, rating, studio and tags. Either can be deleted (a gallery with or without its file; a group's scenes stay).
 - **Editing performers, studios and tags**: the pencil on a performer's, studio's or tag's collection page opens its editor. A performer has a name, disambiguation, aliases (typed as one line, separated by commas), **gender**, birth and death dates, country, height, details, rating, **favourite** and tags; a studio a name, aliases, details, rating, favourite, **parent studio** and tags; a tag a name, aliases, description and favourite. Each can be deleted; its scenes stay.

@@ -452,6 +452,8 @@ fn mount_page(
         SettingsPage::Root => Box::new(RootPage::new(entry, cx.views)),
         SettingsPage::Language => Box::new(LanguagePage::new(entry)),
         SettingsPage::Contribute => Box::new(super::legal::DocumentPage::contribute(entry)),
+        SettingsPage::Project => Box::new(super::legal::DocumentPage::link(entry, super::legal::Link::Project)),
+        SettingsPage::Support => Box::new(super::legal::DocumentPage::link(entry, super::legal::Link::Support)),
         SettingsPage::Playback => Box::new(super::preferences::PreferencesPage::new(entry, super::preferences::Kind::Playback)),
         SettingsPage::AudioSubtitles => Box::new(super::preferences::PreferencesPage::new(entry, super::preferences::Kind::AudioSubtitles)),
         SettingsPage::Legal => Box::new(super::legal::LegalIndex::new(entry)),
@@ -485,6 +487,11 @@ fn mount_page(
         SettingsPage::IdentifySources => Box::new(super::stash_task_options::IdentifySourcesPage::new(entry)),
         SettingsPage::IdentifySource(i) => Box::new(super::stash_task_options::IdentifySourcePage::new(entry, i)),
         SettingsPage::AddIdentifySource => Box::new(super::stash_task_options::AddIdentifySourcePage::new(entry)),
+        SettingsPage::MoreServerSettings => Box::new(super::stash_more::MorePage::new(entry)),
+        SettingsPage::ConfigGroup(group) => Box::new(super::stash_more::GroupPage::new(entry, group)),
+        SettingsPage::ServerLog => Box::new(super::stash_more::LogPage::new(entry)),
+        SettingsPage::Database => Box::new(super::stash_more::DatabasePage::new(entry)),
+        SettingsPage::ConfigChoice(group, i) => Box::new(super::stash_more::ChoicePage::new(entry, group, i)),
         SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
         SettingsPage::EditItem(id) => Box::new(super::stash_edit::EditItemPage::new(entry, id)),
         SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
@@ -1009,6 +1016,8 @@ enum RootId {
     StashBoxes,
     /// The server's username, password and API key (`screens::stash_security`).
     StashSecurity,
+    /// The rest of the server's settings (`screens::stash_more`).
+    StashMore,
     /// The PIN lock (`screens::pin_lock_page`).
     PinLock,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
@@ -1017,6 +1026,10 @@ enum RootId {
     Privacy,
     Legal,
     About,
+    /// The project on GitHub.
+    Project,
+    /// The developer's Ko-fi page.
+    Support,
 }
 
 /// The first key of the per-server switches: past every fixed [`RootId`] key.
@@ -1037,6 +1050,8 @@ impl FormId for RootId {
             RootId::Privacy => 7,
             RootId::Legal => 8,
             RootId::About => 9,
+            RootId::Project => 22,
+            RootId::Support => 23,
             RootId::RootBack => 10,
             RootId::HoldAcceleration => 12,
             RootId::StashTasks => 15,
@@ -1045,6 +1060,7 @@ impl FormId for RootId {
             RootId::StashScrapers => 19,
             RootId::StashBoxes => 20,
             RootId::StashSecurity => 21,
+            RootId::StashMore => 24,
             RootId::PinLock => 16,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
@@ -1356,6 +1372,14 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             Row::new(nj_platform::i18n::msg::settings_stash_security_title())
                 .detail(nj_platform::i18n::msg::settings_stash_security_detail())
                 .chevron(true),
+        )
+        .item(
+            RootId::StashMore,
+            RowKind::Nav(SettingsPage::MoreServerSettings),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_stash_more_title())
+                .detail(nj_platform::i18n::msg::settings_stash_more_detail())
+                .chevron(true),
         );
     let has_plaintext = signed_in && !inputs.plaintext.is_empty();
     let mut plaintext = FormSection::new(nj_platform::i18n::msg::settings_plaintext_section()).visible(has_plaintext);
@@ -1401,6 +1425,22 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
         Action::Door,
         Row::new(nj_platform::i18n::msg::settings_about_title())
             .detail(nj_platform::i18n::msg::settings_about_detail())
+            .chevron(true),
+    )
+    .item(
+        RootId::Project,
+        RowKind::Nav(SettingsPage::Project),
+        Action::Door,
+        Row::new(nj_platform::i18n::msg::settings_links_project_title())
+            .detail(nj_platform::i18n::msg::settings_links_project_detail())
+            .chevron(true),
+    )
+    .item(
+        RootId::Support,
+        RowKind::Nav(SettingsPage::Support),
+        Action::Door,
+        Row::new(nj_platform::i18n::msg::settings_links_support_title())
+            .detail(nj_platform::i18n::msg::settings_links_support_detail())
             .chevron(true),
     );
     Form::new()

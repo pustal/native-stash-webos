@@ -47,6 +47,7 @@ pub(crate) mod root_back;
 pub(crate) mod stash_edit;
 pub(crate) mod stash_boxes;
 pub(crate) mod stash_packages;
+pub(crate) mod stash_more;
 pub(crate) mod stash_plugins;
 pub(crate) mod stash_security;
 pub(crate) mod stash_server;
