@@ -206,3 +206,20 @@ TV: · webOS:
 - [ ] *From a page URL*: the TV keyboard opens; a page your scrapers read is
       scraped; one they don't says so.
 - [ ] A stash-box server (if you have one) finds a scene by its fingerprint.
+
+## 0.12.0 — Stash server settings: library folders and transcoding
+
+TV: · webOS:
+
+- [ ] Settings → Stash server has *Server settings*; it shows your library
+      folders, the two transcode sizes, hardware acceleration and parallel tasks.
+- [ ] Opening a folder checks what it is scanned for; choosing another saves it
+      and the server page shows it.
+- [ ] ★ *Add a folder* opens next to your first library folder; *Up one folder*
+      and opening a folder inside work; *Add this folder* adds it.
+- [ ] A folder already in the library says so and can't be added again.
+- [ ] *Remove folder* asks for a second OK, then removes it (check in Stash's
+      web interface; its files stay on the disk).
+- [ ] A transcode size and parallel tasks open on the current value; choosing
+      one saves it.
+- [ ] Hardware acceleration turns on and off.

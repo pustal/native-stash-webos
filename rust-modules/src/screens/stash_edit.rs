@@ -239,7 +239,7 @@ fn copy_of(notice: Notice, kind: ItemKind) -> &'static str {
 
 /// Run `work` against the current server on a worker; the answer comes back on the receiver.
 /// `None` when no worker could be started.
-fn spawn<T: Send + 'static>(name: &'static str, work: impl FnOnce(&crate::catalog::Client) -> Result<T, ()> + Send + 'static)
+pub(super) fn spawn<T: Send + 'static>(name: &'static str, work: impl FnOnce(&crate::catalog::Client) -> Result<T, ()> + Send + 'static)
     -> Option<Receiver<Result<T, ()>>> {
     let (reply, answer) = std::sync::mpsc::channel();
     nj_base::task::spawn_small(name, move || {
@@ -249,7 +249,7 @@ fn spawn<T: Send + 'static>(name: &'static str, work: impl FnOnce(&crate::catalo
 }
 
 /// Drain `rx`: `Some(answer)` once it is there (a dropped worker reads as a failure).
-fn poll<T>(rx: &Option<Receiver<Result<T, ()>>>) -> Option<Result<T, ()>> {
+pub(super) fn poll<T>(rx: &Option<Receiver<Result<T, ()>>>) -> Option<Result<T, ()>> {
     match rx.as_ref()?.try_recv() {
         Ok(answer) => Some(answer),
         Err(TryRecvError::Disconnected) => Some(Err(())),

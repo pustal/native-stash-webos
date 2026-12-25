@@ -45,5 +45,6 @@ pub(crate) mod settings;
 pub(crate) mod preferences;
 pub(crate) mod root_back;
 pub(crate) mod stash_edit;
+pub(crate) mod stash_server;
 pub(crate) mod stash_tasks;
 pub(crate) mod text_edit;

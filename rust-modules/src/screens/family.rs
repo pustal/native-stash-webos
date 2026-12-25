@@ -114,6 +114,14 @@ pub(crate) enum SettingsPage {
     Scrape(crate::stash::edit::Item),
     /// What a scrape found, to keep or skip and apply (`screens::stash_edit`).
     ScrapeReview(crate::stash::edit::Item),
+    /// The Stash server's library folders and transcoding settings (`screens::stash_server`).
+    StashServer,
+    /// One library folder, by position in the list (`screens::stash_server`).
+    ServerFolder(u32),
+    /// The server's disk, to add a library folder from (`screens::stash_server`).
+    BrowseFolder,
+    /// A transcode size or the parallel-task count (`screens::stash_server`).
+    ServerChoice(super::stash_server::ServerChoice),
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -196,6 +204,10 @@ impl ScreenArg for SettingsPage {
             SettingsPage::EditGender(_) => 122,
             SettingsPage::Scrape(_) => 123,
             SettingsPage::ScrapeReview(_) => 124,
+            SettingsPage::StashServer => 125,
+            SettingsPage::ServerFolder(_) => 126,
+            SettingsPage::BrowseFolder => 127,
+            SettingsPage::ServerChoice(_) => 128,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -234,7 +246,11 @@ impl LogicalState for SettingsPage {
             | SettingsPage::About
             | SettingsPage::RootBack
             | SettingsPage::StashTasks
-            | SettingsPage::PinLock => 0,
+            | SettingsPage::PinLock
+            | SettingsPage::StashServer
+            | SettingsPage::BrowseFolder
+            | SettingsPage::ServerFolder(_) => 0,
+            SettingsPage::ServerChoice(which) => *which as u8,
             SettingsPage::Document(i) | SettingsPage::Preview(i) | SettingsPage::ConsentStage(i) => *i,
             SettingsPage::Picker(kind) => *kind as u8,
             SettingsPage::EditItem(_) | SettingsPage::EditRating(_) => 0,
@@ -249,6 +265,10 @@ impl LogicalState for SettingsPage {
             | SettingsPage::Scrape(id) | SettingsPage::ScrapeReview(id)
             | SettingsPage::EditLinks(id, _) | SettingsPage::PickLink(id, _) | SettingsPage::EditMarker(id, _) = self {
             w.u8(id.kind as u8).u64(id.id);
+        }
+        // A folder page is its folder's.
+        if let SettingsPage::ServerFolder(i) = self {
+            w.u32(*i);
         }
         // …and the marker its own page's (and a marker tag search's).
         if let SettingsPage::EditMarker(_, marker) | SettingsPage::PickLink(_, crate::stash::edit::Find::MarkerTag(marker)) = self {
@@ -282,6 +302,10 @@ impl LogicalState for SettingsPage {
             SettingsPage::EditGender(_) => "edit-gender",
             SettingsPage::Scrape(_) => "scrape",
             SettingsPage::ScrapeReview(_) => "scrape-review",
+            SettingsPage::StashServer => "stash-server",
+            SettingsPage::ServerFolder(_) => "stash-folder",
+            SettingsPage::BrowseFolder => "stash-browse",
+            SettingsPage::ServerChoice(_) => "stash-choice",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -467,6 +491,10 @@ mod tests {
             SettingsPage::EditGender(crate::stash::edit::Item::performer(1)),
             SettingsPage::Scrape(crate::stash::edit::Item::scene(1)),
             SettingsPage::ScrapeReview(crate::stash::edit::Item::scene(1)),
+            SettingsPage::StashServer,
+            SettingsPage::ServerFolder(0),
+            SettingsPage::BrowseFolder,
+            SettingsPage::ServerChoice(super::super::stash_server::ServerChoice::ParallelTasks),
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

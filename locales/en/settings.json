@@ -1895,5 +1895,145 @@
   "settings.stash_edit.scrape_url_failed": {
     "value": "That page could not be scraped. Stash may have no scraper for that site.",
     "description": "Scrape page text when scraping a typed page URL failed"
+  },
+  "settings.stash_server.title": {
+    "value": "Server settings",
+    "description": "Settings row and page title: the Stash server's own settings"
+  },
+  "settings.stash_server.detail": {
+    "value": "Library folders and transcoding, saved in Stash.",
+    "description": "Settings row detail for Stash server"
+  },
+  "settings.stash_server.copy": {
+    "value": "These are your Stash server's own settings, shared with its web interface.",
+    "description": "Stash server page text"
+  },
+  "settings.stash_server.loading": {
+    "value": "Reading…",
+    "description": "Stash server page text while reading"
+  },
+  "settings.stash_server.read_failed": {
+    "value": "The settings could not be read. Check that Stash is running.",
+    "description": "Stash server page text when the settings could not be read"
+  },
+  "settings.stash_server.save_failed": {
+    "value": "That was not saved. Check that Stash is running and try again.",
+    "description": "Stash server page text when a save failed"
+  },
+  "settings.stash_server.folders": {
+    "value": "Library folders",
+    "description": "Stash server section: library folders"
+  },
+  "settings.stash_server.add_folder": {
+    "value": "Add a folder",
+    "description": "Stash server row and page title: add a library folder"
+  },
+  "settings.stash_server.add_folder_detail": {
+    "value": "Browse the server's folders.",
+    "description": "Add a folder row detail"
+  },
+  "settings.stash_server.videos_and_images": {
+    "value": "Videos and images",
+    "description": "Folder contents: videos and images"
+  },
+  "settings.stash_server.videos": {
+    "value": "Videos",
+    "description": "Folder contents: videos only"
+  },
+  "settings.stash_server.images": {
+    "value": "Images",
+    "description": "Folder contents: images only"
+  },
+  "settings.stash_server.transcoding": {
+    "value": "Transcoding and tasks",
+    "description": "Stash server section: transcoding and tasks"
+  },
+  "settings.stash_server.max_transcode": {
+    "value": "Largest generated transcode",
+    "description": "Stash server row: largest transcode Generate makes"
+  },
+  "settings.stash_server.max_transcode_detail": {
+    "value": "Made by Generate.",
+    "description": "Row detail"
+  },
+  "settings.stash_server.max_streaming": {
+    "value": "Largest live transcode",
+    "description": "Stash server row: largest live transcode"
+  },
+  "settings.stash_server.max_streaming_detail": {
+    "value": "Made while a scene plays.",
+    "description": "Row detail"
+  },
+  "settings.stash_server.hardware": {
+    "value": "Hardware acceleration",
+    "description": "Stash server row: hardware acceleration"
+  },
+  "settings.stash_server.hardware_detail": {
+    "value": "Lets ffmpeg use the server's video hardware.",
+    "description": "Row detail"
+  },
+  "settings.stash_server.parallel": {
+    "value": "Parallel tasks",
+    "description": "Stash server row: parallel tasks"
+  },
+  "settings.stash_server.parallel_detail": {
+    "value": "How many tasks Stash runs at once.",
+    "description": "Row detail"
+  },
+  "settings.stash_server.original": {
+    "value": "Original",
+    "description": "Transcode size: no limit"
+  },
+  "settings.stash_server.automatic": {
+    "value": "Automatic",
+    "description": "Parallel tasks: automatic"
+  },
+  "settings.stash_server.choice_copy": {
+    "value": "Saved in Stash as soon as you choose.",
+    "description": "Choice page text"
+  },
+  "settings.stash_server.scan_for": {
+    "value": "Scan for",
+    "description": "Folder page section: what to scan the folder for"
+  },
+  "settings.stash_server.folder_copy": {
+    "value": "What Stash looks for in this folder when it scans.",
+    "description": "Folder page text"
+  },
+  "settings.stash_server.remove_folder": {
+    "value": "Remove folder",
+    "description": "Folder page row: remove from the library"
+  },
+  "settings.stash_server.remove_folder_detail": {
+    "value": "Its files stay on the disk.",
+    "description": "Row detail"
+  },
+  "settings.stash_server.confirm_remove": {
+    "value": "Press OK again to remove it. Run Clean afterwards to drop what Stash knew of its files.",
+    "description": "Folder page text asking to confirm removal"
+  },
+  "settings.stash_server.add_this": {
+    "value": "Add this folder",
+    "description": "Browse page row: add the folder shown"
+  },
+  "settings.stash_server.up": {
+    "value": "Up one folder",
+    "description": "Browse page row: go to the parent folder"
+  },
+  "settings.stash_server.inside": {
+    "value": "Folders inside",
+    "description": "Browse page section: folders inside"
+  },
+  "settings.stash_server.browse_copy": {
+    "value": "Open a folder, then add it. Stash scans it for videos and images.",
+    "description": "Browse page text"
+  },
+  "settings.stash_server.already": {
+    "value": "This folder is already a library folder.",
+    "description": "Browse page text when the folder shown is already in the library"
+  },
+  "settings.stash_server.browse_failed": {
+    "value": "That folder could not be read.",
+    "description": "Browse page text when a folder could not be read"
   }
 }

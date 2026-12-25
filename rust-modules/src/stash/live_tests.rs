@@ -616,3 +616,48 @@ fn live_scrape_review_and_apply() {
         gql("mutation D($id: ID!) { tagDestroy(input: { id: $id }) }", serde_json::json!({ "id": t.id.to_string() }));
     }
 }
+
+/// Server settings: read, each transcoding setting changed and put back, the server's disk browsed
+/// (home, a folder inside, back up), and a folder added as a library folder, switched to images
+/// only and removed again, leaving the folder list exactly as it was.
+#[test]
+#[ignore]
+fn live_server_settings_browse_add_and_restore() {
+    use super::server::{self, Change, Contents, Folder, Resolution};
+    let l = need_live!();
+    let c = &l.client;
+    let before = server::read(c).expect("the settings read");
+    assert_eq!(server::current().as_ref(), Some(&before));
+    let after = server::save(c, &Change::MaxStreaming(Resolution::StandardHd)).expect("a size saves");
+    assert_eq!(after.max_streaming, Resolution::StandardHd);
+    assert_eq!(after.folders, before.folders, "one setting changes, the rest stay");
+    let after = server::save(c, &Change::HardwareAcceleration(!before.hardware_acceleration)).expect("the switch saves");
+    assert_eq!(after.hardware_acceleration, !before.hardware_acceleration);
+    let after = server::save(c, &Change::ParallelTasks(2)).expect("a count saves");
+    assert_eq!(after.parallel_tasks, 2);
+    server::save(c, &Change::MaxStreaming(before.max_streaming)).unwrap();
+    server::save(c, &Change::HardwareAcceleration(before.hardware_acceleration)).unwrap();
+    let back = server::save(c, &Change::ParallelTasks(before.parallel_tasks)).unwrap();
+    assert_eq!(back, before, "the transcoding settings are as they were");
+
+    // Browse: home, into a folder, and up again.
+    let home = server::directory(c, None).expect("the home folder reads");
+    let Some(inside) = home.directories.iter().find(|d| !before.folders.iter().any(|f| &f.path == *d)).cloned() else {
+        eprintln!("the server's home folder has no folder to add — skipping the folder half");
+        return;
+    };
+    let dir = server::directory(c, Some(&inside)).expect("a folder inside reads");
+    assert_eq!(dir.parent.as_deref(), Some(home.path.as_str()));
+    // Add it, scan it for images only, remove it.
+    let mut folders = before.folders.clone();
+    folders.push(Folder { path: inside.clone(), exclude_video: false, exclude_image: false });
+    let added = server::save(c, &Change::Folders(folders)).expect("a folder adds");
+    assert_eq!(added.folders.len(), before.folders.len() + 1);
+    let mut folders = added.folders.clone();
+    let last = folders.len() - 1;
+    folders[last] = Contents::Images.apply(&folders[last]);
+    let images = server::save(c, &Change::Folders(folders)).expect("the folder changes");
+    assert_eq!(Contents::of(images.folders.last().unwrap()), Contents::Images);
+    let restored = server::save(c, &Change::Folders(before.folders.clone())).expect("the folder removes");
+    assert_eq!(restored, before, "the folder list is as it was");
+}
