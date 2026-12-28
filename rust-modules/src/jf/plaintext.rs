@@ -64,20 +64,40 @@ pub fn on_internet(origin: &Origin) -> bool {
     }
 }
 
+/// The device id the Stash identity probe's client is built with. A `Client` needs one, but no
+/// Stash request carries it (the Stash adapter sends only the API key, and this probe sends no
+/// credential at all), so a fixed name serves without reading — or creating — the saved session.
+const STASH_PROBE_CLIENT_ID: &str = "native-stash-identity-probe";
+
 /// Ask `origin` who it is — anonymously, no credential — and check it is `server_id`.
 pub fn verify(origin: &Origin, server_id: &str) -> Result<(), AuthError> {
+    let info = if crate::stash::active() {
+        // Native Stash: a Stash server has no `/System/Info/Public` of its own (it answers that
+        // path with its web interface, or 404), so it is asked the way the sign-in asked it —
+        // through the Stash adapter (`super::auth::probe`), which answers from Stash's anonymous
+        // GraphQL or, behind a password, its sign-in page. That yields the same id the sign-in
+        // recorded, so the comparison below means the same thing for both backends.
+        super::auth::probe(origin, STASH_PROBE_CLIENT_ID)?
+    } else {
+        jellyfin_identity(origin)?
+    };
+    if super::ids::normalize(&info.id) != server_id {
+        nj_base::eventlog::log("security: a different server answered at a consented plaintext address — not sending credentials");
+        return Err(AuthError::NotJellyfin);
+    }
+    Ok(())
+}
+
+/// A Jellyfin server's own anonymous `/System/Info/Public` at `origin`, within the probe timeout:
+/// anything but a readable answer means whatever answered there is not a Jellyfin server.
+fn jellyfin_identity(origin: &Origin) -> Result<super::models::PublicSystemInfo, AuthError> {
     let reply = crate::http::request_probe(origin, &origin.api("/System/Info/Public"), crate::http::Method::Get,
         &[crate::http::ACCEPT_JSON], 64 * 1024, PROBE_TIMEOUT_S, None)
         .map_err(|_| AuthError::Unreachable)?;
     if !reply.ok() {
         return Err(AuthError::NotJellyfin);
     }
-    let info: super::models::PublicSystemInfo = serde_json::from_slice(&reply.body).map_err(|_| AuthError::NotJellyfin)?;
-    if super::ids::normalize(&info.id) != server_id {
-        nj_base::eventlog::log("security: a different server answered at a consented plaintext address — not sending credentials");
-        return Err(AuthError::NotJellyfin);
-    }
-    Ok(())
+    serde_json::from_slice(&reply.body).map_err(|_| AuthError::NotJellyfin)
 }
 
 /// **Let credentials reach `server_id` at `origin`**, if the person allowed it: prove the server's
@@ -370,6 +390,82 @@ mod tests {
         remint();
         assert!(crate::catalog::grant::granted_origin(&machine).is_none(), "a new network needs a new proof");
         withdraw("abc");
+        super::super::store::forget_everything();
+        crate::catalog::grant::reset_for_test();
+        PROVED.lock().unwrap().clear();
+    }
+
+    /// A Stash server on this machine, over plain http, that behaves as Stash does where the
+    /// identity check looks: no `/System/Info/Public` of its own (its web interface answers every
+    /// unknown path), and GraphQL that answers anonymously — or, `with_password`, refuses with
+    /// `401` and offers its sign-in page instead. Serves until the test process ends.
+    fn stash_server(with_password: bool) -> u16 {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for conn in listener.incoming() {
+                let Ok(mut conn) = conn else { return };
+                let _ = conn.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let (mut request, mut chunk) = (Vec::new(), [0u8; 4096]);
+                // The whole request, body included: closing on unread bytes resets the connection.
+                loop {
+                    let text = String::from_utf8_lossy(&request).into_owned();
+                    if let Some((head, body)) = text.split_once("\r\n\r\n") {
+                        let length = head.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:")
+                            .and_then(|n| n.trim().parse::<usize>().ok())).unwrap_or(0);
+                        if body.len() >= length { break; }
+                    }
+                    match conn.read(&mut chunk) {
+                        Ok(n) if n > 0 => request.extend_from_slice(&chunk[..n]),
+                        _ => break,
+                    }
+                }
+                let request = String::from_utf8_lossy(&request).into_owned();
+                let path = request.split(' ').nth(1).unwrap_or("").split('?').next().unwrap_or("").to_owned();
+                let (status, body) = match path.as_str() {
+                    "/graphql" if with_password => ("401 Unauthorized", String::new()),
+                    "/graphql" => ("200 OK", r#"{"data":{"version":{"version":"v0.32.1"},"systemStatus":{"status":"OK"}}}"#.to_owned()),
+                    "/login" => ("200 OK", r#"<html><script src="/login/locale?lang=en"></script><script>localeStrings</script></html>"#.to_owned()),
+                    // Stash's web interface, which is what answers a Jellyfin path.
+                    _ => ("200 OK", "<!doctype html><html><body><div id=\"root\"></div></body></html>".to_owned()),
+                };
+                let _ = write!(conn, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            }
+        });
+        port
+    }
+
+    /// **Native Stash: an allowed plain-http Stash server proves itself** — with and without a
+    /// password. The identity check asks through the Stash adapter, as the sign-in did, rather
+    /// than asking the server for a Jellyfin page it does not have (which read every Stash server
+    /// on a home network as "not a Stash server").
+    #[test]
+    fn an_allowed_plain_http_stash_server_proves_itself() {
+        let _g = nj_base::testlock::serial();
+        let _store = crate::catalog::origin::StorePolicyForTest::new();
+        let _session = crate::catalog::session::TempSession::new("stash-plain");
+        /// Turns the Stash backend back off however the test ends.
+        struct StashOn;
+        impl Drop for StashOn {
+            fn drop(&mut self) { crate::stash::set_active_for_test(false); }
+        }
+        crate::stash::set_active_for_test(true);
+        let _stash = StashOn;
+        for with_password in [false, true] {
+            crate::catalog::reset_servers_for_test();
+            crate::catalog::grant::reset_for_test();
+            super::super::store::forget_everything();
+            PROVED.lock().unwrap().clear();
+            let server = Origin::parse_server(&format!("http://127.0.0.1:{}", stash_server(with_password))).unwrap();
+            // The id the sign-in records: what the adapter's probe answered.
+            let id = super::super::ids::normalize(&super::super::auth::probe(&server, "cid").expect("the sign-in's probe sees Stash").id);
+            assert_eq!(admit(&server, &id).err(), Some(AuthError::NeedsConsent), "not allowed yet");
+            super::super::store::set_plaintext(&id, "Stash", &server, true);
+            assert_eq!(admit(&server, &id), Ok(()), "with_password={with_password}: the allowed Stash server answers as itself");
+            assert_eq!(verify(&server, &"b".repeat(32)).err(), Some(AuthError::NotJellyfin), "a different id is still refused");
+            withdraw(&id);
+        }
         super::super::store::forget_everything();
         crate::catalog::grant::reset_for_test();
         PROVED.lock().unwrap().clear();

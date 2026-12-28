@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.17.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, changes the rest of Stash's own settings (paths, previews, logs, DLNA, the database), and can lock itself with a PIN. Every stage planned so far is done:
+Native Stash is **early**. Version 0.17.1 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, changes the rest of Stash's own settings (paths, previews, logs, DLNA, the database), and can lock itself with a PIN. Every stage planned so far is done:
 
 | Stage | What | State |
 | --- | --- | --- |

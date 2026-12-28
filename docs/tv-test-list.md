@@ -307,3 +307,14 @@ TV: · webOS:
       one exists.
 - [ ] ★ *DLNA* → *Running now* starts DLNA; the TV's own media player (or
       another DLNA player) sees the Stash server. Stop it again.
+
+## 0.17.1 — Stash at home over http
+
+TV: · webOS:
+
+- [ ] ★ Sign in to a Stash server at its home-network `http://` address (e.g.
+      `http://192.168.1.222:9999`): allow the unencrypted connection, and the
+      sign-in completes with no "not a Stash server" error.
+- [ ] Quit and reopen the app: it opens the library without asking again.
+- [ ] The same with a password set on the Stash server (username and password,
+      or the API key).
