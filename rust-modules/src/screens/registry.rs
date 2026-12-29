@@ -734,6 +734,8 @@ pub(crate) use crate::screens::stash_boxes::field_label as stash_box_field_label
 pub(crate) use crate::screens::stash_security::field_label as credential_label;
 /// A server setting's label and its group's name, for the text editor's title (`screens::stash_more`).
 pub(crate) use crate::screens::stash_more::{field_label as config_field_label, group_title as config_group_title};
+/// How the Settings row shows the image cache's limit (`screens::image_cache`).
+pub(crate) use crate::screens::image_cache::limit_value as image_cache_limit_value;
 /// The text editor's argument, named here so a scene's editor can ask for it.
 pub(crate) use crate::screens::text_edit::{TextEditArg, TextTarget};
 

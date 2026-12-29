@@ -463,6 +463,56 @@ fn listing_query(kind: Kind) -> Option<(String, &'static str, &'static str, &'st
     })
 }
 
+/// The object filter that keeps only sources holding something to play, and whether this server
+/// can apply it. `scene_count` is a filter on every kind in current Stash, but older servers lack
+/// it for some (Stash v0.30 has none on groups, and refuses the whole query over it); there the
+/// filter is left out and [`playable_rows`] drops the empty sources from the answer instead.
+fn playable_filter(ctx: &Ctx<'_>, filter_name: &str) -> (Value, bool) {
+    let type_name = match filter_name {
+        "group_filter" => "GroupFilterType",
+        "performer_filter" => "PerformerFilterType",
+        "studio_filter" => "StudioFilterType",
+        "tag_filter" => "TagFilterType",
+        _ => return (json!({}), false),
+    };
+    if filter_has_field(ctx, type_name, "scene_count") {
+        (json!({ "scene_count": { "value": 0, "modifier": "GREATER_THAN" } }), true)
+    } else {
+        (json!({}), false)
+    }
+}
+
+/// Whether this server's input type `type_name` has the field `field`, from its schema. Asked once
+/// per server and type, then remembered for the life of the app (a server's schema changes only
+/// when it is upgraded, which restarts it — and a wrong guess here costs only an empty row).
+/// A schema that cannot be read is taken to have the field: that is every current Stash.
+fn filter_has_field(ctx: &Ctx<'_>, type_name: &str, field: &str) -> bool {
+    static KNOWN: Mutex<Vec<(String, String, bool)>> = Mutex::new(Vec::new());
+    let server = ctx.client.origin().server_url();
+    let key = format!("{type_name}.{field}");
+    if let Some(&(_, _, has)) = KNOWN.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(s, k, _)| *s == server && *k == key) {
+        return has;
+    }
+    let has = match ctx.gql("query F($n: String!) { __type(name: $n) { inputFields { name } } }", json!({ "n": type_name })) {
+        Ok(data) => data["__type"]["inputFields"].as_array()
+            .is_none_or(|fields| fields.iter().any(|f| f["name"] == field)),
+        Err(_) => true,
+    };
+    KNOWN.lock().unwrap_or_else(|e| e.into_inner()).push((server, key, has));
+    has
+}
+
+/// `rows` without the sources that hold no scenes, when the server could not filter them out
+/// itself (`filtered` false; see [`playable_filter`]).
+fn playable_rows(rows: &Value, filtered: bool) -> Value {
+    if filtered {
+        return rows.clone();
+    }
+    Value::Array(rows.as_array().into_iter().flatten()
+        .filter(|v| number(v, "scene_count").is_none_or(|n| n > 0.0))
+        .cloned().collect())
+}
+
 /// Stash's sort for a listing of sources of `kind`, from Jellyfin's `SortBy` (first field) and
 /// `SortOrder`. Stash refuses a sort a kind does not have (a tag has no rating), so each menu entry
 /// maps to the nearest one that kind has: its own date, else when it was added; its rating, else
@@ -509,9 +559,17 @@ pub(super) fn listing(ctx: &Ctx<'_>, req: &Request, kind: Kind) -> Answer {
     if req.list("filters").iter().any(|f| f == "IsFavorite") && kind == Kind::Performer {
         object_filter["filter_favorites"] = json!(true);
     }
-    // Only sources that hold something to play.
-    object_filter["scene_count"] = json!({ "value": 0, "modifier": "GREATER_THAN" });
-    let data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+    // Only sources that hold something to play (on the server where it can; see `playable_filter`).
+    let (playable, filtered) = playable_filter(ctx, filter_name);
+    if let Some(map) = playable.as_object() {
+        for (k, v) in map {
+            object_filter[k] = v.clone();
+        }
+    }
+    let mut data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+    // An older server lists empty sources too: they are dropped from the page, though its total
+    // still counts them, so a page can come up short of `per_page`.
+    data[field][list] = playable_rows(&data[field][list], filtered);
     let (rows, total) = convert_rows(&data[field], list, |v| {
         let n: u64 = text(v, "id")?.parse().ok()?;
         series(Source::of(kind, n)?, v, &ctx.server_id)
@@ -524,8 +582,9 @@ pub(super) fn listing(ctx: &Ctx<'_>, req: &Request, kind: Kind) -> Answer {
 pub(super) fn latest(ctx: &Ctx<'_>, kind: Kind, limit: i64) -> Result<Vec<Value>, GqlError> {
     let Some((query, filter_name, field, list)) = listing_query(kind) else { return Ok(Vec::new()) };
     let filter = json!({ "page": 1, "per_page": limit, "sort": "created_at", "direction": "DESC" });
-    let object_filter = json!({ "scene_count": { "value": 0, "modifier": "GREATER_THAN" } });
-    let data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+    let (object_filter, filtered) = playable_filter(ctx, filter_name);
+    let mut data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+    data[field][list] = playable_rows(&data[field][list], filtered);
     Ok(convert_rows(&data[field], list, |v| series(Source::of(kind, text(v, "id")?.parse().ok()?)?, v, &ctx.server_id)).0)
 }
 
@@ -536,8 +595,9 @@ pub(super) fn search(ctx: &Ctx<'_>, q: &str, limit: i64) -> Result<Vec<Value>, G
     for kind in [Kind::Group, Kind::Studio, Kind::Tag] {
         let Some((query, filter_name, field, list)) = listing_query(kind) else { continue };
         let filter = json!({ "page": 1, "per_page": limit, "q": q, "sort": "name", "direction": "ASC" });
-        let object_filter = json!({ "scene_count": { "value": 0, "modifier": "GREATER_THAN" } });
-        let data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+        let (object_filter, filtered) = playable_filter(ctx, filter_name);
+        let mut data = ctx.gql(&query, json!({ "filter": filter, filter_name: object_filter }))?;
+        data[field][list] = playable_rows(&data[field][list], filtered);
         found.extend(convert_rows(&data[field], list, |v| series(Source::of(kind, text(v, "id")?.parse().ok()?)?, v, &ctx.server_id)).0);
     }
     found.extend(saved::search(ctx, q, limit)?);
@@ -565,6 +625,16 @@ pub(super) fn performer_series(ctx: &Ctx<'_>, performer: u64) -> Result<Option<V
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// On a server that cannot filter by `scene_count` (groups on Stash v0.30), the empty sources
+    /// are dropped from the answer; where the server filtered, the answer is kept as it came.
+    #[test]
+    fn empty_sources_are_dropped_when_the_server_could_not_filter_them() {
+        let rows = json!([{ "id": "1", "scene_count": 3 }, { "id": "2", "scene_count": 0 }, { "id": "3" }]);
+        let ids = |v: Value| v.as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+        assert_eq!(ids(playable_rows(&rows, false)), ["1", "3"], "a row without a count is kept");
+        assert_eq!(ids(playable_rows(&rows, true)), ["1", "2", "3"]);
+    }
 
     #[test]
     fn every_sort_menu_entry_is_one_the_kind_has() {

@@ -1217,6 +1217,10 @@
     "value": "Add user",
     "description": "Account menu row and Who's watching tile: sign another person in to the same Stash server"
   },
+  "settings.account.no_sign_in": {
+    "value": "No sign-in: this Stash has no password.",
+    "description": "Account menu note for a Stash server without a password: the TV is connected, nobody is signed in"
+  },
   "settings.account.loading": {
     "value": "Your account is still loading. If this stays, restart Native Stash.",
     "description": "Account menu note shown while the app's saved sign-in cannot be read yet (its storage service has not answered); Settings is still offered below it"
@@ -3056,5 +3060,76 @@
     "args": {
       "running": "str"
     }
+  },
+  "settings.image_cache.title": {
+    "value": "Image cache",
+    "description": "Settings → Image cache: title of the row and the page"
+  },
+  "settings.image_cache.detail": {
+    "value": "Pictures kept on this TV.",
+    "description": "Settings → Image cache row: detail"
+  },
+  "settings.image_cache.limit": {
+    "value": "Storage limit",
+    "description": "Image cache page: section of the storage limits"
+  },
+  "settings.image_cache.off": {
+    "value": "Don't store (memory only)",
+    "description": "Image cache page: the limit that keeps nothing on the TV's storage"
+  },
+  "settings.image_cache.mb": {
+    "value": "{mb} MB",
+    "description": "Image cache: a storage limit in megabytes (also the Settings row's value)",
+    "args": {
+      "mb": "i64"
+    }
+  },
+  "settings.image_cache.recommended": {
+    "value": "{mb} MB (recommended)",
+    "description": "Image cache page: the recommended storage limit",
+    "args": {
+      "mb": "i64"
+    }
+  },
+  "settings.image_cache.value_off": {
+    "value": "Not stored",
+    "description": "Settings → Image cache row: value when nothing is kept on storage"
+  },
+  "settings.image_cache.clear": {
+    "value": "Clear image cache",
+    "description": "Image cache page: button that removes every stored picture"
+  },
+  "settings.image_cache.clear_detail": {
+    "value": "Removes every stored picture; they download again.",
+    "description": "Image cache page: detail of Clear image cache"
+  },
+  "settings.image_cache.reading": {
+    "value": "Reading what is stored…",
+    "description": "Image cache page: while the stored pictures are counted"
+  },
+  "settings.image_cache.usage": {
+    "value": "{used} of {limit} used, {pictures} pictures.",
+    "description": "Image cache page: storage used against the limit, and how many pictures",
+    "args": {
+      "limit": "str",
+      "pictures": "i64",
+      "used": "str"
+    }
+  },
+  "settings.image_cache.usage_off": {
+    "value": "Nothing is stored on this TV; pictures download again each time they are shown.",
+    "description": "Image cache page: the limit is Don't store"
+  },
+  "settings.image_cache.copy": {
+    "value": "Pictures are kept so they show at once; when the limit is reached, the ones shown longest ago go first.",
+    "description": "Image cache page: what the cache does"
+  },
+  "settings.image_cache.cleared": {
+    "value": "The image cache was cleared.",
+    "description": "Image cache page: after Clear image cache"
+  },
+  "settings.image_cache.not_saved": {
+    "value": "The limit applies now but could not be saved for next time.",
+    "description": "Image cache page: the limit was applied but not saved"
   }
 }

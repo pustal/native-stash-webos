@@ -49,7 +49,9 @@ fn boxes_of(list: &Value) -> Vec<StashBox> {
         name: b["name"].as_str().unwrap_or("").to_string(),
         endpoint: b["endpoint"].as_str()?.to_string(),
         api_key: b["api_key"].as_str().unwrap_or("").to_string(),
-        max_requests_per_minute: b["max_requests_per_minute"].as_i64(),
+        // 0 is "not set" (Stash's own default applies); older servers (v0.30) also answer 0 for a
+        // limit they did not keep.
+        max_requests_per_minute: b["max_requests_per_minute"].as_i64().filter(|n| *n > 0),
     })).collect()).unwrap_or_default()
 }
 

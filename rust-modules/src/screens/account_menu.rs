@@ -131,6 +131,11 @@ struct JfAccount {
     server: String,
     /// Someone else is kept on this television, so there is someone to switch to.
     others: bool,
+    /// Native Stash: the server has no password, so nobody is signed in — the TV is simply
+    /// connected (`stash::NO_PASSWORD` is the token). There is no user to name, add or switch.
+    open: bool,
+    /// The server's address without its scheme (`192.168.1.222:9999`), for an open Stash's header.
+    address: String,
 }
 
 impl JfAccount {
@@ -142,6 +147,8 @@ impl JfAccount {
             name: if me.user_name.is_empty() { me.server_name.clone() } else { me.user_name.clone() },
             server: me.server_name.clone(),
             others: roster.users.len() > 1,
+            open: crate::stash::active() && me.token == crate::stash::NO_PASSWORD,
+            address: me.server.split_once("://").map_or(me.server.as_str(), |(_, rest)| rest).trim_end_matches('/').to_string(),
         })
     }
 }
@@ -237,6 +244,9 @@ fn account_form(inputs: &AccountInputs) -> (String, Form<Action, Action, Infalli
 /// A Jellyfin user's menu: "name · server" (both server text), then what that user can do.
 /// *Sign out* names who it signs out, because the others kept on this television stay.
 fn jellyfin_form(jf: &JfAccount, lab: bool) -> (String, Form<Action, Action, Infallible>) {
+    if jf.open {
+        return open_stash_form(jf, lab);
+    }
     let header = if jf.server.is_empty() || jf.server == jf.name { jf.name.clone() } else { format!("{} · {}", jf.name, jf.server) };
     let mut sec = FormSection::from_head(Section::new(header.clone()).server_header());
     let rows = [
@@ -249,6 +259,25 @@ fn jellyfin_form(jf: &JfAccount, lab: bool) -> (String, Form<Action, Action, Inf
     for (action, offered) in rows {
         let row = if action == Action::SignOut {
             Row::new(nj_platform::i18n::msg::settings_account_sign_out_of(&jf.name)).server_label().destructive(true)
+        } else {
+            action_row(action)
+        };
+        sec = sec.item_if(offered, action, RowKind::Button, action, row);
+    }
+    (header, Form::new().section(sec))
+}
+
+/// The menu for a Stash without a password: nobody is signed in, so it heads with the server it is
+/// connected to and says so, and offers neither *Add user* nor *Switch user* (there are no users).
+/// *Sign out of Stash* stays: it is how the TV forgets the server.
+fn open_stash_form(jf: &JfAccount, lab: bool) -> (String, Form<Action, Action, Infallible>) {
+    let header = if jf.address.is_empty() { jf.server.clone() } else { format!("{} · {}", jf.server, jf.address) };
+    let mut sec = FormSection::from_head(Section::new(header.clone()).server_header())
+        .note(nj_platform::i18n::msg::settings_account_no_sign_in());
+    let rows = [(Action::SignOut, true), (Action::Settings, true), (Action::SendDiagnostics, lab)];
+    for (action, offered) in rows {
+        let row = if action == Action::SignOut {
+            Row::new(nj_platform::i18n::msg::settings_account_sign_out_of(&jf.server)).server_label().destructive(true)
         } else {
             action_row(action)
         };
@@ -1034,7 +1063,7 @@ mod tests {
     }
 
     fn jf(others: bool) -> JfAccount {
-        JfAccount { name: "Sam".into(), server: "Living Room".into(), others }
+        JfAccount { name: "Sam".into(), server: "Living Room".into(), others, open: false, address: String::new() }
     }
 
     /// Signed in to Jellyfin the menu is that user's: headed "name · server", *Switch user* only
@@ -1113,11 +1142,20 @@ mod tests {
             }
             // A Jellyfin user's menu: the switch and add rows are app text; the sign-out row and
             // the header carry the user's and the server's own names.
-            let (_, form) = jellyfin_form(&JfAccount { name: "A".into(), server: "S".into(), others: true }, true);
+            let (_, form) = jellyfin_form(&JfAccount { name: "A".into(), server: "S".into(), others: true, open: false, address: String::new() }, true);
             let mut form_table = FormTable::<Action, Action, Infallible>::new(crate::screens::registry::BAND);
             form_table.table.compact = true;
             form_table.set(form, None);
             let what = format!("{} jellyfin", language.tag());
+            out.extend(form_table.table.app_fit_failures(crate::ui::table::MENU_MAX_W, &what));
+            out.extend(form_table.table.app_fit_failures_hugged(&what));
+            // An open Stash's menu: its note is app text, the header the server's own address.
+            let (_, form) = jellyfin_form(&JfAccount { name: "Stash".into(), server: "Stash".into(), others: false, open: true, address: "192.168.1.222:9999".into() }, true);
+            let mut form_table = FormTable::<Action, Action, Infallible>::new(crate::screens::registry::BAND);
+            form_table.table.compact = true;
+            form_table.set(form, None);
+            let what = format!("{} open stash", language.tag());
+            out.extend(form_table.table.menu_cap_failure(&nj_base::fontcov::advances::ShippedMeasure, &what));
             out.extend(form_table.table.app_fit_failures(crate::ui::table::MENU_MAX_W, &what));
             out.extend(form_table.table.app_fit_failures_hugged(&what));
             // The menu while storage has not answered (#51): all app text.
@@ -1131,5 +1169,17 @@ mod tests {
             out.extend(form_table.table.app_fit_failures_hugged(&what));
         }
         crate::ui::table::assert_no_fit_failures(&out);
+    }
+
+    /// **A Stash without a password**: nobody is signed in, so the menu heads with the server and
+    /// its address and says there is no sign-in — never "still loading" — and has no user to add
+    /// or switch to. Signing out (forgetting the server) and Settings stay.
+    #[test]
+    fn an_open_stash_says_there_is_no_sign_in_and_offers_no_users() {
+        let jf = JfAccount { name: "Stash".into(), server: "Stash".into(), others: true, open: true, address: "192.168.1.222:9999".into() };
+        let (header, form) = jellyfin_form(&jf, false);
+        assert_eq!(header, "Stash · 192.168.1.222:9999");
+        assert_eq!(ids(form), [Action::SignOut, Action::Settings], "no Add user, no Switch user");
+        assert!(nj_platform::i18n::msg::settings_account_no_sign_in().contains("no password"));
     }
 }

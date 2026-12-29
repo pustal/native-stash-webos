@@ -1777,6 +1777,14 @@ struct Loaded<T> {
     server_error: bool,
 }
 
+/// **Keep a fetched picture on the TV's storage**, under the limit chosen in Settings → Image cache
+/// (applied first, so a limit chosen since the last picture holds from this one on; unchanged, that
+/// is one atomic swap). Off the frame loop: both callers are fetch workers.
+pub(super) fn store_on_disk(generation: u64, key: &nj_platform::imgcache::DiskKey, bytes: &[u8]) -> bool {
+    nj_platform::imgcache::set_limit_mb(crate::catalog::session::peek().image_cache_mb());
+    nj_platform::imgcache::write_at(generation, key, bytes)
+}
+
 /// The disk-first/fetch path for one built request. A disk hit that does not decode is
 /// removed and falls through to the network; only a fetched response that DECODES is written to
 /// disk, so a bad answer never replaces a good image.
@@ -1817,7 +1825,7 @@ fn load_art<T>(
             out.art = decode(&b);
             if out.art.is_some() {
                 if let Some(k) = &disk {
-                    nj_platform::imgcache::write_at(cache_gen, k, &b);
+                    store_on_disk(cache_gen, k, &b);
                 }
             }
         }

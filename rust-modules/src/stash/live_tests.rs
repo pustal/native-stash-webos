@@ -761,7 +761,10 @@ fn live_stash_box_refuse_list_and_remove() {
     super::graphql::query(c, &c.current_token(), "mutation S($i: ConfigGeneralInput!) { configureGeneral(input: $i) { parallelTasks } }",
         serde_json::json!({ "i": { "stashBoxes": list } })).expect("a server is written");
     let listed = stash_box::list(c).unwrap();
-    assert_eq!(listed.last(), Some(&test), "listed with its key and limit");
+    // Stash v0.30 does not keep the request limit (it answers 0, read as unset); newer ones do.
+    let kept_limit = listed.last().is_some_and(|b| b.max_requests_per_minute.is_some());
+    let expected = if kept_limit { test.clone() } else { StashBox { max_requests_per_minute: None, ..test.clone() } };
+    assert_eq!(listed.last(), Some(&expected), "listed with its key (and limit, where the server keeps it)");
     let back = stash_box::remove(c, &test.endpoint).expect("it removes");
     assert_eq!(back, before, "the list is as it was, every other key kept");
 }

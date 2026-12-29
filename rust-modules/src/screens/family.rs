@@ -166,6 +166,8 @@ pub(crate) enum SettingsPage {
     Database,
     /// A server setting's values, by group and position (`screens::stash_more`).
     ConfigChoice(crate::stash::config::Group, u32),
+    /// The image cache's storage limit, usage and clearing (`screens::image_cache`).
+    ImageCache,
 }
 
 /// Which preference a [`SettingsPage::Picker`] edits. The parent page (`Playback` for the local ones,
@@ -274,6 +276,7 @@ impl ScreenArg for SettingsPage {
             SettingsPage::ServerLog => 148,
             SettingsPage::Database => 149,
             SettingsPage::ConfigChoice(..) => 150,
+            SettingsPage::ImageCache => 151,
         })
     }
     fn title(&self) -> Option<&str> {
@@ -331,7 +334,8 @@ impl LogicalState for SettingsPage {
             | SettingsPage::AddIdentifySource
             | SettingsPage::MoreServerSettings
             | SettingsPage::ServerLog
-            | SettingsPage::Database => 0,
+            | SettingsPage::Database
+            | SettingsPage::ImageCache => 0,
             SettingsPage::ConfigGroup(group) | SettingsPage::ConfigChoice(group, _) => *group as u8,
             SettingsPage::TaskSwitches(which) => *which as u8,
             SettingsPage::Packages(kind) | SettingsPage::InstalledPackage(kind, _) | SettingsPage::PackageSource(kind, _) => *kind as u8,
@@ -414,6 +418,7 @@ impl LogicalState for SettingsPage {
             SettingsPage::ServerLog => "stash-log",
             SettingsPage::Database => "stash-database",
             SettingsPage::ConfigChoice(..) => "stash-config-choice",
+            SettingsPage::ImageCache => "image-cache",
         });
         if let SettingsPage::EditItem(id) | SettingsPage::EditRating(id) = self {
             out.push_str(&format!("[{:?} {}]", id.kind, id.id));
@@ -625,6 +630,7 @@ mod tests {
             SettingsPage::ServerLog,
             SettingsPage::Database,
             SettingsPage::ConfigChoice(crate::stash::config::Group::Files, 0),
+            SettingsPage::ImageCache,
         ];
         let mut ids: Vec<u32> = pages.iter().map(|p| crate::ui::screen::ScreenArg::id(p).0).collect();
         ids.sort_unstable();

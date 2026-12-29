@@ -493,6 +493,7 @@ fn mount_page(
         SettingsPage::Database => Box::new(super::stash_more::DatabasePage::new(entry)),
         SettingsPage::ConfigChoice(group, i) => Box::new(super::stash_more::ChoicePage::new(entry, group, i)),
         SettingsPage::PinLock => Box::new(super::pin_lock_page::PinLockPage::new(entry)),
+        SettingsPage::ImageCache => Box::new(super::image_cache::ImageCachePage::new(entry)),
         SettingsPage::EditItem(id) => Box::new(super::stash_edit::EditItemPage::new(entry, id)),
         SettingsPage::EditRating(id) => Box::new(super::stash_edit::EditRatingPage::new(entry, id)),
         SettingsPage::EditLinks(id, link) => Box::new(super::stash_edit::EditLinksPage::new(entry, id, link)),
@@ -1020,6 +1021,8 @@ enum RootId {
     StashMore,
     /// The PIN lock (`screens::pin_lock_page`).
     PinLock,
+    /// The image cache (`screens::image_cache`).
+    ImageCache,
     /// One server's switch. Its key is [`PLAINTEXT_KEY_BASE`] plus its position in the section
     /// ([`root_form`] assigns it); its identity is the machine, so a rebuild keeps the row.
     Plaintext(ServerMachineId),
@@ -1062,6 +1065,7 @@ impl FormId for RootId {
             RootId::StashSecurity => 21,
             RootId::StashMore => 24,
             RootId::PinLock => 16,
+            RootId::ImageCache => 25,
             // the base; `root_form` adds the position (`item_keyed`)
             RootId::Plaintext(_) => PLAINTEXT_KEY_BASE,
         })
@@ -1197,6 +1201,8 @@ struct RootInputs {
     stash: bool,
     /// A PIN is set (`stash::pin_lock::is_set`): the PIN lock row reads *On*.
     pin_lock: bool,
+    /// The image cache's storage limit in MB (`Session::image_cache_mb`), the Image cache row's value.
+    image_cache_mb: u32,
 }
 
 /// The Settings root as a [`Form`], built from plain arguments rather than `&self` — see
@@ -1320,6 +1326,18 @@ fn root_form(inputs: &RootInputs) -> Form<RootId, Action, SettingsPage> {
             Row::new(nj_platform::i18n::msg::settings_pin_lock_title())
                 .detail(nj_platform::i18n::msg::settings_pin_lock_detail())
                 .value(if inputs.pin_lock { nj_platform::i18n::msg::settings_pin_lock_on() } else { nj_platform::i18n::msg::settings_pin_lock_off() })
+                .chevron(true),
+        )
+        // How much of the pictures shown is kept on the TV's storage, which is small. Signed in
+        // only, like the clock: before that there are no pictures to keep.
+        .item_if(
+            signed_in,
+            RootId::ImageCache,
+            RowKind::Nav(SettingsPage::ImageCache),
+            Action::Door,
+            Row::new(nj_platform::i18n::msg::settings_image_cache_title())
+                .detail(nj_platform::i18n::msg::settings_image_cache_detail())
+                .value(super::registry::image_cache_limit_value(inputs.image_cache_mb))
                 .chevron(true),
         );
     // The Stash server's own tools, for a signed-in Stash server.
@@ -1495,6 +1513,7 @@ impl RootPage {
         // Several Plex Home profiles, or several Jellyfin users kept on this television: either
         // way there is a who's-watching screen for Automatically Sign In to skip.
         let multi_user = sess.home_users.len() > 1 || crate::jf::store::roster().users.len() > 1;
+        let image_cache_mb = sess.image_cache_mb();
         self.state.auto_sign_in = auto_sign_in;
         self.state.trailer_autoplay = trailer_autoplay;
         self.state.cinema_mode = cinema_mode;
@@ -1508,6 +1527,7 @@ impl RootPage {
             auto_sign_in, trailer_autoplay, cinema_mode, show_clock, hold_acceleration, compress_library, language: self.state.language, plaintext,
             stash: crate::stash::active(),
             pin_lock: crate::stash::pin_lock::is_set(),
+            image_cache_mb,
         });
         let keep = self.form.selected_id().cloned();
         self.form.table.compact = false;

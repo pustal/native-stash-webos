@@ -1305,7 +1305,7 @@ mod upgrade_tests {
                     let rev = self.record.as_ref().and_then(|r| r["_rev"].as_u64()).unwrap_or(0) + 1;
                     next["_rev"] = serde_json::json!(rev);
                     self.record = Some(next);
-                    Ok(serde_json::json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":rev}]}))
+                    Ok(serde_json::json!({"returnValue":true,"results":[{"id":"nsstate.stable","rev":rev}]}))
                 }
                 // The helper's one-time legacy-id move (issue #39): `find` over our own kind, and a
                 // purge that only removes the record if it still carries the id asked for.
@@ -1337,9 +1337,12 @@ mod upgrade_tests {
     /// A helper over the record a 0.6.6 TV stored under the legacy id, after the helper's one-time
     /// move to the current id (issue #39). The move's own put is not counted as the test's write.
     fn backend_066() -> nj_platform::storage::backend::Backend<Db8> {
-        let mut b = backend(Some(serde_json::from_str(DB8_066).unwrap()));
+        // The fixture was written by an older build under PlxNative's id; Native Stash's builds
+        // stored that same record under `njstate.stable`, its legacy id now, so that is the id the
+        // upgrade starts from.
+        let mut b = backend(Some(serde_json::from_str(&DB8_066.replace("plxstate.stable", "njstate.stable")).unwrap()));
         b.migrate_legacy().unwrap();
-        assert_eq!(b.rpc.record.as_ref().unwrap()["_id"], "njstate.stable");
+        assert_eq!(b.rpc.record.as_ref().unwrap()["_id"], "nsstate.stable");
         b.rpc.puts = 0;
         b
     }

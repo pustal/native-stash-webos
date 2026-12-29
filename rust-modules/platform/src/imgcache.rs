@@ -21,8 +21,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 pub const REFRESH_AFTER: Duration = Duration::from_secs(24 * 3600);
 const TOUCH_AFTER: Duration = Duration::from_secs(3600);
 const MAX_FILE: usize = 4 * 1024 * 1024;
-const MAX_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_ENTRIES: usize = 8192;
+/// **The storage limits Settings → Image cache offers**, in MB. 0 keeps nothing on the TV's
+/// storage (pictures still show, from memory, and download again next time). The same choices as
+/// the Stash for webOS web app, whose README explains why a TV's cache needs a hard limit.
+pub const LIMIT_CHOICES_MB: [u32; 5] = [0, 25, 50, 100, 200];
+/// The limit until one is chosen: 50 MB, the web app's recommended one.
+pub const DEFAULT_LIMIT_MB: u32 = 50;
+const MB: u64 = 1024 * 1024;
 const MAGIC: &[u8; 8] = b"PLXIMG02";
 const HEADER_LEN: usize = 24;
 
@@ -269,6 +275,8 @@ struct Counters {
 struct Cache {
     candidates: Vec<PathBuf>,
     limits: Limits,
+    /// The byte limit in force: `limits.bytes` until [`set_limit`] changes it at run time.
+    limit_bytes: AtomicU64,
     generation: AtomicU64,
     index: Mutex<Index>,
     counters: Counters,
@@ -278,6 +286,7 @@ impl Cache {
     fn new(candidates: Vec<PathBuf>, limits: Limits) -> Self {
         Self {
             candidates,
+            limit_bytes: AtomicU64::new(limits.bytes),
             limits,
             generation: AtomicU64::new(0),
             index: Mutex::new(Index::default()),
@@ -412,7 +421,7 @@ impl Cache {
             return false;
         };
         let size = (bytes.len() + HEADER_LEN) as u64;
-        if size > self.limits.bytes || self.limits.entries == 0 {
+        if size > self.limit_bytes.load(Ordering::Acquire) || self.limits.entries == 0 {
             return false;
         }
         // One writer under the gate, and startup removes residue from an interrupted process.
@@ -459,7 +468,8 @@ impl Cache {
         added_bytes: u64,
         added_entries: usize,
     ) -> bool {
-        while index.bytes.saturating_add(added_bytes) > self.limits.bytes
+        let limit = self.limit_bytes.load(Ordering::Acquire);
+        while index.bytes.saturating_add(added_bytes) > limit
             || index.entries.len() + added_entries > self.limits.entries
         {
             let candidate = index
@@ -521,6 +531,26 @@ impl Cache {
         }
         *index = Index::default();
         self.publish_size(&index);
+    }
+
+    /// Change the byte limit. A lower one evicts the least recently used pictures at once, down
+    /// to it; 0 removes every stored picture and stores no more. Unchanged, it does nothing.
+    fn set_limit(&self, bytes: u64) {
+        if self.limit_bytes.swap(bytes, Ordering::AcqRel) == bytes {
+            return;
+        }
+        let mut index = self.index.lock().unwrap_or_else(|e| e.into_inner());
+        self.initialize(&mut index);
+        self.make_room(&mut index, None, 0, 0);
+        self.publish_size(&index);
+    }
+
+    /// What is stored now — bytes and pictures — reading the cache's folder first if this run has
+    /// not yet (so the answer is true before any picture was shown). Touches the disk once.
+    fn usage(&self) -> (u64, u64) {
+        let mut index = self.index.lock().unwrap_or_else(|e| e.into_inner());
+        self.initialize(&mut index);
+        (index.bytes, index.entries.len() as u64)
     }
 
     fn publish_size(&self, index: &Index) {
@@ -658,7 +688,7 @@ fn cache() -> &'static Cache {
         Cache::new(
             nj_base::paths::image_cache_candidates(),
             Limits {
-                bytes: MAX_BYTES,
+                bytes: u64::from(DEFAULT_LIMIT_MB) * MB,
                 entries: MAX_ENTRIES,
             },
         )
@@ -683,6 +713,20 @@ pub fn clear() {
 /// Lock-free and does not initialize the index: safe for frame-loop diagnostics.
 pub fn stats() -> Snapshot {
     cache().stats()
+}
+/// **Apply the storage limit chosen in Settings**, in MB (one of [`LIMIT_CHOICES_MB`]; any value
+/// is honoured). Lowering it evicts at once, which touches the disk: call it off the frame loop.
+pub fn set_limit_mb(mb: u32) {
+    cache().set_limit(u64::from(mb) * MB);
+}
+/// The byte limit in force. Lock-free.
+pub fn limit_bytes() -> u64 {
+    cache().limit_bytes.load(Ordering::Acquire)
+}
+/// Bytes and pictures stored now, after reading the folder if this run has not: **blocking**, for
+/// the Settings page's worker.
+pub fn usage() -> (u64, u64) {
+    cache().usage()
 }
 
 #[cfg(test)]

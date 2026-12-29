@@ -101,7 +101,7 @@ fn run() {
             let px = nj_gfx::img::img_decode_rgba(bytes.as_ptr(), bytes.len() as i32, &mut w, &mut h);
             if !px.is_null() {
                 nj_gfx::img::img_free(px);
-                nj_platform::imgcache::write_at(job.epoch, &job.key, &bytes);
+                super::store_on_disk(job.epoch, &job.key, &bytes);
             }
         }
     }

@@ -1622,7 +1622,7 @@ mod tests {
             b.rpc.calls[0],
             (
                 "luna://com.palm.db/get".into(),
-                json!({"ids":["njstate.stable"]})
+                json!({"ids":["nsstate.stable"]})
             )
         );
     }
@@ -1647,14 +1647,14 @@ mod tests {
             )
         );
     }
-    // Issue #39: the record an earlier release stored under `plxstate.stable`, in OUR kind.
+    // Issue #39: the record an earlier release stored under its legacy id (`njstate.stable`), in OUR kind.
     fn legacy_object(state: &CanonicalState, rev: u64) -> Value {
         let mut legacy = state.clone();
-        legacy.id = "plxstate.stable".into();
+        legacy.id = "njstate.stable".into();
         // Serialized directly: `encode` would (rightly) refuse an id that is not the flavor's.
         let bytes: Value = serde_json::to_value(&legacy).unwrap();
         json!({
-            "_id":"plxstate.stable",
+            "_id":"njstate.stable",
             "_kind":"io.github.pustal.nativestash.storage:1",
             "_rev":rev,
             "state":serde_json::to_string(&bytes).unwrap()
@@ -1679,7 +1679,7 @@ mod tests {
         let mut b = backend(vec![
             ok(),
             found(vec![legacy_object(&current, 9)]),
-            Ok(json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":1}]})),
+            Ok(json!({"returnValue":true,"results":[{"id":"nsstate.stable","rev":1}]})),
             Ok(Value::Null),
             ok(),
             ok(),
@@ -1688,20 +1688,20 @@ mod tests {
         assert_eq!(b.rpc.calls[1], find_call());
         // The legacy id is never addressed by `get`: that is the call PlxNative's ACL refuses.
         assert!(b.rpc.calls.iter().all(|(uri, payload)| uri != "luna://com.palm.db/get"
-            || payload["ids"] == json!(["njstate.stable"])));
+            || payload["ids"] == json!(["nsstate.stable"])));
         let put = &b.rpc.calls[2].1["objects"][0];
-        assert_eq!(put["_id"], "njstate.stable");
+        assert_eq!(put["_id"], "nsstate.stable");
         assert!(put.get("_rev").is_none(), "create, never overwrite");
         let moved = CanonicalState::decode(put["state"].as_str().unwrap().as_bytes(), Flavor::Stable)
             .unwrap();
         let mut expected = current.clone();
-        expected.id = "njstate.stable".into();
+        expected.id = "nsstate.stable".into();
         assert_eq!(moved, expected, "only the id changes");
         assert_eq!(
             b.rpc.calls[4],
             (
                 "luna://com.palm.db/del".into(),
-                json!({"ids":["plxstate.stable"],"purge":true})
+                json!({"ids":["njstate.stable"],"purge":true})
             )
         );
         // Settled for the rest of this process: a later request's setup only repeats putKind.
@@ -1724,9 +1724,9 @@ mod tests {
     fn an_interrupted_move_only_purges_when_the_current_record_exists() {
         let (_, current) = device_record();
         let mut moved = current.clone();
-        moved.id = "njstate.stable".into();
+        moved.id = "nsstate.stable".into();
         let mut existing = wrapped_record(&moved, 3)["results"][0].clone();
-        existing["_id"] = json!("njstate.stable");
+        existing["_id"] = json!("nsstate.stable");
         let mut b = backend(vec![
             ok(),
             found(vec![existing, legacy_object(&current, 9)]),
@@ -1821,7 +1821,7 @@ mod tests {
         ));
         assert_eq!(b.rpc.calls.len(), 3);
         assert_eq!(b.rpc.calls[1].0, "luna://com.palm.db/put");
-        assert_eq!(b.rpc.calls[1].1["objects"][0]["_id"], "njstate.stable");
+        assert_eq!(b.rpc.calls[1].1["objects"][0]["_id"], "nsstate.stable");
         assert!(b.rpc.calls[1].1["objects"][0].get("_rev").is_none());
         assert!(b.rpc.calls[1].1.get("force").is_none());
         assert_eq!(b.rpc.calls[2].0, "luna://com.palm.db/get");
@@ -1831,7 +1831,7 @@ mod tests {
         let rev = 9_007_199_254_740_993u64;
         let mut b = backend(vec![
             Ok(record(rev)),
-            Ok(json!({"returnValue":true,"results":[{"id":"plxstate.stable","rev":rev+1}]})),
+            Ok(json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":rev+1}]})),
             Ok(Value::Null),
         ]);
         let response = b.dispatch(commit(Expectation::Present {
@@ -1918,7 +1918,7 @@ mod tests {
     fn confirmed_clear_removes_old_key_after_db8_readback() {
         let mut b = backend(vec![
             Ok(protected_record()),
-            Ok(json!({"returnValue":true,"results":[{"id":"plxstate.stable","rev":10}]})),
+            Ok(json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":10}]})),
             Ok(Value::Null),
             Err(ErrorCode::Unavailable),
         ]);
@@ -2000,7 +2000,7 @@ mod tests {
                         Err(ErrorCode::Unavailable)
                     } else {
                         Ok(
-                            json!({"returnValue":true,"results":[{"id":"plxstate.stable","rev":10}]}),
+                            json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":10}]}),
                         )
                     }
                 }
@@ -3513,7 +3513,7 @@ mod tests {
         stored["results"][0]["migrations"]["session"]["progress"] = json!("Complete");
         b.rpc.replies = vec![
             Ok(stored),
-            Ok(json!({"returnValue":true,"results":[{"id":"plxstate.stable","rev":10}]})),
+            Ok(json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":10}]})),
             Ok(Value::Null),
         ]
         .into();

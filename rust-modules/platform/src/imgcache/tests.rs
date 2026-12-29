@@ -123,13 +123,13 @@ fn avatar_only_ignores_roster_stamp_and_preserves_other_queries() {
 #[test]
 fn more_than_a_thousand_images_survive_reopen_without_network() {
     let dir = TestDir::new();
-    let cache = dir.cache(MAX_ENTRIES, MAX_BYTES);
+    let cache = dir.cache(MAX_ENTRIES, 200 * MB);
     for id in 0..1200 {
         assert!(cache.write_at(0, &poster(id), &id.to_le_bytes()));
     }
     assert_eq!(cache.stats().entries, 1200);
     drop(cache);
-    let reopened = dir.cache(MAX_ENTRIES, MAX_BYTES);
+    let reopened = dir.cache(MAX_ENTRIES, 200 * MB);
     for id in 0..1200 {
         let hit = reopened.read_at(0, &poster(id)).unwrap();
         assert_eq!(hit.bytes, id.to_le_bytes());
@@ -149,7 +149,7 @@ fn more_than_a_thousand_images_survive_reopen_without_network() {
 #[test]
 fn count_limit_evicts_least_recently_read_and_not_the_recent_hit() {
     let dir = TestDir::new();
-    let cache = dir.cache(3, MAX_BYTES);
+    let cache = dir.cache(3, 200 * MB);
     for id in 0..3 {
         assert!(cache.write_at(0, &poster(id), b"data"));
     }
@@ -182,7 +182,7 @@ fn byte_limit_and_replacement_account_for_header_and_old_size() {
 #[test]
 fn startup_enforces_new_limits_and_recovers_orphan_temporary_files() {
     let dir = TestDir::new();
-    let initial = dir.cache(20, MAX_BYTES);
+    let initial = dir.cache(20, 200 * MB);
     for id in 0..10 {
         assert!(initial.write_at(0, &poster(id), b"image"));
         File::options()
@@ -213,7 +213,7 @@ fn startup_enforces_new_limits_and_recovers_orphan_temporary_files() {
 #[test]
 fn reads_do_not_refresh_fetch_time_and_recency_survives_reopen() {
     let dir = TestDir::new();
-    let cache = dir.cache(2, MAX_BYTES);
+    let cache = dir.cache(2, 200 * MB);
     let old = unix_seconds(SystemTime::now()) - REFRESH_AFTER.as_secs() - 1;
     {
         let mut index = cache.index.lock().unwrap();
@@ -250,7 +250,7 @@ fn reads_do_not_refresh_fetch_time_and_recency_survives_reopen() {
         "do not write metadata on every hit"
     );
     drop(cache);
-    let reopened = dir.cache(2, MAX_BYTES);
+    let reopened = dir.cache(2, 200 * MB);
     assert!(reopened.write_at(0, &poster(2), b"new"));
     assert!(reopened.read_at(0, &poster(1)).is_none());
     assert!(reopened.read_at(0, &poster(0)).unwrap().stale);
@@ -261,7 +261,7 @@ fn reads_do_not_refresh_fetch_time_and_recency_survives_reopen() {
 #[test]
 fn a_never_rechecked_entry_is_not_stale_however_old() {
     let dir = TestDir::new();
-    let cache = dir.cache(4, MAX_BYTES);
+    let cache = dir.cache(4, 200 * MB);
     let key = classify_request(
         "https://jf.test/jellyfin",
         "/Items/abc/Images/Primary",
@@ -298,7 +298,7 @@ fn a_never_rechecked_entry_is_not_stale_however_old() {
 #[test]
 fn corrupt_empty_oversized_and_truncated_files_are_misses() {
     let dir = TestDir::new();
-    let cache = dir.cache(10, MAX_BYTES);
+    let cache = dir.cache(10, 200 * MB);
     assert!(!cache.write_at(0, &poster(0), b""));
     assert!(!cache.write_at(0, &poster(0), &vec![0; MAX_FILE + 1]));
     for id in 0..4 {
@@ -333,7 +333,7 @@ fn corrupt_empty_oversized_and_truncated_files_are_misses() {
         .unwrap()
         .set_len((MAX_FILE * 4) as u64)
         .unwrap();
-    let reopened = dir.cache(10, MAX_BYTES);
+    let reopened = dir.cache(10, 200 * MB);
     assert!(reopened.read_at(0, &poster(5)).is_none());
     assert_eq!(reopened.stats().entries, 0);
 }
@@ -350,7 +350,7 @@ fn legacy_avatar_migrates_without_resetting_refresh_clock() {
         .unwrap()
         .set_modified(UNIX_EPOCH + Duration::from_secs(100))
         .unwrap();
-    let cache = dir.cache(100, MAX_BYTES);
+    let cache = dir.cache(100, 200 * MB);
     let hit = cache.read_at(0, &key).unwrap();
     assert_eq!(hit.bytes, b"legacy image");
     assert!(hit.stale);
@@ -368,7 +368,7 @@ fn clear_scrubs_all_candidates_and_rejects_old_reads_writes_and_removes() {
         vec![primary.0.clone(), fallback.0.clone()],
         Limits {
             entries: 10,
-            bytes: MAX_BYTES,
+            bytes: 200 * MB,
         },
     );
     assert!(cache.write_at(0, &poster(0), b"old account"));
@@ -390,7 +390,7 @@ fn clear_scrubs_all_candidates_and_rejects_old_reads_writes_and_removes() {
 #[test]
 fn concurrent_clear_waits_for_gate_and_late_write_is_rejected() {
     let dir = TestDir::new();
-    let cache = std::sync::Arc::new(dir.cache(10, MAX_BYTES));
+    let cache = std::sync::Arc::new(dir.cache(10, 200 * MB));
     assert!(cache.write_at(0, &poster(0), b"old"));
     let held = cache.index.lock().unwrap();
     let (started_tx, started_rx) = std::sync::mpsc::channel();
@@ -411,7 +411,7 @@ fn concurrent_clear_waits_for_gate_and_late_write_is_rejected() {
 #[test]
 fn failed_atomic_write_keeps_previous_entry_and_accurate_accounting() {
     let dir = TestDir::new();
-    let cache = dir.cache(10, MAX_BYTES);
+    let cache = dir.cache(10, 200 * MB);
     assert!(cache.write_at(0, &poster(0), b"original"));
     let before = cache.stats();
     fs::create_dir(dir.0.join(format!("{}.tmp", poster(0).name))).unwrap();
@@ -431,7 +431,7 @@ fn unavailable_storage_is_harmless_and_stats_do_not_initialize_it() {
         vec![file],
         Limits {
             entries: 10,
-            bytes: MAX_BYTES,
+            bytes: 200 * MB,
         },
     );
     assert_eq!(cache.stats().entries, 0);
@@ -439,4 +439,35 @@ fn unavailable_storage_is_harmless_and_stats_do_not_initialize_it() {
     assert!(cache.read_at(0, &poster(0)).is_none());
     assert!(!cache.write_at(0, &poster(0), b"image"));
     assert_eq!(cache.stats().miss, 1);
+}
+
+/// **Settings → Image cache**: lowering the limit evicts the least recently used pictures at once
+/// (not at the next write), 0 empties the cache and stores nothing more, and raising it again
+/// stores again. `usage` reads the folder even before anything was read or written this run.
+#[test]
+fn a_lowered_limit_evicts_at_once_and_zero_stores_nothing() {
+    let dir = TestDir::new();
+    let cache = dir.cache(100, 10_000);
+    let image = vec![7u8; 1000];
+    let size = (image.len() + HEADER_LEN) as u64;
+    for id in 0..5 {
+        assert!(cache.write_at(cache.generation.load(Ordering::Acquire), &poster(id), &image));
+    }
+    // A fresh process sees the same files before touching any of them.
+    assert_eq!(dir.cache(100, 10_000).usage(), (5 * size, 5));
+
+    // (Recency after a reopen comes from file times, a second apart at best; the order the
+    // pictures were written in is this process's own, so eviction is checked here.)
+    cache.set_limit(2 * size);
+    assert_eq!(cache.usage(), (2 * size, 2), "evicted down to the limit straight away");
+    let g = cache.generation.load(Ordering::Acquire);
+    assert!(cache.read_at(g, &poster(4)).is_some(), "the most recently written are the ones kept");
+    assert!(cache.read_at(g, &poster(0)).is_none());
+
+    cache.set_limit(0);
+    assert_eq!(cache.usage(), (0, 0), "0 keeps nothing");
+    assert!(!cache.write_at(g, &poster(9), &image), "and stores nothing");
+
+    cache.set_limit(10_000);
+    assert!(cache.write_at(g, &poster(9), &image), "a raised limit stores again");
 }

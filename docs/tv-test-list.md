@@ -334,3 +334,22 @@ TV: · webOS:
       9999.
 - [ ] Search: type with the TV's keyboard, move the pointer across a result —
       the keyboard stays up.
+
+## 0.18.0 — the image cache, Stash v0.30, and Native Jelly installed beside it
+
+TV: · webOS: · Stash:
+
+- [ ] ★ With Native Jelly also installed: sign in, quit and reopen — the
+      library opens without signing in again.
+- [ ] ★ With Native Jelly also installed: Settings → PIN lock → Set a PIN saves,
+      and the app asks for it when reopened.
+- [ ] The account menu of a Stash without a password: "Stash · address",
+      "No sign-in: this Stash has no password.", no Add user.
+- [ ] Stash v0.30: Collections → Groups lists groups; search finds a group by
+      name; Home's Recently added groups row is there.
+- [ ] Settings → Image cache: the usage line reads sensibly; focus starts on
+      the chosen limit (50 MB the first time).
+- [ ] Don't store: the usage says nothing is stored; browse, then reopen the
+      page — still nothing; the Settings row reads "Not stored".
+- [ ] 50 MB again: after browsing, the usage grows; Clear image cache brings it
+      back to 0.

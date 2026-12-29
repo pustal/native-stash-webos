@@ -677,7 +677,7 @@ impl nj_platform::storage::keymanager::Rpc for Db8 {
                 next["_rev"] = serde_json::json!(self.puts);
                 self.record = Some(next);
                 Ok(
-                    serde_json::json!({"returnValue":true,"results":[{"id":"njstate.stable","rev":self.puts}]}),
+                    serde_json::json!({"returnValue":true,"results":[{"id":"nsstate.stable","rev":self.puts}]}),
                 )
             }
             // The helper's one-time legacy-id move (issue #39): `find` over our own kind, and a
@@ -1300,15 +1300,17 @@ mod published_06 {
 
     #[test]
     fn a_066_db8_record_opens_with_its_session_and_settings_without_writing() {
-        let record: Value = serde_json::from_str(include_str!(
+        // Written by an older build under PlxNative's id; Native Stash's builds stored the same
+        // record under `njstate.stable`, its legacy id now, so the upgrade starts from that id.
+        let record: Value = serde_json::from_str(&include_str!(
             "../../../../tests/fixtures/persistence/generated/v0.6.6-db8-record.json"
-        ))
+        ).replace("plxstate.stable", "njstate.stable"))
         .unwrap();
         let mut backend = helper(Some(record));
         // A 0.6.6 TV stored this under the legacy id; the helper moves it once, then the reopen
         // itself writes nothing.
         backend.migrate_legacy().unwrap();
-        assert_eq!(backend.rpc.record.as_ref().unwrap()["_id"], "njstate.stable");
+        assert_eq!(backend.rpc.record.as_ref().unwrap()["_id"], "nsstate.stable");
         backend.rpc.puts = 0;
         let session = opened("0.6.6 DB8", boot(&mut backend, &mut opener(), &[]));
         assert_carried(

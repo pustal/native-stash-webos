@@ -830,7 +830,7 @@ mod db8_policy_tests {
     #[test]
     fn omitted_known_defaults_are_cleared_while_opaque_values_survive() {
         let known = ["subtitle_size", "subtitle_position", "subtitle_font", "player_logo", "next_episode_mode", "still_watching", "skip_interval", "root_back", "show_clock",
-            "instant_dpad_seeking", "back_hides_controls", "dts_passthrough", "truehd_passthrough", "episode_navigation", "server_key_pins", "audio_enhancements", "compress_library_data"];
+            "instant_dpad_seeking", "back_hides_controls", "dts_passthrough", "truehd_passthrough", "episode_navigation", "server_key_pins", "audio_enhancements", "compress_library_data", "image_cache_mb"];
         let mut current = serde_json::json!({
             "language": 42, "future_null": null, "future_array": [1, {"enabled": true}]
         });
