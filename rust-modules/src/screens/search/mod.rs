@@ -23,7 +23,7 @@ use crate::ui::frame::Budget;
 use nj_machine::machine::{Canon, Cx, Delivery, Edge, Effects, EntryId, FocusKey, Fx, GroupId,
     Handled, InputKind, InputOwner, InstanceId, Key, LogicalState, Machine, MachineId, TextEdit};
 use nj_machine::present::Provenance;
-use crate::ui::screen::{At, AxisMask, Dir, DrawFrame, EdgeRule, ElemKind, Enter, FocusTarget,
+use crate::ui::screen::{At, AxisMask, By, Dir, DrawFrame, EdgeRule, ElemKind, Enter, FocusTarget,
     Focusable, GroupKind, GroupSpec, Link, Placed, RenderStrategy, Screen, ScreenEvent, Seat, Step};
 use crate::ui::{Rect, Spring};
 use draft::Draft;
@@ -375,8 +375,10 @@ impl<H: SearchLike> Machine<H> for SearchScreen {
                 _ => return Handled::No,
             },
             ScreenEvent::Tick(tick) => self.tick(*tick, cx, fx),
-            ScreenEvent::FocusMoved { to, .. } => {
-                if to.elem != FIELD { self.keyboard(false, true, fx); }
+            ScreenEvent::FocusMoved { to, by, .. } => {
+                // Only the arrows close the keyboard: the Magic Remote's pointer crossing a result
+                // on its way to the on-screen keyboard must not take the keyboard away.
+                if *by != By::Pointer && to.elem != FIELD { self.keyboard(false, true, fx); }
                 self.reveal(*to, cx);
                 fx.invalidate(Provenance::Input);
             }

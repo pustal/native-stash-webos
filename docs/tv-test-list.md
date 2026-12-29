@@ -318,3 +318,19 @@ TV: · webOS:
 - [ ] Quit and reopen the app: it opens the library without asking again.
 - [ ] The same with a password set on the Stash server (username and password,
       or the API key).
+
+## 0.17.2 — the sign-in keyboard and the Magic Remote
+
+TV: · webOS:
+
+- [ ] ★ Sign-in with the Magic Remote: point at *Username* and press OK, then
+      move the pointer down across *Password* to the TV's keyboard — the
+      keyboard stays up and what you type goes into Username.
+- [ ] Point at *Password* and press OK: typing now goes there (as dots).
+- [ ] The arrow keys moving off a field still close the keyboard.
+- [ ] Under the password field: "No password on your Stash? Leave both fields
+      empty."
+- [ ] In another language (Settings → Language), the address hint says port
+      9999.
+- [ ] Search: type with the TV's keyboard, move the pointer across a result —
+      the keyboard stays up.

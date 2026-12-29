@@ -209,6 +209,10 @@
     "value": "Include the port. Stash uses 9999 unless it was changed.",
     "description": "Stash sign-in: hint under the server address field"
   },
+  "jellyfin.login.no_password_hint": {
+    "value": "No password on your Stash? Leave both fields empty.",
+    "description": "Stash sign-in: hint under the password field, for a Stash server without authentication"
+  },
   "jellyfin.login.recent": {
     "value": "Recent",
     "description": "Stash sign-in: small heading over the server this TV was last signed in to"

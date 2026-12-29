@@ -41,7 +41,7 @@ use crate::ui::frame::Budget;
 use crate::ui::label::{HAlign, Label, VAlign};
 use crate::ui::route_screen::{RouteGround, RouteLayout};
 use crate::ui::screen::{
-    Activate, At, AxisMask, Dir, DrawFrame, EdgeRule, ElemKind, Enter, FocusSource, FocusTarget,
+    Activate, At, AxisMask, By, Dir, DrawFrame, EdgeRule, ElemKind, Enter, FocusSource, FocusTarget,
     Focusable, GroupKind, GroupSpec, HitSource, Hover, Placed, RenderStrategy, Screen, ScreenEvent,
     Seat, Step, Stop,
 };
@@ -194,6 +194,7 @@ struct Form {
     card: Option<Rect>,
     labels: Vec<(u32, Rect)>,
     fields: Vec<(u32, Rect)>,
+    /// The one caption under a field: the port on the address step, empty fields on sign-in.
     hint: Option<Rect>,
     code: Option<Rect>,
     code_caption: Option<Rect>,
@@ -926,6 +927,12 @@ impl JfLoginScreen {
                 }
                 field(&mut form, &mut y, PASS);
                 y += theme::space::XS;
+                // With both fields offered, say what to do for a Stash without authentication —
+                // the step's intro says it too, but a long paragraph away from the fields.
+                if self.picked.is_none() {
+                    form.hint = Some(Rect::new(x, y, w, LABEL_H));
+                    y += LABEL_H + theme::space::XS;
+                }
                 form.status.y = y;
                 y += STATUS_H;
                 form.buttons.push((SIGN_IN, Rect::new(x, y, w, WIDE_H)));
@@ -1670,8 +1677,13 @@ impl<H: AppLike> Machine<H> for JfLoginScreen {
             ScreenEvent::WillLeave(_) | ScreenEvent::Cover | ScreenEvent::Suspend => self.close(fx),
             ScreenEvent::Tick(t) => self.tick(*t, cx, fx),
             ScreenEvent::Activate(elem) => self.activate(*elem, fx),
-            ScreenEvent::FocusMoved { to, .. } => {
-                if self.editing.is_some_and(|field| field != to.elem) {
+            ScreenEvent::FocusMoved { to, by, .. } => {
+                // Moving off the field with the arrows ends the editing. The Magic Remote's pointer
+                // passing over another field does not: it crosses the password field on its way to
+                // the on-screen keyboard, and the keyboard must still be there when it arrives.
+                // Typing keeps going to the field being edited; pointing at another field and
+                // pressing OK moves the editing there (`activate`).
+                if *by != By::Pointer && self.editing.is_some_and(|field| field != to.elem) {
                     self.close(fx);
                 }
                 self.pop_until_ms = self.now_ms.wrapping_add(POP_MS);
@@ -1775,7 +1787,10 @@ impl<H: AppLike> Screen<H> for JfLoginScreen {
             self.draw_field(p, field, rect, focus == Some(field), f.measure);
         }
         if let Some(rect) = form.hint {
-            TextView::new(msg::jellyfin_login_port_hint(), theme::size::CAPTION, theme::TEXT_TERTIARY)
+            // The address step's hint is about the port; the sign-in step's, about a Stash without
+            // a password (`form` lays it out only when both fields are shown).
+            let hint = if self.stage == Stage::Credentials { msg::jellyfin_login_no_password_hint() } else { msg::jellyfin_login_port_hint() };
+            TextView::new(hint, theme::size::CAPTION, theme::TEXT_TERTIARY)
                 .max_lines(1)
                 .draw(p, Rect::new(rect.x, rect.y + 2.0, rect.w, rect.h));
         }
@@ -2160,5 +2175,79 @@ mod tests {
             assert!(!message(&e).is_empty());
         }
         assert!(message(&AuthError::Refused(503)).contains("503"));
+    }
+
+    /// A host with nothing to read: enough to step the screen's focus events, which read no views.
+    struct BareHost;
+    impl nj_machine::machine::Host for BareHost {
+        type Arg = super::super::family::SettingsPage;
+        type Fx = AppFx;
+        type Msg = crate::screens::registry::AppMsg;
+        type Elem = u32;
+        type Views<'a> = ();
+        type Init = super::super::family::NoInit;
+        type Memory = ();
+    }
+
+    /// Deliver one focus move to `s` (`by` says what moved it) and return the keyboard requests
+    /// the screen made: `true` to raise it, `false` to drop it.
+    fn focus_moved(s: &mut JfLoginScreen, to: u32, by: By) -> Vec<bool> {
+        let measure = crate::ui::fixture::FixtureMeasure;
+        let cx = Cx::<BareHost> {
+            views: (),
+            tick: Tick::default(),
+            measure: &measure,
+            press: nj_machine::machine::PressRead::default(),
+            focus: nj_machine::machine::FocusRead::default(),
+            owner: InputOwner::Entry(s.entry),
+        };
+        let mut out = Vec::new();
+        let mut present = nj_machine::present::Present::new();
+        let mut fx = Effects::new(&mut out, MachineId::Instance(s.instance), &mut present);
+        let ev = ScreenEvent::FocusMoved { from: None, to: s.key(to), by };
+        let _ = <JfLoginScreen as Machine<BareHost>>::step(s, &ev, &cx, &mut fx);
+        drop(fx);
+        out.into_iter()
+            .filter_map(|e| match e.fx { Fx::Deliver(_, Delivery::Keyboard { up }) => Some(up), _ => None })
+            .collect()
+    }
+
+    /// **The Magic Remote's pointer crossing the password field keeps the keyboard up**, and the
+    /// typing on the username; the arrows moving off the field still end the editing. (The pointer
+    /// passes over the password field on its way down to the on-screen keyboard.)
+    #[test]
+    fn the_pointer_crossing_another_field_keeps_the_keyboard() {
+        let mut s = JfLoginScreen::new(EntryId(1), InstanceId(0));
+        s.recent = None;
+        s.stage = Stage::Credentials;
+        let _ = effects(&mut s, |s, fx| s.open(USER, fx));
+        assert_eq!(s.editing, Some(USER));
+
+        assert!(focus_moved(&mut s, PASS, By::Pointer).is_empty(), "the keyboard is not dropped");
+        assert_eq!(s.editing, Some(USER), "typing still goes to the username");
+        assert!(focus_moved(&mut s, SIGN_IN, By::Pointer).is_empty());
+        assert_eq!(s.editing, Some(USER));
+
+        assert_eq!(focus_moved(&mut s, PASS, By::Dir), [false], "an arrow off the field drops it");
+        assert_eq!(s.editing, None);
+    }
+
+    /// The sign-in step says, under the password field, to leave both fields empty for a Stash
+    /// without a password — only when both fields are there to leave.
+    #[test]
+    fn the_sign_in_step_says_to_leave_the_fields_empty_without_a_password() {
+        let measure = crate::ui::fixture::FixtureMeasure;
+        let mut s = JfLoginScreen::new(EntryId(1), InstanceId(0));
+        s.recent = None;
+        s.stage = Stage::Credentials;
+        let form = s.form(&measure);
+        let pass = form.fields.iter().find(|(f, _)| *f == PASS).map(|(_, r)| *r).expect("a password field");
+        let hint = form.hint.expect("a hint");
+        assert!(hint.y >= pass.y + pass.h, "under the password field");
+        assert!(form.status.y >= hint.y + hint.h, "and above the status line");
+        assert!(msg::jellyfin_login_no_password_hint().contains("empty"));
+
+        s.picked = Some(person("Sam", true, None));
+        assert!(s.form(&measure).hint.is_none(), "a person picked from the list has only a password");
     }
 }
