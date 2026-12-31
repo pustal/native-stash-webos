@@ -10,7 +10,7 @@ If you enjoy it, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
 
 ## Status
 
-Native Stash is **early**. Version 0.18.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, changes the rest of Stash's own settings (paths, previews, logs, DLNA, the database), keeps its image cache within a limit you choose, and can lock itself with a PIN. Every stage planned so far is done:
+Version 1.0.0 signs in, browses every part of a Stash library (galleries included), plays it, edits scenes, galleries, groups, performers, studios and tags, scrapes scenes and galleries, runs Stash's library tasks (Identify included) and sets their options, changes its library folders, transcoding and plugins, installs scrapers and plugins, manages its stash-box servers, username, password and API key, changes the rest of Stash's own settings (paths, previews, logs, DLNA, the database), keeps its image cache within a limit you choose, and can lock itself with a PIN. It runs on the maintainer's LG TV (webOS 6.4); how it does on other sets, and how well it plays there, isn't known yet, so [reports](https://github.com/pustal/native-stash-webos/issues) are very welcome. Every planned stage is done:
 
 | Stage | What | State |
 | --- | --- | --- |

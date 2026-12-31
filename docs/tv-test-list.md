@@ -352,3 +352,16 @@ TV: · webOS: · Stash:
       page — still nothing; the Settings row reads "Not stored".
 - [ ] 50 MB again: after browsing, the usage grows; Clear image cache brings it
       back to 0.
+
+## 1.0.0 — from the Homebrew Channel
+
+TV: · webOS: · Stash:
+
+- [ ] With pustal's repository added to the Homebrew Channel
+      (`https://pustal.github.io/webos-repo/api/apps.json`), Native Stash is
+      listed, with its screenshots, and installs.
+- [ ] It is not in the family listing (`.../sfw/api/apps.json`).
+- [ ] ★ Play a scene the TV decodes itself, and one it cannot (a transcode):
+      both play, seek and resume.
+- [ ] The 0.18.0 items still open above (with Native Jelly installed: sign-in
+      and PIN kept after a restart).
