@@ -32,8 +32,6 @@ Native Stash is **early**. Version 0.18.0 signs in, browses every part of a Stas
 | 16 | Identify and task options | **0.16.0** |
 | 17 | The rest of the server settings (paths, previews, DLNA, logs, database) | **0.17.0** |
 
-Nothing has been tried on a television yet: the [TV test list](docs/tv-test-list.md) keeps track of what still needs one.
-
 It was tested against Stash v0.32 and needs Stash v0.27 or newer (the version that renamed movies to groups).
 
 ## Screenshots
