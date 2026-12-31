@@ -1,8 +1,7 @@
 # TV test list
 
 What to try on a real LG TV, release by release. Everything here has run in the
-Linux simulator against a test Stash server (v0.32), but nothing has run on a TV
-yet. This list keeps track of what still needs one.
+Linux simulator against a test Stash server (v0.32).
 
 Tick an item when it works on the TV (note the TV model and webOS version next to
 the release heading). If it fails, open an issue and link it on the item's line.
